@@ -17,7 +17,7 @@ const Header = () => {
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
         <a href="/" className="flex items-center gap-2">
-          <img src={logo} alt="웰컴록 로고" className="h-16 w-auto" />
+          <img src={logo} alt="웰컴록 로고" className="h-24 w-auto" />
         </a>
 
         {/* Desktop Navigation */}
