@@ -9,6 +9,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SignupPage from "./pages/SignupPage";
 import MyWelcomeLogPage from "./pages/MyWelcomeLogPage";
 import CreateWelcomeLogPage from "./pages/CreateWelcomeLogPage";
+import EventInfoPage from "./pages/EventInfoPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/my-welcomelog" element={<MyWelcomeLogPage />} />
           <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
+          <Route path="/event-info" element={<EventInfoPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
