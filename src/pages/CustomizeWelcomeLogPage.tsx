@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
@@ -6,29 +6,53 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, ThumbsUp } from "lucide-react";
+import { Loader2, Sparkles, RotateCcw, Save, Image as ImageIcon } from "lucide-react";
+
+const FONT_OPTIONS = [
+  { value: "Pretendard", label: "프리텐다드" },
+  { value: "'Noto Sans KR', sans-serif", label: "노토 산스" },
+  { value: "'Nanum Gothic', sans-serif", label: "나눔고딕" },
+  { value: "'Nanum Myeongjo', serif", label: "나눔명조" },
+  { value: "'Gothic A1', sans-serif", label: "Gothic A1" },
+  { value: "'Spoqa Han Sans Neo', sans-serif", label: "스포카 한 산스" },
+];
+
+const BACKGROUND_PRESETS = [
+  { id: 1, gradient: "linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)" },
+  { id: 2, gradient: "linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)" },
+  { id: 3, gradient: "linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)" },
+  { id: 4, gradient: "linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)" },
+  { id: 5, gradient: "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)" },
+  { id: 6, gradient: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" },
+];
 
 const CustomizeWelcomeLogPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const plan = searchParams.get("plan") || "standard";
+  const loadingImageInputRef = useRef<HTMLInputElement>(null);
+  const endingImageInputRef = useRef<HTMLInputElement>(null);
 
   // 로딩 화면 상태
-  const [loadingText, setLoadingText] = useState("방문해주셔서 감사합니다.");
+  const [loadingText, setLoadingText] = useState("잠시만 기다려주세요...");
   const [loadingPosition, setLoadingPosition] = useState<"top" | "center" | "bottom">("center");
-  const [loadingFont, setLoadingFont] = useState("맑은 고딕");
+  const [loadingFont, setLoadingFont] = useState("Pretendard");
   const [loadingTextColor, setLoadingTextColor] = useState("#1e293b");
-  const [loadingBgColor, setLoadingBgColor] = useState("#FFFFFF");
+  const [loadingBgColor, setLoadingBgColor] = useState("#ffffff");
+  const [loadingBgGradient, setLoadingBgGradient] = useState<string | null>(null);
+  const [loadingBgImage, setLoadingBgImage] = useState<string | null>(null);
 
   // 엔딩 화면 상태
-  const [endingText, setEndingText] = useState("방문해주셔서 감사합니다.");
+  const [endingText, setEndingText] = useState("감사합니다!");
   const [endingPosition, setEndingPosition] = useState<"top" | "center" | "bottom">("center");
-  const [endingFont, setEndingFont] = useState("맑은 고딕");
+  const [endingFont, setEndingFont] = useState("Pretendard");
   const [endingTextColor, setEndingTextColor] = useState("#1e293b");
-  const [endingBgColor, setEndingBgColor] = useState("#FFFFFF");
-  const [showVisitorNumber, setShowVisitorNumber] = useState(true);
+  const [endingBgColor, setEndingBgColor] = useState("#ffffff");
+  const [endingBgGradient, setEndingBgGradient] = useState<string | null>(null);
+  const [endingBgImage, setEndingBgImage] = useState<string | null>(null);
+  const [showEndingEmoticon, setShowEndingEmoticon] = useState(true);
+  const [showVisitorNumber, setShowVisitorNumber] = useState(false);
 
   const [activeTab, setActiveTab] = useState("loading");
 
@@ -46,15 +70,29 @@ const CustomizeWelcomeLogPage = () => {
     { id: 3, label: "QR 코드 및 배경", active: false },
   ];
 
-  const getPositionClass = (position: "top" | "center" | "bottom") => {
+  const getPositionStyle = (position: "top" | "center" | "bottom") => {
     switch (position) {
       case "top":
-        return "items-start pt-16";
+        return { justifyContent: "flex-start", paddingTop: "3rem" };
       case "center":
-        return "items-center";
+        return { justifyContent: "center" };
       case "bottom":
-        return "items-end pb-16";
+        return { justifyContent: "flex-end", paddingBottom: "3rem" };
     }
+  };
+
+  const getBackgroundStyle = (isLoading: boolean) => {
+    const bgImage = isLoading ? loadingBgImage : endingBgImage;
+    const bgGradient = isLoading ? loadingBgGradient : endingBgGradient;
+    const bgColor = isLoading ? loadingBgColor : endingBgColor;
+
+    if (bgImage) {
+      return { backgroundImage: `url(${bgImage})`, backgroundSize: "cover", backgroundPosition: "center" };
+    }
+    if (bgGradient) {
+      return { background: bgGradient };
+    }
+    return { backgroundColor: bgColor };
   };
 
   const handleGoBack = () => {
@@ -63,18 +101,23 @@ const CustomizeWelcomeLogPage = () => {
 
   const handleReset = () => {
     if (activeTab === "loading") {
-      setLoadingText("방문해주셔서 감사합니다.");
+      setLoadingText("잠시만 기다려주세요...");
       setLoadingPosition("center");
-      setLoadingFont("맑은 고딕");
+      setLoadingFont("Pretendard");
       setLoadingTextColor("#1e293b");
-      setLoadingBgColor("#FFFFFF");
+      setLoadingBgColor("#ffffff");
+      setLoadingBgGradient(null);
+      setLoadingBgImage(null);
     } else {
-      setEndingText("방문해주셔서 감사합니다.");
+      setEndingText("감사합니다!");
       setEndingPosition("center");
-      setEndingFont("맑은 고딕");
+      setEndingFont("Pretendard");
       setEndingTextColor("#1e293b");
-      setEndingBgColor("#FFFFFF");
-      setShowVisitorNumber(true);
+      setEndingBgColor("#ffffff");
+      setEndingBgGradient(null);
+      setEndingBgImage(null);
+      setShowEndingEmoticon(true);
+      setShowVisitorNumber(false);
     }
   };
 
@@ -83,18 +126,54 @@ const CustomizeWelcomeLogPage = () => {
     console.log("저장");
   };
 
+  const handleLoadingImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLoadingBgImage(reader.result as string);
+        setLoadingBgGradient(null);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleEndingImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEndingBgImage(reader.result as string);
+        setEndingBgGradient(null);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSelectLoadingPreset = (gradient: string) => {
+    setLoadingBgGradient(gradient);
+    setLoadingBgImage(null);
+  };
+
+  const handleSelectEndingPreset = (gradient: string) => {
+    setEndingBgGradient(gradient);
+    setEndingBgImage(null);
+  };
+
+  const handleRemoveEndingEmoticon = () => {
+    setShowEndingEmoticon(false);
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <AuthHeader currentPage="customize-welcomelog" />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         {/* 페이지 제목 */}
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-primary mb-2">웰컴록 커스텀</h1>
+        <div className="mb-6">
+          <h1 className="text-xl font-bold">로딩/엔딩 화면 커스텀</h1>
           <p className="text-muted-foreground text-sm">
-            방문자들에게 보여질 나의 웰컴록을 커스텀 해주세요.
-            <br />
-            생성 이후에도 수정이 가능합니다.
+            방문자가 보는 로딩 화면과 엔딩 화면을 취향에 맞게 설정하세요.
           </p>
         </div>
 
@@ -144,38 +223,37 @@ const CustomizeWelcomeLogPage = () => {
           ))}
         </div>
 
-        {/* 섹션 제목 */}
-        <div className="mb-6">
-          <h2 className="text-lg font-semibold">1. 로딩 및 엔딩 화면 커스텀</h2>
-          <p className="text-sm text-muted-foreground">
-            방문자가 보는 로딩 화면과 엔딩 화면을 취향에 맞게 설정하세요.
-          </p>
-        </div>
-
         {/* 메인 컨텐츠 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* 왼쪽: 설정 패널 */}
           <div className="border rounded-lg p-6">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="loading">로딩 화면</TabsTrigger>
-                <TabsTrigger value="ending">엔딩 화면</TabsTrigger>
+                <TabsTrigger value="loading" className="flex items-center gap-2">
+                  <Loader2 className="w-4 h-4" />
+                  로딩 화면
+                </TabsTrigger>
+                <TabsTrigger value="ending" className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  엔딩 화면
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="loading" className="space-y-6">
                 {/* 문구 입력 */}
                 <div className="space-y-2">
-                  <Label>문구 입력</Label>
-                  <Input
+                  <Label className="text-primary font-medium">문구 입력</Label>
+                  <textarea
                     value={loadingText}
                     onChange={(e) => setLoadingText(e.target.value)}
-                    placeholder="방문해주셔서 감사합니다."
+                    placeholder="잠시만 기다려주세요..."
+                    className="w-full min-h-[80px] p-3 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
 
                 {/* 문구 위치 */}
                 <div className="space-y-2">
-                  <Label>문구 위치</Label>
+                  <Label className="text-primary font-medium">문구 위치</Label>
                   <div className="flex gap-2">
                     {(["top", "center", "bottom"] as const).map((pos) => (
                       <Button
@@ -185,30 +263,34 @@ const CustomizeWelcomeLogPage = () => {
                         className="flex-1"
                         onClick={() => setLoadingPosition(pos)}
                       >
-                        {pos === "top" ? "상단" : pos === "center" ? "중앙" : "하단"}
+                        {pos === "top" ? "⬆ 상단" : pos === "center" ? "◉ 중앙" : "⬇ 하단"}
                       </Button>
                     ))}
                   </div>
                 </div>
 
-                {/* 글꼴 선택 */}
+                {/* 글꼴 */}
                 <div className="space-y-2">
-                  <Label>글꼴 선택</Label>
-                  <Select value={loadingFont} onValueChange={setLoadingFont}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="맑은 고딕">맑은 고딕</SelectItem>
-                      <SelectItem value="나눔고딕">나눔고딕</SelectItem>
-                      <SelectItem value="나눔명조">나눔명조</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="text-primary font-medium">글꼴</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {FONT_OPTIONS.map((font) => (
+                      <Button
+                        key={font.value}
+                        type="button"
+                        variant={loadingFont === font.value ? "default" : "outline"}
+                        className="justify-start"
+                        style={{ fontFamily: font.value }}
+                        onClick={() => setLoadingFont(font.value)}
+                      >
+                        {font.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* 글자 색상 */}
                 <div className="space-y-2">
-                  <Label>글자 색상</Label>
+                  <Label className="text-primary font-medium">글자 색상</Label>
                   <div className="flex gap-2 items-center">
                     <input
                       type="color"
@@ -224,64 +306,84 @@ const CustomizeWelcomeLogPage = () => {
                   </div>
                 </div>
 
-                {/* 배경 색상 */}
+                {/* 배경 선택 */}
                 <div className="space-y-2">
-                  <Label>배경 색상</Label>
-                  <div className="flex gap-2 items-center">
+                  <Label className="text-primary font-medium">배경 선택</Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {BACKGROUND_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`h-16 rounded-lg border-2 transition-all ${
+                          loadingBgGradient === preset.gradient
+                            ? "border-primary ring-2 ring-primary/30"
+                            : "border-transparent"
+                        }`}
+                        style={{ background: preset.gradient }}
+                        onClick={() => handleSelectLoadingPreset(preset.gradient)}
+                      >
+                        {loadingBgGradient === preset.gradient && (
+                          <span className="text-white text-lg">✓</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-2 items-center mt-2">
+                    <span className="text-sm text-muted-foreground">직접 선택:</span>
                     <input
                       type="color"
                       value={loadingBgColor}
-                      onChange={(e) => setLoadingBgColor(e.target.value)}
-                      className="w-10 h-10 rounded border cursor-pointer"
+                      onChange={(e) => {
+                        setLoadingBgColor(e.target.value);
+                        setLoadingBgGradient(null);
+                        setLoadingBgImage(null);
+                      }}
+                      className="w-8 h-8 rounded border cursor-pointer"
                     />
                     <Input
                       value={loadingBgColor}
-                      onChange={(e) => setLoadingBgColor(e.target.value)}
+                      onChange={(e) => {
+                        setLoadingBgColor(e.target.value);
+                        setLoadingBgGradient(null);
+                        setLoadingBgImage(null);
+                      }}
                       className="flex-1"
                     />
                   </div>
-                </div>
-
-                {/* 배경 이미지 */}
-                <div className="space-y-2">
-                  <Label>배경 이미지</Label>
-                  <div className="flex gap-2 items-center">
-                    <Input value="없음" readOnly className="flex-1" />
-                    <Button type="button" variant="outline" size="sm">
-                      기본 이미지 선택
-                    </Button>
-                    <Button type="button" variant="outline" size="sm">
-                      직접 선택
-                    </Button>
-                  </div>
-                </div>
-
-                {/* 로딩 이모티콘 */}
-                <div className="space-y-2">
-                  <Label>로딩 이모티콘</Label>
-                  <div className="flex gap-2 items-center">
-                    <Input value="기본 로딩 이모티콘" readOnly className="flex-1" />
-                    <Button type="button" variant="outline" size="sm">
-                      로딩 이모티콘 선택
-                    </Button>
-                  </div>
+                  <input
+                    type="file"
+                    ref={loadingImageInputRef}
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleLoadingImageUpload}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full mt-2 flex items-center gap-2"
+                    onClick={() => loadingImageInputRef.current?.click()}
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    이미지 업로드
+                  </Button>
                 </div>
               </TabsContent>
 
               <TabsContent value="ending" className="space-y-6">
                 {/* 문구 입력 */}
                 <div className="space-y-2">
-                  <Label>문구 입력</Label>
-                  <Input
+                  <Label className="text-primary font-medium">문구 입력</Label>
+                  <textarea
                     value={endingText}
                     onChange={(e) => setEndingText(e.target.value)}
-                    placeholder="방문해주셔서 감사합니다."
+                    placeholder="감사합니다!"
+                    className="w-full min-h-[80px] p-3 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
 
                 {/* 문구 위치 */}
                 <div className="space-y-2">
-                  <Label>문구 위치</Label>
+                  <Label className="text-primary font-medium">문구 위치</Label>
                   <div className="flex gap-2">
                     {(["top", "center", "bottom"] as const).map((pos) => (
                       <Button
@@ -291,30 +393,34 @@ const CustomizeWelcomeLogPage = () => {
                         className="flex-1"
                         onClick={() => setEndingPosition(pos)}
                       >
-                        {pos === "top" ? "상단" : pos === "center" ? "중앙" : "하단"}
+                        {pos === "top" ? "⬆ 상단" : pos === "center" ? "◉ 중앙" : "⬇ 하단"}
                       </Button>
                     ))}
                   </div>
                 </div>
 
-                {/* 글꼴 선택 */}
+                {/* 글꼴 */}
                 <div className="space-y-2">
-                  <Label>글꼴 선택</Label>
-                  <Select value={endingFont} onValueChange={setEndingFont}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="맑은 고딕">맑은 고딕</SelectItem>
-                      <SelectItem value="나눔고딕">나눔고딕</SelectItem>
-                      <SelectItem value="나눔명조">나눔명조</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="text-primary font-medium">글꼴</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {FONT_OPTIONS.map((font) => (
+                      <Button
+                        key={font.value}
+                        type="button"
+                        variant={endingFont === font.value ? "default" : "outline"}
+                        className="justify-start"
+                        style={{ fontFamily: font.value }}
+                        onClick={() => setEndingFont(font.value)}
+                      >
+                        {font.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* 글자 색상 */}
                 <div className="space-y-2">
-                  <Label>글자 색상</Label>
+                  <Label className="text-primary font-medium">글자 색상</Label>
                   <div className="flex gap-2 items-center">
                     <input
                       type="color"
@@ -330,50 +436,66 @@ const CustomizeWelcomeLogPage = () => {
                   </div>
                 </div>
 
-                {/* 배경 색상 */}
+                {/* 배경 선택 */}
                 <div className="space-y-2">
-                  <Label>배경 색상</Label>
-                  <div className="flex gap-2 items-center">
+                  <Label className="text-primary font-medium">배경 선택</Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {BACKGROUND_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`h-16 rounded-lg border-2 transition-all ${
+                          endingBgGradient === preset.gradient
+                            ? "border-primary ring-2 ring-primary/30"
+                            : "border-transparent"
+                        }`}
+                        style={{ background: preset.gradient }}
+                        onClick={() => handleSelectEndingPreset(preset.gradient)}
+                      >
+                        {endingBgGradient === preset.gradient && (
+                          <span className="text-white text-lg">✓</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-2 items-center mt-2">
+                    <span className="text-sm text-muted-foreground">직접 선택:</span>
                     <input
                       type="color"
                       value={endingBgColor}
-                      onChange={(e) => setEndingBgColor(e.target.value)}
-                      className="w-10 h-10 rounded border cursor-pointer"
+                      onChange={(e) => {
+                        setEndingBgColor(e.target.value);
+                        setEndingBgGradient(null);
+                        setEndingBgImage(null);
+                      }}
+                      className="w-8 h-8 rounded border cursor-pointer"
                     />
                     <Input
                       value={endingBgColor}
-                      onChange={(e) => setEndingBgColor(e.target.value)}
+                      onChange={(e) => {
+                        setEndingBgColor(e.target.value);
+                        setEndingBgGradient(null);
+                        setEndingBgImage(null);
+                      }}
                       className="flex-1"
                     />
                   </div>
-                </div>
-
-                {/* 배경 이미지 */}
-                <div className="space-y-2">
-                  <Label>배경 이미지</Label>
-                  <div className="flex gap-2 items-center">
-                    <Input value="없음" readOnly className="flex-1" />
-                    <Button type="button" variant="outline" size="sm">
-                      기본 이미지 선택
-                    </Button>
-                    <Button type="button" variant="outline" size="sm">
-                      직접 선택
-                    </Button>
-                  </div>
-                </div>
-
-                {/* 엔딩 이모티콘 */}
-                <div className="space-y-2">
-                  <Label>엔딩 이모티콘</Label>
-                  <div className="flex gap-2 items-center">
-                    <Input value="기본 엔딩 이모티콘" readOnly className="flex-1" />
-                    <Button type="button" variant="outline" size="sm">
-                      엔딩 이모티콘 선택
-                    </Button>
-                    <Button type="button" variant="outline" size="sm">
-                      엔딩 이모티콘 제거
-                    </Button>
-                  </div>
+                  <input
+                    type="file"
+                    ref={endingImageInputRef}
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleEndingImageUpload}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full mt-2 flex items-center gap-2"
+                    onClick={() => endingImageInputRef.current?.click()}
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    이미지 업로드
+                  </Button>
                 </div>
 
                 {/* 번호표 기능 */}
@@ -382,7 +504,7 @@ const CustomizeWelcomeLogPage = () => {
                     <div>
                       <Label className="text-base font-semibold">번호표 기능</Label>
                       <p className="text-sm text-muted-foreground">
-                        몇 번째 방문자인지 표시합니다.
+                        방명록 작성 후 대기 번호를 표시합니다.
                       </p>
                     </div>
                     <Switch
@@ -390,25 +512,43 @@ const CustomizeWelcomeLogPage = () => {
                       onCheckedChange={setShowVisitorNumber}
                     />
                   </div>
-                  <ul className="text-sm text-muted-foreground list-disc list-inside">
-                    <li>
-                      <span className="underline cursor-pointer">번호표 기능 이렇게 사용해보세요.</span>
-                    </li>
-                  </ul>
                 </div>
               </TabsContent>
             </Tabs>
+
+            {/* 하단 버튼 */}
+            <div className="flex gap-3 mt-6">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1 flex items-center justify-center gap-2"
+                onClick={handleReset}
+              >
+                <RotateCcw className="w-4 h-4" />
+                되돌리기
+              </Button>
+              <Button
+                type="button"
+                className="flex-1 flex items-center justify-center gap-2"
+                onClick={handleSave}
+              >
+                <Save className="w-4 h-4" />
+                저장
+              </Button>
+            </div>
           </div>
 
           {/* 오른쪽: 실시간 미리보기 */}
           <div className="border rounded-lg p-6">
-            <h3 className="text-sm font-medium mb-4">실시간 미리보기</h3>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-sm font-medium">실시간 미리보기</h3>
+              <span className="text-xs text-primary font-medium px-2 py-1 bg-primary/10 rounded">LIVE</span>
+            </div>
             <div
-              className={`border rounded-lg aspect-[9/16] max-w-[280px] mx-auto flex flex-col justify-center ${getPositionClass(
-                activeTab === "loading" ? loadingPosition : endingPosition
-              )}`}
+              className="border rounded-lg aspect-[9/16] max-w-[280px] mx-auto flex flex-col items-center"
               style={{
-                backgroundColor: activeTab === "loading" ? loadingBgColor : endingBgColor,
+                ...getBackgroundStyle(activeTab === "loading"),
+                ...getPositionStyle(activeTab === "loading" ? loadingPosition : endingPosition),
               }}
             >
               <div className="flex flex-col items-center gap-4 px-4">
@@ -416,12 +556,12 @@ const CustomizeWelcomeLogPage = () => {
                 {activeTab === "loading" ? (
                   <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                 ) : (
-                  <ThumbsUp className="w-8 h-8 text-muted-foreground" />
+                  showEndingEmoticon && <Sparkles className="w-8 h-8 text-muted-foreground" />
                 )}
 
                 {/* 텍스트 */}
                 <p
-                  className="text-center text-sm"
+                  className="text-center text-sm whitespace-pre-wrap"
                   style={{
                     color: activeTab === "loading" ? loadingTextColor : endingTextColor,
                     fontFamily: activeTab === "loading" ? loadingFont : endingFont,
@@ -432,7 +572,7 @@ const CustomizeWelcomeLogPage = () => {
 
                 {/* 번호표 (엔딩 화면에서만) */}
                 {activeTab === "ending" && showVisitorNumber && (
-                  <div className="border-2 border-dashed rounded-lg px-6 py-3 mt-4">
+                  <div className="border-2 border-dashed rounded-lg px-6 py-3 mt-4 bg-white/80">
                     <p className="text-xs text-muted-foreground text-center">방문 번호</p>
                     <p className="text-lg font-bold text-center">#127번</p>
                   </div>
@@ -440,33 +580,6 @@ const CustomizeWelcomeLogPage = () => {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* 하단 버튼 */}
-        <div className="flex justify-center gap-4 mt-8">
-          <Button
-            type="button"
-            variant="secondary"
-            className="px-8"
-            onClick={handleGoBack}
-          >
-            뒤로가기
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            className="px-8"
-            onClick={handleReset}
-          >
-            새로고침
-          </Button>
-          <Button
-            type="button"
-            className="px-8"
-            onClick={handleSave}
-          >
-            저장하기
-          </Button>
         </div>
       </main>
 
