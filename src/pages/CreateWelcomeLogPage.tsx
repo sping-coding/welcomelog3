@@ -32,8 +32,7 @@ const CreateWelcomeLogPage = () => {
   ];
 
   const handlePlanSelect = () => {
-    // TODO: 다음 단계로 이동
-    console.log("Selected plan:", selectedPlan);
+    navigate(`/event-info?plan=${selectedPlan}`);
   };
 
   return (
@@ -150,7 +149,7 @@ const CreateWelcomeLogPage = () => {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xl font-bold text-foreground">0원 / 하루 행사</p>
+                <p className="text-xl font-bold text-foreground">0원 / 1일</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3 ml-9">

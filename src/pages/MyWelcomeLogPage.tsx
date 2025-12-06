@@ -61,7 +61,7 @@ const MyWelcomeLogPage = () => {
               특별한 날 특별한 웰컴록을 만들어보세요.
             </p>
             <Button 
-              className="rounded-md bg-foreground text-background hover:bg-foreground/90"
+              className="rounded-md bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={() => navigate("/create-welcomelog")}
             >
               웰컴록 생성하기
