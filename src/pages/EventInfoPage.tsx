@@ -245,7 +245,7 @@ const EventInfoPage = () => {
                           <Calendar
                             mode="single"
                             selected={undefined}
-                            onSelect={handleMultiDateSelect}
+                            onDayClick={(date) => handleMultiDateSelect(date)}
                             disabled={disabledDays}
                             modifiers={{
                               selected: (date) => isDateSelected(date),
