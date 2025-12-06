@@ -2,95 +2,106 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
+/* 웰컴록 Design System
+   메인 컬러: #1b7f8d (틸)
+   서브 컬러: #f4ebd0 (크림)
 */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 43 52% 92%;
+    --foreground: 187 68% 20%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 187 68% 20%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 187 68% 20%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 187 68% 33%;
+    --primary-foreground: 43 52% 95%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 43 52% 92%;
+    --secondary-foreground: 187 68% 25%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 43 30% 88%;
+    --muted-foreground: 187 30% 40%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 187 68% 33%;
+    --accent-foreground: 43 52% 95%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 187 30% 80%;
+    --input: 187 30% 80%;
+    --ring: 187 68% 33%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
+
+    /* Custom tokens */
+    --cream: 43 52% 92%;
+    --cream-dark: 43 40% 85%;
+    --teal: 187 68% 33%;
+    --teal-light: 187 50% 45%;
+    --teal-dark: 187 68% 25%;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(43 52% 92%) 0%, hsl(43 40% 88%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(187 68% 33%) 0%, hsl(187 50% 45%) 100%);
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px hsl(187 68% 33% / 0.08);
+    --shadow-md: 0 4px 16px hsl(187 68% 33% / 0.12);
+    --shadow-lg: 0 8px 32px hsl(187 68% 33% / 0.16);
 
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
+    --sidebar-primary: 187 68% 33%;
     --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 43 52% 92%;
+    --sidebar-accent-foreground: 187 68% 25%;
+    --sidebar-border: 187 30% 80%;
+    --sidebar-ring: 187 68% 33%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 187 68% 8%;
+    --foreground: 43 52% 92%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 187 68% 12%;
+    --card-foreground: 43 52% 92%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 187 68% 12%;
+    --popover-foreground: 43 52% 92%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 43 52% 92%;
+    --primary-foreground: 187 68% 20%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 187 50% 18%;
+    --secondary-foreground: 43 52% 92%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 187 50% 18%;
+    --muted-foreground: 43 30% 70%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 187 50% 18%;
+    --accent-foreground: 43 52% 92%;
 
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 187 50% 20%;
+    --input: 187 50% 20%;
+    --ring: 43 52% 80%;
+
+    --sidebar-background: 187 68% 10%;
+    --sidebar-foreground: 43 52% 92%;
+    --sidebar-primary: 43 52% 92%;
+    --sidebar-primary-foreground: 187 68% 20%;
+    --sidebar-accent: 187 50% 18%;
+    --sidebar-accent-foreground: 43 52% 92%;
+    --sidebar-border: 187 50% 20%;
+    --sidebar-ring: 43 52% 80%;
   }
 }
 
@@ -99,7 +110,17 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
   }
 }
