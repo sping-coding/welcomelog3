@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Menu, X, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/welcomelog-logo.png";
@@ -35,9 +36,11 @@ const Header = () => {
 
         {/* Login Button */}
         <div className="hidden md:flex items-center gap-4">
-          <Button variant="ghost" size="sm" className="gap-2 text-foreground">
-            <LogIn className="h-4 w-4" />
-            로그인
+          <Button variant="ghost" size="sm" className="gap-2 text-foreground" asChild>
+            <Link to="/login">
+              <LogIn className="h-4 w-4" />
+              로그인
+            </Link>
           </Button>
         </div>
 
@@ -69,9 +72,11 @@ const Header = () => {
                 {item.label}
               </a>
             ))}
-            <Button variant="ghost" size="sm" className="gap-2 justify-start">
-              <LogIn className="h-4 w-4" />
-              Log in
+            <Button variant="ghost" size="sm" className="gap-2 justify-start" asChild>
+              <Link to="/login" onClick={() => setIsMenuOpen(false)}>
+                <LogIn className="h-4 w-4" />
+                로그인
+              </Link>
             </Button>
           </nav>
         </div>
