@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Minus, Plus, Calendar as CalendarIcon } from "lucide-react";
-import { format } from "date-fns";
+import { format, addDays, isBefore, isAfter, startOfDay } from "date-fns";
 import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +23,9 @@ const EventInfoPage = () => {
 
   const [eventName, setEventName] = useState("");
   const [eventDays, setEventDays] = useState(1);
-  const [eventDates, setEventDates] = useState<(Date | undefined)[]>([undefined]);
+  const [selectedDates, setSelectedDates] = useState<Date[]>([]);
+  const [freeDate, setFreeDate] = useState<Date | undefined>(undefined);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   const steps = [
     { label: "플랜 선택", active: true },
@@ -39,29 +41,67 @@ const EventInfoPage = () => {
     ? basePrice + (eventDays - 1) * additionalDayPrice 
     : 0;
 
+  // 오늘부터 90일 이내만 선택 가능
+  const today = startOfDay(new Date());
+  const maxDate = addDays(today, 90);
+
+  const disabledDays = (date: Date) => {
+    const d = startOfDay(date);
+    return isBefore(d, today) || isAfter(d, maxDate);
+  };
+
+  // 선택된 날짜들을 정렬해서 1일차, 2일차... 순서로 반환
+  const sortedDates = useMemo(() => {
+    return [...selectedDates].sort((a, b) => a.getTime() - b.getTime());
+  }, [selectedDates]);
+
   const handleIncreaseDays = () => {
     setEventDays((prev) => prev + 1);
-    setEventDates((prev) => [...prev, undefined]);
   };
 
   const handleDecreaseDays = () => {
     if (eventDays > 1) {
       setEventDays((prev) => prev - 1);
-      setEventDates((prev) => prev.slice(0, -1));
+      // 날짜 수가 줄어들면 마지막 선택된 날짜 제거
+      if (selectedDates.length > eventDays - 1) {
+        const sorted = [...selectedDates].sort((a, b) => a.getTime() - b.getTime());
+        setSelectedDates(sorted.slice(0, eventDays - 1));
+      }
     }
   };
 
-  const handleDateSelect = (index: number, date: Date | undefined) => {
-    setEventDates((prev) => {
-      const newDates = [...prev];
-      newDates[index] = date;
-      return newDates;
-    });
+  // Standard: 복수 날짜 선택 핸들러
+  const handleMultiDateSelect = (date: Date | undefined) => {
+    if (!date) return;
+    
+    const dateTime = startOfDay(date).getTime();
+    const isAlreadySelected = selectedDates.some(
+      (d) => startOfDay(d).getTime() === dateTime
+    );
+
+    if (isAlreadySelected) {
+      // 이미 선택된 날짜면 제거
+      setSelectedDates((prev) =>
+        prev.filter((d) => startOfDay(d).getTime() !== dateTime)
+      );
+    } else {
+      // 선택되지 않은 날짜면 추가 (최대 eventDays개까지)
+      if (selectedDates.length < eventDays) {
+        setSelectedDates((prev) => [...prev, date]);
+      }
+    }
+  };
+
+  // 날짜가 선택되었는지 확인
+  const isDateSelected = (date: Date) => {
+    return selectedDates.some(
+      (d) => startOfDay(d).getTime() === startOfDay(date).getTime()
+    );
   };
 
   const handleNext = () => {
     // TODO: 다음 단계로 이동
-    console.log("Event info:", { eventName, eventDays, eventDates, plan });
+    console.log("Event info:", { eventName, eventDays, selectedDates: sortedDates, plan });
   };
 
   return (
@@ -177,45 +217,96 @@ const EventInfoPage = () => {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">• 행사 일정</span>
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                    <CalendarIcon className="h-4 w-4" />
-                    <span>일정 선택</span>
-                  </div>
-                </div>
-
-                {/* 일정 입력 리스트 */}
-                {Array.from({ length: isStandard ? eventDays : 1 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between border border-border rounded-lg p-3"
-                  >
-                    <span className="text-sm text-foreground">{index + 1}일차 웰컴록</span>
+                  {isStandard ? (
+                    <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                      <PopoverTrigger asChild>
+                        <button className="flex items-center gap-1 text-sm text-primary hover:underline">
+                          <CalendarIcon className="h-4 w-4" />
+                          <span>일정 선택</span>
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="end">
+                        <div className="p-3">
+                          <p className="text-sm text-muted-foreground mb-2 text-center">
+                            {eventDays}일 중 {selectedDates.length}일 선택됨
+                          </p>
+                          <Calendar
+                            mode="single"
+                            selected={undefined}
+                            onSelect={handleMultiDateSelect}
+                            disabled={disabledDays}
+                            modifiers={{
+                              selected: (date) => isDateSelected(date),
+                            }}
+                            modifiersStyles={{
+                              selected: {
+                                backgroundColor: "hsl(var(--primary))",
+                                color: "hsl(var(--primary-foreground))",
+                              },
+                            }}
+                            className={cn("pointer-events-auto")}
+                          />
+                          <div className="flex justify-end mt-2">
+                            <Button
+                              size="sm"
+                              onClick={() => setIsCalendarOpen(false)}
+                              disabled={selectedDates.length !== eventDays}
+                            >
+                              확인 ({selectedDates.length}/{eventDays})
+                            </Button>
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  ) : (
                     <Popover>
                       <PopoverTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          className={cn(
-                            "text-sm font-normal",
-                            !eventDates[index] && "text-muted-foreground"
-                          )}
-                        >
-                          {eventDates[index]
-                            ? format(eventDates[index]!, "yyyy.MM.dd (EEE)", { locale: ko })
-                            : "일정을 선택해주세요."}
-                        </Button>
+                        <button className="flex items-center gap-1 text-sm text-primary hover:underline">
+                          <CalendarIcon className="h-4 w-4" />
+                          <span>일정 선택</span>
+                        </button>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="end">
                         <Calendar
                           mode="single"
-                          selected={eventDates[index]}
-                          onSelect={(date) => handleDateSelect(index, date)}
+                          selected={freeDate}
+                          onSelect={setFreeDate}
+                          disabled={disabledDays}
                           initialFocus
                           className={cn("p-3 pointer-events-auto")}
                         />
                       </PopoverContent>
                     </Popover>
+                  )}
+                </div>
+
+                {/* 일정 입력 리스트 */}
+                {isStandard ? (
+                  // Standard: 정렬된 날짜 기준으로 표시
+                  Array.from({ length: eventDays }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between border border-border rounded-lg p-3"
+                    >
+                      <span className="text-sm text-foreground">{index + 1}일차 웰컴록</span>
+                      <span className="text-sm text-muted-foreground">
+                        {sortedDates[index]
+                          ? format(sortedDates[index], "yyyy.MM.dd (EEE)", { locale: ko })
+                          : "일정을 선택해주세요."}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  // Free: 1일만
+                  <div className="flex items-center justify-between border border-border rounded-lg p-3">
+                    <span className="text-sm text-foreground">1일차 웰컴록</span>
+                    <span className="text-sm text-muted-foreground">
+                      {freeDate
+                        ? format(freeDate, "yyyy.MM.dd (EEE)", { locale: ko })
+                        : "일정을 선택해주세요."}
+                    </span>
                   </div>
-                ))}
+                )}
               </div>
             </div>
           </div>
