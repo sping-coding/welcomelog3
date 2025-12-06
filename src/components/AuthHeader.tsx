@@ -57,12 +57,13 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
           ))}
         </nav>
 
-        {/* Right Side - Create Button & User Info */}
         <div className="hidden md:flex items-center gap-4">
-          <Button variant="ghost" size="sm" className="gap-2 text-foreground">
-            <PlusCircle className="h-4 w-4" />
-            웰컴록 생성하기
-          </Button>
+          <Link to="/create-welcomelog">
+            <Button variant="ghost" size="sm" className="gap-2 text-foreground">
+              <PlusCircle className="h-4 w-4" />
+              웰컴록 생성하기
+            </Button>
+          </Link>
           <div className="flex items-center gap-1 text-sm">
             <span className="text-muted-foreground">{userName}님, 환영합니다.</span>
             <ChevronDown className="h-4 w-4 text-muted-foreground" />
@@ -113,10 +114,12 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
               )
             ))}
             <div className="pt-2 border-t border-border">
-              <Button variant="ghost" size="sm" className="gap-2 justify-start w-full">
-                <PlusCircle className="h-4 w-4" />
-                웰컴록 생성하기
-              </Button>
+              <Link to="/create-welcomelog" onClick={() => setIsMenuOpen(false)}>
+                <Button variant="ghost" size="sm" className="gap-2 justify-start w-full">
+                  <PlusCircle className="h-4 w-4" />
+                  웰컴록 생성하기
+                </Button>
+              </Link>
             </div>
             <div className="text-sm text-muted-foreground">
               {userName}님, 환영합니다.

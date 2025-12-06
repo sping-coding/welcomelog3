@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -6,6 +7,7 @@ import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 
 const MyWelcomeLogPage = () => {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [welcomeLogs] = useState<any[]>([]); // 빈 배열로 초기화 (웰컴록 없는 상태)
 
@@ -58,7 +60,10 @@ const MyWelcomeLogPage = () => {
             <p className="text-center text-muted-foreground text-sm mb-6">
               특별한 날 특별한 웰컴록을 만들어보세요.
             </p>
-            <Button className="rounded-md bg-foreground text-background hover:bg-foreground/90">
+            <Button 
+              className="rounded-md bg-foreground text-background hover:bg-foreground/90"
+              onClick={() => navigate("/create-welcomelog")}
+            >
               웰컴록 생성하기
             </Button>
           </div>
