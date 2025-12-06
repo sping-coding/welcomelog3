@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Sparkles, RotateCcw, Save, Image as ImageIcon, ArrowLeft } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Loader2, Sparkles, RotateCcw, Save, Image as ImageIcon, ArrowLeft, Heart, Star, ThumbsUp, Smile, PartyPopper, Gift } from "lucide-react";
 
 const FONT_OPTIONS = [
   { value: "Pretendard", label: "프리텐다드" },
@@ -25,6 +26,16 @@ const BACKGROUND_PRESETS = [
   { id: 4, gradient: "linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)" },
   { id: 5, gradient: "linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)" },
   { id: 6, gradient: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" },
+];
+
+const ENDING_EMOTICON_OPTIONS = [
+  { id: "sparkles", label: "반짝이", Icon: Sparkles },
+  { id: "heart", label: "하트", Icon: Heart },
+  { id: "star", label: "별", Icon: Star },
+  { id: "thumbsUp", label: "좋아요", Icon: ThumbsUp },
+  { id: "smile", label: "스마일", Icon: Smile },
+  { id: "party", label: "파티", Icon: PartyPopper },
+  { id: "gift", label: "선물", Icon: Gift },
 ];
 
 const CustomizeWelcomeLogPage = () => {
@@ -57,6 +68,7 @@ const CustomizeWelcomeLogPage = () => {
   const [endingBgImage, setEndingBgImage] = useState<string | null>(null);
   const [showEndingEmoticon, setShowEndingEmoticon] = useState(true);
   const [endingEmoticonColor, setEndingEmoticonColor] = useState("#1b7f8d");
+  const [endingEmoticonType, setEndingEmoticonType] = useState("sparkles");
   const [showVisitorNumber, setShowVisitorNumber] = useState(false);
 
   const [activeTab, setActiveTab] = useState("loading");
@@ -127,6 +139,7 @@ const CustomizeWelcomeLogPage = () => {
       setEndingBgImage(null);
       setShowEndingEmoticon(true);
       setEndingEmoticonColor("#1b7f8d");
+      setEndingEmoticonType("sparkles");
       setShowVisitorNumber(false);
     }
   };
@@ -564,7 +577,7 @@ const CustomizeWelcomeLogPage = () => {
                 {/* 엔딩 이모티콘 */}
                 <div className="space-y-2">
                   <Label className="text-primary font-medium">엔딩 이모티콘</Label>
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 flex-wrap">
                     <div className="flex items-center gap-2">
                       <Switch
                         checked={showEndingEmoticon}
@@ -573,20 +586,56 @@ const CustomizeWelcomeLogPage = () => {
                       <span className="text-sm text-muted-foreground">표시</span>
                     </div>
                     {showEndingEmoticon && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">색상:</span>
-                        <input
-                          type="color"
-                          value={endingEmoticonColor}
-                          onChange={(e) => setEndingEmoticonColor(e.target.value)}
-                          className="w-8 h-8 rounded border cursor-pointer"
-                        />
-                        <Input
-                          value={endingEmoticonColor}
-                          onChange={(e) => setEndingEmoticonColor(e.target.value)}
-                          className="w-24"
-                        />
-                      </div>
+                      <>
+                        {/* 이모티콘 선택 */}
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="outline" size="sm" className="gap-2">
+                              {(() => {
+                                const selected = ENDING_EMOTICON_OPTIONS.find(e => e.id === endingEmoticonType);
+                                const IconComponent = selected?.Icon || Sparkles;
+                                return (
+                                  <>
+                                    <IconComponent className="w-4 h-4" />
+                                    {selected?.label || "선택"}
+                                  </>
+                                );
+                              })()}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-56 p-2">
+                            <div className="grid grid-cols-3 gap-2">
+                              {ENDING_EMOTICON_OPTIONS.map((emoticon) => (
+                                <Button
+                                  key={emoticon.id}
+                                  variant={endingEmoticonType === emoticon.id ? "default" : "ghost"}
+                                  size="sm"
+                                  className="flex flex-col items-center gap-1 h-auto py-2"
+                                  onClick={() => setEndingEmoticonType(emoticon.id)}
+                                >
+                                  <emoticon.Icon className="w-5 h-5" />
+                                  <span className="text-xs">{emoticon.label}</span>
+                                </Button>
+                              ))}
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                        {/* 색상 선택 */}
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground">색상:</span>
+                          <input
+                            type="color"
+                            value={endingEmoticonColor}
+                            onChange={(e) => setEndingEmoticonColor(e.target.value)}
+                            className="w-8 h-8 rounded border cursor-pointer"
+                          />
+                          <Input
+                            value={endingEmoticonColor}
+                            onChange={(e) => setEndingEmoticonColor(e.target.value)}
+                            className="w-24"
+                          />
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>
@@ -654,12 +703,16 @@ const CustomizeWelcomeLogPage = () => {
                     />
                   )
                 ) : (
-                  showEndingEmoticon && (
-                    <Sparkles 
-                      className="w-8 h-8" 
-                      style={{ color: endingEmoticonColor }}
-                    />
-                  )
+                  showEndingEmoticon && (() => {
+                    const selected = ENDING_EMOTICON_OPTIONS.find(e => e.id === endingEmoticonType);
+                    const IconComponent = selected?.Icon || Sparkles;
+                    return (
+                      <IconComponent 
+                        className="w-8 h-8" 
+                        style={{ color: endingEmoticonColor }}
+                      />
+                    );
+                  })()
                 )}
 
                 {/* 텍스트 */}
