@@ -239,8 +239,11 @@ const EventInfoPage = () => {
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="end">
                         <div className="p-3">
-                          <p className="text-sm text-muted-foreground mb-2 text-center">
+                          <p className="text-sm text-muted-foreground mb-1 text-center">
                             {eventDays}일 중 {selectedDates.length}일 선택됨
+                          </p>
+                          <p className="text-xs text-red-500 mb-2 text-center">
+                            오늘로부터 90일 이내 일자만 지정 가능
                           </p>
                           <Calendar
                             mode="single"
