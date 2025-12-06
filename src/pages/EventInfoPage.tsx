@@ -12,12 +12,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 
 const EventInfoPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { toast } = useToast();
   const plan = searchParams.get("plan") || "standard";
   const isStandard = plan === "standard";
 
@@ -26,6 +28,8 @@ const EventInfoPage = () => {
   const [selectedDates, setSelectedDates] = useState<Date[]>([]);
   const [freeDate, setFreeDate] = useState<Date | undefined>(undefined);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+  const MAX_EVENT_DAYS = 30;
 
   const steps = [
     { label: "플랜 선택", active: true },
@@ -56,6 +60,14 @@ const EventInfoPage = () => {
   }, [selectedDates]);
 
   const handleIncreaseDays = () => {
+    if (eventDays >= MAX_EVENT_DAYS) {
+      toast({
+        title: "행사 기간 제한",
+        description: `행사 기간은 최대 ${MAX_EVENT_DAYS}일까지 설정할 수 있습니다.`,
+        variant: "destructive",
+      });
+      return;
+    }
     setEventDays((prev) => prev + 1);
   };
 
