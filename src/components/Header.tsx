@@ -13,11 +13,11 @@ const Header = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
         <a href="/" className="flex items-center gap-2">
-          <img src={logo} alt="웰컴록 로고" className="h-14 w-auto" />
+          <img src={logo} alt="웰컴록 로고" className="h-12 w-auto" />
         </a>
 
         {/* Desktop Navigation */}
@@ -35,9 +35,9 @@ const Header = () => {
 
         {/* Login Button */}
         <div className="hidden md:flex items-center gap-4">
-          <Button variant="ghost" size="sm" className="gap-2">
+          <Button variant="ghost" size="sm" className="gap-2 text-foreground">
             <LogIn className="h-4 w-4" />
-            Log in
+            로그인
           </Button>
         </div>
 

@@ -28,34 +28,32 @@ const HeroSection = () => {
   return (
     <main className="flex-1">
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-20 md:py-32">
+      <section className="relative py-20 md:py-32 bg-background">
         <div className="container relative z-10">
           <div className="mx-auto max-w-3xl text-center">
             <h1 
               className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground mb-6 opacity-0 animate-fade-in"
               style={{ animationDelay: "0.1s" }}
             >
-              QR 코드로 시작하는
+              스마트 방명록,
               <br />
-              <span className="text-cream">스마트 방명록</span>
+              <span className="text-primary">웰컴록</span>
             </h1>
             <p 
-              className="text-lg md:text-xl text-foreground/80 mb-8 max-w-2xl mx-auto opacity-0 animate-fade-in"
+              className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto opacity-0 animate-fade-in"
               style={{ animationDelay: "0.3s" }}
             >
-              결혼식, 돌잔치, 행사장 어디서든!
-              <br />
-              웰컴록으로 특별한 순간을 기록하세요.
+              특별한 순간을 더 특별하게 기록하세요
             </p>
             <div 
               className="flex flex-col sm:flex-row gap-4 justify-center opacity-0 animate-fade-in"
               style={{ animationDelay: "0.5s" }}
             >
-              <Button size="lg" className="text-base px-8 bg-cream text-teal-dark hover:bg-cream-dark">
+              <Button size="lg" className="text-base px-8">
                 무료로 시작하기
               </Button>
-              <Button variant="outline" size="lg" className="text-base px-8 border-cream text-cream hover:bg-cream/10">
-                자세히 알아보기
+              <Button variant="outline" size="lg" className="text-base px-8">
+                둘러보기
               </Button>
             </div>
           </div>
@@ -63,23 +61,28 @@ const HeroSection = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 md:py-24 bg-cream">
+      <section className="py-16 md:py-24 bg-muted">
         <div className="container">
-          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 text-teal-dark">
-            웰컴록이 <span className="text-teal">특별한 이유</span>
-          </h2>
+          <div className="text-center mb-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
+              왜 웰컴록인가요?
+            </h2>
+            <p className="text-muted-foreground">
+              특별한 행사와 모임을 위한 완벽한 방명록 솔루션
+            </p>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
               <div
                 key={feature.title}
-                className="group p-6 rounded-xl bg-white border border-teal/20 hover:shadow-lg transition-all duration-300 opacity-0 animate-fade-in"
+                className="group p-6 rounded-xl bg-background border border-border hover:shadow-md transition-all duration-300 opacity-0 animate-fade-in"
                 style={{ animationDelay: `${0.2 + index * 0.1}s` }}
               >
-                <div className="w-12 h-12 rounded-lg bg-teal/10 flex items-center justify-center mb-4 group-hover:bg-teal/20 transition-colors">
-                  <feature.icon className="h-6 w-6 text-teal" />
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                  <feature.icon className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="font-semibold text-lg mb-2 text-teal-dark">{feature.title}</h3>
-                <p className="text-sm text-teal-dark/70">
+                <h3 className="font-semibold text-lg mb-2 text-foreground">{feature.title}</h3>
+                <p className="text-sm text-muted-foreground">
                   {feature.description}
                 </p>
               </div>
@@ -89,18 +92,19 @@ const HeroSection = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 md:py-24">
+      <section className="py-16 md:py-24 bg-background">
         <div className="container">
-          <div className="max-w-2xl mx-auto text-center p-8 md:p-12 rounded-2xl bg-cream text-teal-dark">
+          <div className="max-w-2xl mx-auto text-center p-8 md:p-12 rounded-2xl bg-primary text-primary-foreground">
             <h2 className="text-2xl md:text-3xl font-bold mb-4">
               지금 바로 시작하세요
             </h2>
-            <p className="text-teal-dark/70 mb-6">
+            <p className="text-primary-foreground/80 mb-6">
               복잡한 방명록은 그만! 웰컴록으로 간편하게 관리하세요.
             </p>
             <Button 
               size="lg" 
-              className="text-base px-8 bg-teal text-cream hover:bg-teal-dark"
+              variant="secondary"
+              className="text-base px-8 bg-white text-primary hover:bg-white/90"
             >
               무료 체험하기
             </Button>
