@@ -13,11 +13,11 @@ const Header = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
         <a href="/" className="flex items-center gap-2">
-          <img src={logo} alt="웰컴록 로고" className="h-10 w-auto" />
+          <img src={logo} alt="웰컴록 로고" className="h-14 w-auto" />
         </a>
 
         {/* Desktop Navigation */}
