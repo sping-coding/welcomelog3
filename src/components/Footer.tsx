@@ -13,15 +13,15 @@ const Footer = () => {
 
   return (
     <>
-      <footer className="border-t border-cream/20 bg-teal-dark">
+      <footer className="border-t border-border bg-muted">
         <div className="container py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             {/* Company Info */}
             <div className="text-center md:text-left">
-              <p className="font-semibold text-cream">로그 컴퍼니</p>
+              <p className="font-semibold text-foreground">로그 컴퍼니</p>
               <a 
                 href="mailto:team.welcomelog@gmail.com"
-                className="text-sm text-cream/70 hover:text-cream transition-colors flex items-center gap-1 justify-center md:justify-start mt-1"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 justify-center md:justify-start mt-1"
               >
                 <Mail className="h-4 w-4" />
                 team.welcomelog@gmail.com
@@ -32,22 +32,22 @@ const Footer = () => {
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setPrivacyOpen(true)}
-                className="text-sm text-cream/70 hover:text-cream transition-colors"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors"
               >
                 개인정보보호방침
               </button>
-              <span className="text-cream/30">|</span>
+              <span className="text-border">|</span>
               <button
                 onClick={() => setTermsOpen(true)}
-                className="text-sm text-cream/70 hover:text-cream transition-colors"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors"
               >
                 이용약관
               </button>
             </div>
           </div>
 
-          <div className="mt-6 pt-6 border-t border-cream/20 text-center">
-            <p className="text-xs text-cream/60">
+          <div className="mt-6 pt-6 border-t border-border text-center">
+            <p className="text-xs text-muted-foreground">
               © {new Date().getFullYear()} 로그 컴퍼니. All rights reserved.
             </p>
           </div>
