@@ -4,6 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -12,11 +18,21 @@ const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberEmail, setRememberEmail] = useState(false);
+  const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     // TODO: 로그인 로직 구현
     console.log("Login attempt:", { email, rememberEmail });
+  };
+
+  const handleResetPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    // TODO: 비밀번호 재설정 로직 구현
+    console.log("Password reset request:", { resetEmail });
+    setForgotPasswordOpen(false);
+    setResetEmail("");
   };
 
   return (
@@ -103,12 +119,13 @@ const LoginPage = () => {
 
             {/* 비밀번호 찾기 */}
             <div className="text-center">
-              <a
-                href="#"
+              <button
+                type="button"
+                onClick={() => setForgotPasswordOpen(true)}
                 className="text-sm text-muted-foreground hover:text-primary transition-colors underline"
               >
                 비밀번호를 잊어버렸어요.
-              </a>
+              </button>
             </div>
           </form>
 
@@ -128,6 +145,42 @@ const LoginPage = () => {
       </main>
 
       <Footer />
+
+      {/* 비밀번호 찾기 모달 */}
+      <Dialog open={forgotPasswordOpen} onOpenChange={setForgotPasswordOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl">
+          <DialogHeader className="text-center">
+            <DialogTitle className="text-xl font-semibold text-foreground">
+              비밀번호 찾기
+            </DialogTitle>
+          </DialogHeader>
+          <div className="text-center text-sm text-muted-foreground mb-4">
+            회원가입 때 입력한 이메일을 입력 후 링크 전송 버튼 클릭 시<br />
+            해당 이메일로 비밀번호 재설정 링크를 보내드릴게요.
+          </div>
+          <form onSubmit={handleResetPassword} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="reset-email" className="text-foreground font-medium">
+                이메일
+              </Label>
+              <Input
+                id="reset-email"
+                type="email"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                placeholder="이메일을 입력하세요"
+                className="h-12 rounded-full border-border bg-background px-5"
+              />
+            </div>
+            <Button
+              type="submit"
+              className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+            >
+              링크 전송
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
