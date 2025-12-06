@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { Menu, X, LogIn } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import logo from "@/assets/welcomelog-logo.png";
+
+const Header = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const navItems = [
+    { label: "웰컴록을 소개합니다", href: "#about" },
+    { label: "FAQ", href: "#faq" },
+    { label: "공지 및 이벤트", href: "#notice" },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+      <div className="container flex h-16 items-center justify-between">
+        {/* Logo */}
+        <a href="/" className="flex items-center gap-2">
+          <img src={logo} alt="웰컴록 로고" className="h-10 w-auto" />
+        </a>
+
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-8">
+          {navItems.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Login Button */}
+        <div className="hidden md:flex items-center gap-4">
+          <Button variant="ghost" size="sm" className="gap-2">
+            <LogIn className="h-4 w-4" />
+            Log in
+          </Button>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="md:hidden p-2"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label="메뉴 열기"
+        >
+          {isMenuOpen ? (
+            <X className="h-6 w-6 text-foreground" />
+          ) : (
+            <Menu className="h-6 w-6 text-foreground" />
+          )}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {isMenuOpen && (
+        <div className="md:hidden border-t border-border bg-card">
+          <nav className="container py-4 flex flex-col gap-4">
+            {navItems.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary py-2"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {item.label}
+              </a>
+            ))}
+            <Button variant="ghost" size="sm" className="gap-2 justify-start">
+              <LogIn className="h-4 w-4" />
+              Log in
+            </Button>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+};
+
+export default Header;
