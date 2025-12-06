@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileX, Search, PlusCircle, ChevronDown } from "lucide-react";
+import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import AuthHeader from "@/components/AuthHeader";
@@ -20,12 +20,14 @@ const MyWelcomeLogPage = () => {
         {/* 필터 및 검색 영역 */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-4">
-            <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <span className="border rounded px-2 py-1">전체</span>
+            <button className="flex items-center gap-1 text-sm text-foreground hover:text-primary transition-colors">
+              <Calendar className="h-4 w-4" />
+              <span>전체</span>
               <ChevronDown className="h-4 w-4" />
             </button>
-            <button className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <span className="border rounded px-2 py-1">전체</span>
+            <button className="flex items-center gap-1 text-sm text-foreground hover:text-primary transition-colors">
+              <Filter className="h-4 w-4" />
+              <span>전체</span>
               <ChevronDown className="h-4 w-4" />
             </button>
           </div>
