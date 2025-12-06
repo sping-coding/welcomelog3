@@ -14,7 +14,6 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
 
   const navItems = [
     { label: "나의 웰컴록", href: "/my-welcomelog", key: "my-welcomelog" },
-    { label: "웰컴록 구독하기", href: "/subscribe", key: "subscribe" },
     { label: "FAQ", href: "#faq", key: "faq" },
     { label: "공지 및 이벤트", href: "#notice", key: "notice" },
   ];
