@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Sparkles, RotateCcw, Save, Image as ImageIcon } from "lucide-react";
+import { Loader2, Sparkles, RotateCcw, Save, Image as ImageIcon, ArrowLeft } from "lucide-react";
 
 const FONT_OPTIONS = [
   { value: "Pretendard", label: "프리텐다드" },
@@ -179,8 +179,17 @@ const CustomizeWelcomeLogPage = () => {
       <AuthHeader currentPage="customize-welcomelog" />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
-        {/* 페이지 제목 */}
+        {/* 뒤로가기 버튼 + 페이지 제목 */}
         <div className="mb-6">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleGoBack}
+            className="mb-3 -ml-2 text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            뒤로가기
+          </Button>
           <h1 className="text-xl font-bold">로딩/엔딩 화면 커스텀</h1>
           <p className="text-muted-foreground text-sm">
             방문자가 보는 로딩 화면과 엔딩 화면을 취향에 맞게 설정하세요.
