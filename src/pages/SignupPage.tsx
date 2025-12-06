@@ -145,7 +145,8 @@ const SignupPage = () => {
                 className="h-12 rounded-full border-border bg-background px-5"
               />
               <p className="text-xs text-destructive pl-2">
-                비밀번호 분실 시 비밀번호 재설정 링크를 해당 이메일로 보내드리오니, 꼭 본인의 이메일을 작성해주세요.
+                비밀번호 분실 시 비밀번호 재설정 링크를 해당 이메일로 보내드리오니,<br />
+                꼭 본인의 이메일을 작성해주세요.
               </p>
             </div>
 
@@ -207,16 +208,11 @@ const SignupPage = () => {
                 </button>
               </div>
               {/* 비밀번호 확인 조건 안내 */}
-              <ul className="text-xs space-y-1 pl-4 list-disc">
-                <li className={passwordsMatch ? "text-primary" : "text-destructive"}>
-                  비밀번호가 일치합니다.
-                </li>
-                {passwordsDontMatch && (
-                  <li className="text-destructive">
-                    비밀번호가 다릅니다.
-                  </li>
-                )}
-              </ul>
+              {confirmPassword.length > 0 && (
+                <p className={`text-xs pl-2 ${passwordsMatch ? "text-primary" : "text-destructive"}`}>
+                  {passwordsMatch ? "비밀번호가 일치합니다." : "비밀번호가 다릅니다."}
+                </p>
+              )}
             </div>
 
             {/* 이용자 구분 */}
