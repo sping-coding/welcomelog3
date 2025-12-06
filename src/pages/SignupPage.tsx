@@ -144,7 +144,7 @@ const SignupPage = () => {
                 placeholder="이메일을 입력하세요"
                 className="h-12 rounded-full border-border bg-background px-5"
               />
-              <p className="text-xs text-destructive pl-2">
+              <p className="text-xs text-primary pl-2">
                 비밀번호 분실 시 비밀번호 재설정 링크를 해당 이메일로 보내드리오니,<br />
                 꼭 본인의 이메일을 작성해주세요.
               </p>
