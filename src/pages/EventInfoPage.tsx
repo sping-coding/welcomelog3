@@ -257,6 +257,25 @@ const EventInfoPage = () => {
                               },
                             }}
                             className={cn("pointer-events-auto")}
+                            components={{
+                              DayContent: ({ date }) => {
+                                const sortedTemp = [...selectedDates].sort((a, b) => a.getTime() - b.getTime());
+                                const dayIndex = sortedTemp.findIndex(
+                                  (d) => startOfDay(d).getTime() === startOfDay(date).getTime()
+                                );
+                                const isSelected = dayIndex !== -1;
+                                return (
+                                  <div className="relative flex items-center justify-center w-full h-full">
+                                    <span>{date.getDate()}</span>
+                                    {isSelected && (
+                                      <span className="absolute -bottom-1 text-[9px] font-medium">
+                                        {dayIndex + 1}일
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              },
+                            }}
                           />
                           <div className="flex justify-end mt-2">
                             <Button
