@@ -112,8 +112,8 @@ const EventInfoPage = () => {
   };
 
   const handleNext = () => {
-    // TODO: 다음 단계로 이동
-    console.log("Event info:", { eventName, eventDays, selectedDates: sortedDates, plan });
+    // 다음 단계 (커스텀 페이지)로 이동
+    navigate(`/customize-welcomelog?plan=${plan}`);
   };
 
   return (

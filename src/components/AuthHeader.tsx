@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/welcomelog-logo.png";
 
 interface AuthHeaderProps {
-  currentPage?: "my-welcomelog" | "faq" | "notice";
+  currentPage?: "my-welcomelog" | "faq" | "notice" | "customize-welcomelog";
 }
 
 const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
