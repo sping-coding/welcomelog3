@@ -43,6 +43,8 @@ const CustomizeWelcomeLogPage = () => {
   const [loadingBgColor, setLoadingBgColor] = useState("#ffffff");
   const [loadingBgGradient, setLoadingBgGradient] = useState<string | null>(null);
   const [loadingBgImage, setLoadingBgImage] = useState<string | null>(null);
+  const [showLoadingEmoticon, setShowLoadingEmoticon] = useState(true);
+  const [loadingEmoticonColor, setLoadingEmoticonColor] = useState("#1b7f8d");
 
   // 엔딩 화면 상태
   const [endingText, setEndingText] = useState("감사합니다!");
@@ -54,6 +56,7 @@ const CustomizeWelcomeLogPage = () => {
   const [endingBgGradient, setEndingBgGradient] = useState<string | null>(null);
   const [endingBgImage, setEndingBgImage] = useState<string | null>(null);
   const [showEndingEmoticon, setShowEndingEmoticon] = useState(true);
+  const [endingEmoticonColor, setEndingEmoticonColor] = useState("#1b7f8d");
   const [showVisitorNumber, setShowVisitorNumber] = useState(false);
 
   const [activeTab, setActiveTab] = useState("loading");
@@ -111,6 +114,8 @@ const CustomizeWelcomeLogPage = () => {
       setLoadingBgColor("#ffffff");
       setLoadingBgGradient(null);
       setLoadingBgImage(null);
+      setShowLoadingEmoticon(true);
+      setLoadingEmoticonColor("#1b7f8d");
     } else {
       setEndingText("감사합니다!");
       setEndingPosition("center");
@@ -121,6 +126,7 @@ const CustomizeWelcomeLogPage = () => {
       setEndingBgGradient(null);
       setEndingBgImage(null);
       setShowEndingEmoticon(true);
+      setEndingEmoticonColor("#1b7f8d");
       setShowVisitorNumber(false);
     }
   };
@@ -378,6 +384,36 @@ const CustomizeWelcomeLogPage = () => {
                     이미지 업로드
                   </Button>
                 </div>
+
+                {/* 로딩 이모티콘 */}
+                <div className="space-y-2">
+                  <Label className="text-primary font-medium">로딩 이모티콘</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={showLoadingEmoticon}
+                        onCheckedChange={setShowLoadingEmoticon}
+                      />
+                      <span className="text-sm text-muted-foreground">표시</span>
+                    </div>
+                    {showLoadingEmoticon && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">색상:</span>
+                        <input
+                          type="color"
+                          value={loadingEmoticonColor}
+                          onChange={(e) => setLoadingEmoticonColor(e.target.value)}
+                          className="w-8 h-8 rounded border cursor-pointer"
+                        />
+                        <Input
+                          value={loadingEmoticonColor}
+                          onChange={(e) => setLoadingEmoticonColor(e.target.value)}
+                          className="w-24"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
               </TabsContent>
 
               <TabsContent value="ending" className="space-y-6">
@@ -516,6 +552,36 @@ const CustomizeWelcomeLogPage = () => {
                   </Button>
                 </div>
 
+                {/* 엔딩 이모티콘 */}
+                <div className="space-y-2">
+                  <Label className="text-primary font-medium">엔딩 이모티콘</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={showEndingEmoticon}
+                        onCheckedChange={setShowEndingEmoticon}
+                      />
+                      <span className="text-sm text-muted-foreground">표시</span>
+                    </div>
+                    {showEndingEmoticon && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">색상:</span>
+                        <input
+                          type="color"
+                          value={endingEmoticonColor}
+                          onChange={(e) => setEndingEmoticonColor(e.target.value)}
+                          className="w-8 h-8 rounded border cursor-pointer"
+                        />
+                        <Input
+                          value={endingEmoticonColor}
+                          onChange={(e) => setEndingEmoticonColor(e.target.value)}
+                          className="w-24"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 {/* 번호표 기능 */}
                 <div className="space-y-2 pt-4 border-t">
                   <div className="flex items-center justify-between">
@@ -572,9 +638,19 @@ const CustomizeWelcomeLogPage = () => {
               <div className="flex flex-col items-center gap-4 px-4">
                 {/* 이모티콘 */}
                 {activeTab === "loading" ? (
-                  <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                  showLoadingEmoticon && (
+                    <Loader2 
+                      className="w-8 h-8 animate-spin" 
+                      style={{ color: loadingEmoticonColor }}
+                    />
+                  )
                 ) : (
-                  showEndingEmoticon && <Sparkles className="w-8 h-8 text-muted-foreground" />
+                  showEndingEmoticon && (
+                    <Sparkles 
+                      className="w-8 h-8" 
+                      style={{ color: endingEmoticonColor }}
+                    />
+                  )
                 )}
 
                 {/* 텍스트 */}
