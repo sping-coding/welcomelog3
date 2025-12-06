@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Menu, X, PlusCircle, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import logo from "@/assets/welcomelog-logo.png";
+
+interface AuthHeaderProps {
+  currentPage?: "my-welcomelog" | "faq" | "notice";
+}
+
+const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const userName = "User_Name"; // TODO: 실제 사용자 이름으로 대체
+
+  const navItems = [
+    { label: "나의 웰컴록", href: "/my-welcomelog", key: "my-welcomelog" },
+    { label: "웰컴록 구독하기", href: "/subscribe", key: "subscribe" },
+    { label: "FAQ", href: "#faq", key: "faq" },
+    { label: "공지 및 이벤트", href: "#notice", key: "notice" },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-secondary">
+      <div className="container flex h-16 items-center justify-between">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2">
+          <img src={logo} alt="웰컴록 로고" className="h-12 w-auto" />
+        </Link>
+
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-8">
+          {navItems.map((item) => (
+            item.href.startsWith("#") ? (
+              <a
+                key={item.key}
+                href={item.href}
+                className={`text-sm font-medium transition-colors hover:text-primary ${
+                  currentPage === item.key 
+                    ? "text-primary border-b-2 border-primary pb-1" 
+                    : "text-muted-foreground"
+                }`}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={item.key}
+                to={item.href}
+                className={`text-sm font-medium transition-colors hover:text-primary ${
+                  currentPage === item.key 
+                    ? "text-primary border-b-2 border-primary pb-1" 
+                    : "text-muted-foreground"
+                }`}
+              >
+                {item.label}
+              </Link>
+            )
+          ))}
+        </nav>
+
+        {/* Right Side - Create Button & User Info */}
+        <div className="hidden md:flex items-center gap-4">
+          <Button variant="ghost" size="sm" className="gap-2 text-foreground">
+            <PlusCircle className="h-4 w-4" />
+            웰컴록 생성하기
+          </Button>
+          <div className="flex items-center gap-1 text-sm">
+            <span className="text-muted-foreground">{userName}님, 환영합니다.</span>
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          </div>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="md:hidden p-2"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label="메뉴 열기"
+        >
+          {isMenuOpen ? (
+            <X className="h-6 w-6 text-foreground" />
+          ) : (
+            <Menu className="h-6 w-6 text-foreground" />
+          )}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {isMenuOpen && (
+        <div className="md:hidden border-t border-border bg-card">
+          <nav className="container py-4 flex flex-col gap-4">
+            {navItems.map((item) => (
+              item.href.startsWith("#") ? (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  className={`text-sm font-medium transition-colors hover:text-primary py-2 ${
+                    currentPage === item.key ? "text-primary" : "text-muted-foreground"
+                  }`}
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.key}
+                  to={item.href}
+                  className={`text-sm font-medium transition-colors hover:text-primary py-2 ${
+                    currentPage === item.key ? "text-primary" : "text-muted-foreground"
+                  }`}
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              )
+            ))}
+            <div className="pt-2 border-t border-border">
+              <Button variant="ghost" size="sm" className="gap-2 justify-start w-full">
+                <PlusCircle className="h-4 w-4" />
+                웰컴록 생성하기
+              </Button>
+            </div>
+            <div className="text-sm text-muted-foreground">
+              {userName}님, 환영합니다.
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+};
+
+export default AuthHeader;
