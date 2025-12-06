@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { QrCode, Users, Sparkles, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -49,8 +50,8 @@ const HeroSection = () => {
               className="flex flex-col sm:flex-row gap-4 justify-center opacity-0 animate-fade-in"
               style={{ animationDelay: "0.5s" }}
             >
-              <Button size="lg" className="text-base px-8">
-                무료로 시작하기
+              <Button size="lg" className="text-base px-8" asChild>
+                <Link to="/signup">무료로 시작하기</Link>
               </Button>
               <Button variant="outline" size="lg" className="text-base px-8">
                 둘러보기
@@ -105,8 +106,9 @@ const HeroSection = () => {
               size="lg" 
               variant="secondary"
               className="text-base px-8 bg-white text-primary hover:bg-white/90"
+              asChild
             >
-              무료 체험하기
+              <Link to="/signup">무료 체험하기</Link>
             </Button>
           </div>
         </div>

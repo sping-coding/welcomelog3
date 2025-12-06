@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -133,12 +134,12 @@ const LoginPage = () => {
           <div className="mt-12 text-center">
             <p className="text-sm text-muted-foreground">
               웰컴록 계정이 없으시나요?{" "}
-              <a
-                href="#"
+              <Link
+                to="/signup"
                 className="text-primary font-medium hover:underline"
               >
                 30초 만에 가입하기
-              </a>
+              </Link>
             </p>
           </div>
         </div>
