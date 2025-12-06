@@ -13,7 +13,7 @@ const ResetPasswordPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // 비밀번호 유효성 검사
-  const hasLetterAndSpecialChar = /^(?=.*[a-zA-Z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword);
+  const hasLetterNumberAndSpecialChar = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword);
   const isValidLength = newPassword.length >= 8 && newPassword.length <= 16;
 
   const handleResetPassword = (e: React.FormEvent) => {
@@ -70,8 +70,8 @@ const ResetPasswordPage = () => {
               </div>
               {/* 비밀번호 조건 안내 */}
               <ul className="text-xs space-y-1 pl-4 list-disc">
-                <li className={hasLetterAndSpecialChar ? "text-primary" : "text-destructive"}>
-                  영문자 포함, 특수문자를 최소 한 자 이상 포함해주세요.
+                <li className={hasLetterNumberAndSpecialChar ? "text-primary" : "text-destructive"}>
+                  영문자, 숫자, 특수문자를 최소 한 자 이상 포함해주세요.
                 </li>
                 <li className={isValidLength ? "text-primary" : "text-destructive"}>
                   최소 8자, 최대 16자 이내의 비밀번호를 입력해주세요.
