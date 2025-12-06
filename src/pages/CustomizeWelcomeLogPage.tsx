@@ -38,6 +38,7 @@ const CustomizeWelcomeLogPage = () => {
   const [loadingText, setLoadingText] = useState("잠시만 기다려주세요...");
   const [loadingPosition, setLoadingPosition] = useState<"top" | "center" | "bottom">("center");
   const [loadingFont, setLoadingFont] = useState("Pretendard");
+  const [loadingFontBold, setLoadingFontBold] = useState(false);
   const [loadingTextColor, setLoadingTextColor] = useState("#1e293b");
   const [loadingBgColor, setLoadingBgColor] = useState("#ffffff");
   const [loadingBgGradient, setLoadingBgGradient] = useState<string | null>(null);
@@ -47,6 +48,7 @@ const CustomizeWelcomeLogPage = () => {
   const [endingText, setEndingText] = useState("감사합니다!");
   const [endingPosition, setEndingPosition] = useState<"top" | "center" | "bottom">("center");
   const [endingFont, setEndingFont] = useState("Pretendard");
+  const [endingFontBold, setEndingFontBold] = useState(false);
   const [endingTextColor, setEndingTextColor] = useState("#1e293b");
   const [endingBgColor, setEndingBgColor] = useState("#ffffff");
   const [endingBgGradient, setEndingBgGradient] = useState<string | null>(null);
@@ -104,6 +106,7 @@ const CustomizeWelcomeLogPage = () => {
       setLoadingText("잠시만 기다려주세요...");
       setLoadingPosition("center");
       setLoadingFont("Pretendard");
+      setLoadingFontBold(false);
       setLoadingTextColor("#1e293b");
       setLoadingBgColor("#ffffff");
       setLoadingBgGradient(null);
@@ -112,6 +115,7 @@ const CustomizeWelcomeLogPage = () => {
       setEndingText("감사합니다!");
       setEndingPosition("center");
       setEndingFont("Pretendard");
+      setEndingFontBold(false);
       setEndingTextColor("#1e293b");
       setEndingBgColor("#ffffff");
       setEndingBgGradient(null);
@@ -286,6 +290,13 @@ const CustomizeWelcomeLogPage = () => {
                       </Button>
                     ))}
                   </div>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Switch
+                      checked={loadingFontBold}
+                      onCheckedChange={setLoadingFontBold}
+                    />
+                    <span className="text-sm text-muted-foreground">볼드체</span>
+                  </div>
                 </div>
 
                 {/* 글자 색상 */}
@@ -415,6 +426,13 @@ const CustomizeWelcomeLogPage = () => {
                         {font.label}
                       </Button>
                     ))}
+                  </div>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Switch
+                      checked={endingFontBold}
+                      onCheckedChange={setEndingFontBold}
+                    />
+                    <span className="text-sm text-muted-foreground">볼드체</span>
                   </div>
                 </div>
 
@@ -565,6 +583,7 @@ const CustomizeWelcomeLogPage = () => {
                   style={{
                     color: activeTab === "loading" ? loadingTextColor : endingTextColor,
                     fontFamily: activeTab === "loading" ? loadingFont : endingFont,
+                    fontWeight: activeTab === "loading" ? (loadingFontBold ? "bold" : "normal") : (endingFontBold ? "bold" : "normal"),
                   }}
                 >
                   {activeTab === "loading" ? loadingText : endingText}
