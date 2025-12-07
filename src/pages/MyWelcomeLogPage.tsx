@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus } from "lucide-react";
+import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ const exampleWelcomeLogs = [
     endDate: "2024-12-20",
     status: "upcoming" as const, // 진행 준비중
     daysUntil: 13,
+    visitorCount: 0,
   },
   {
     id: "2",
@@ -24,6 +25,7 @@ const exampleWelcomeLogs = [
     endDate: "2025-01-07",
     status: "upcoming" as const,
     daysUntil: 29,
+    visitorCount: 0,
   },
   {
     id: "3",
@@ -32,6 +34,7 @@ const exampleWelcomeLogs = [
     endDate: "2024-12-07",
     status: "ongoing" as const, // 진행중
     daysUntil: 0,
+    visitorCount: 42,
   },
   {
     id: "4",
@@ -40,6 +43,7 @@ const exampleWelcomeLogs = [
     endDate: "2024-11-17",
     status: "completed" as const, // 진행 완료
     daysUntil: -22,
+    visitorCount: 156,
   },
 ];
 
@@ -50,7 +54,7 @@ const getStatusBadge = (status: "upcoming" | "ongoing" | "completed", daysUntil:
     case "upcoming":
       return <Badge className="bg-primary hover:bg-primary text-primary-foreground">D-{daysUntil}</Badge>;
     case "completed":
-      return <Badge variant="secondary" className="bg-muted text-muted-foreground">진행 완료</Badge>;
+      return <Badge className="bg-[#94A3B8] hover:bg-[#94A3B8] text-white">진행 완료</Badge>;
   }
 };
 
@@ -146,9 +150,13 @@ const MyWelcomeLogPage = () => {
                 <h3 className="font-semibold text-foreground text-lg mb-2">
                   {log.eventName}
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground mb-3">
                   {formatDateRange(log.startDate, log.endDate)}
                 </p>
+                <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                  <Users className="w-4 h-4" />
+                  <span>{log.visitorCount}명</span>
+                </div>
               </div>
             ))}
 
