@@ -29,9 +29,9 @@ const FONT_OPTIONS = [
 ];
 
 const FONT_SIZES = [
-  { id: "small", label: "작게", value: 12 },
-  { id: "medium", label: "보통", value: 16 },
-  { id: "large", label: "크게", value: 20 },
+  { id: "small", label: "작게", value: "0.875rem" },
+  { id: "medium", label: "보통", value: "1rem" },
+  { id: "large", label: "크게", value: "1.25rem" },
 ];
 
 const QR_ERROR_LEVELS = [
@@ -56,7 +56,7 @@ const VERTICAL_POSITIONS = [
 interface TextSettings {
   enabled: boolean;
   content: string;
-  fontSize: number;
+  fontSize: string;
   color: string;
   font: string;
   bold: boolean;
@@ -96,7 +96,7 @@ const CustomizeQRPage = () => {
   const [mainText, setMainText] = useState<TextSettings>({
     enabled: true,
     content: "메인 문구를 작성해주세요.",
-    fontSize: 20,
+    fontSize: "1.25rem",
     color: "#1b7f8d",
     font: "Pretendard",
     bold: true,
@@ -108,7 +108,7 @@ const CustomizeQRPage = () => {
   const [welcomeText, setWelcomeText] = useState<TextSettings>({
     enabled: true,
     content: "환영 문구를 작성해주세요.",
-    fontSize: 12,
+    fontSize: "0.875rem",
     color: "#666666",
     font: "Pretendard",
     bold: false,
@@ -160,7 +160,7 @@ const CustomizeQRPage = () => {
       setMainText({
         enabled: true,
         content: "메인 문구를 작성해주세요.",
-        fontSize: 20,
+        fontSize: "1.25rem",
         color: "#1b7f8d",
         font: "Pretendard",
         bold: true,
@@ -170,7 +170,7 @@ const CustomizeQRPage = () => {
       setWelcomeText({
         enabled: true,
         content: "환영 문구를 작성해주세요.",
-        fontSize: 12,
+        fontSize: "0.875rem",
         color: "#666666",
         font: "Pretendard",
         bold: false,
@@ -800,7 +800,7 @@ const CustomizeQRPage = () => {
                     style={{
                       ...getTextPositionStyle(mainText.horizontalPosition, mainText.verticalPosition),
                       color: mainText.color,
-                      fontSize: `${mainText.fontSize}px`,
+                      fontSize: mainText.fontSize,
                       fontFamily: mainText.font,
                       fontWeight: mainText.bold ? "bold" : "normal",
                       textAlign: "center",
@@ -818,7 +818,7 @@ const CustomizeQRPage = () => {
                     style={{
                       ...getTextPositionStyle(welcomeText.horizontalPosition, welcomeText.verticalPosition),
                       color: welcomeText.color,
-                      fontSize: `${welcomeText.fontSize}px`,
+                      fontSize: welcomeText.fontSize,
                       fontFamily: welcomeText.font,
                       fontWeight: welcomeText.bold ? "bold" : "normal",
                       textAlign: "center",
