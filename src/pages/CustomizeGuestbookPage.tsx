@@ -23,8 +23,18 @@ import {
   Image as ImageIcon,
   Trash2,
   Plus,
-  GripVertical
+  GripVertical,
+  Lock
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const FONT_OPTIONS = [
   { value: "Pretendard", label: "프리텐다드" },
@@ -119,6 +129,13 @@ const CustomizeGuestbookPage = () => {
   const [searchParams] = useSearchParams();
   const plan = searchParams.get("plan") || "standard";
   const customImageRef = useRef<HTMLInputElement>(null);
+  const [showPlanAlert, setShowPlanAlert] = useState(false);
+
+  const isFreePlan = plan === "free";
+
+  const handleFreePlanClick = () => {
+    setShowPlanAlert(true);
+  };
 
   // 영역 순서
   const [sectionOrder, setSectionOrder] = useState<string[]>([
@@ -274,7 +291,14 @@ const CustomizeGuestbookPage = () => {
   };
 
   const addInputField = () => {
-    if (inputSection.fields.length >= 4) return;
+    // 무료 플랜은 최대 1개만 허용
+    const maxFields = isFreePlan ? 1 : 4;
+    if (inputSection.fields.length >= maxFields) {
+      if (isFreePlan) {
+        handleFreePlanClick();
+      }
+      return;
+    }
     const newField: InputField = {
       id: String(Date.now()),
       type: "short",
@@ -425,19 +449,23 @@ const CustomizeGuestbookPage = () => {
       <div className="space-y-2">
         <Label className="text-xs">글꼴</Label>
         <div className="grid grid-cols-2 gap-2">
-          {FONT_OPTIONS.map((font) => (
-            <Button
-              key={font.value}
-              type="button"
-              variant={section.font === font.value ? "default" : "outline"}
-              size="sm"
-              className="text-xs justify-start"
-              style={{ fontFamily: font.value }}
-              onClick={() => setter(prev => ({ ...prev, font: font.value }))}
-            >
-              {font.label}
-            </Button>
-          ))}
+          {FONT_OPTIONS.map((font) => {
+            const isLocked = isFreePlan && font.value !== "Pretendard";
+            return (
+              <Button
+                key={font.value}
+                type="button"
+                variant={section.font === font.value ? "default" : "outline"}
+                size="sm"
+                className={`text-xs justify-start ${isLocked ? "opacity-50" : ""}`}
+                style={{ fontFamily: font.value }}
+                onClick={() => isLocked ? handleFreePlanClick() : setter(prev => ({ ...prev, font: font.value }))}
+              >
+                {font.label}
+                {isLocked && <Lock className="w-3 h-3 ml-auto" />}
+              </Button>
+            );
+          })}
         </div>
       </div>
 
@@ -685,7 +713,10 @@ const CustomizeGuestbookPage = () => {
                 <div className="space-y-3 p-4 bg-muted/30 rounded-lg">
                   <div className="flex items-center justify-between">
                     <Label className="text-sm">입력 필드 설정</Label>
-                    <span className="text-xs text-muted-foreground">{inputSection.fields.length}/4</span>
+                    <span className="text-xs text-muted-foreground">
+                      {inputSection.fields.length}/{isFreePlan ? 1 : 4}
+                      {isFreePlan && <Lock className="w-3 h-3 inline ml-1" />}
+                    </span>
                   </div>
 
                   {inputSection.fields.map((field, index) => (
@@ -796,7 +827,7 @@ const CustomizeGuestbookPage = () => {
                     </div>
                   ))}
 
-                  {inputSection.fields.length < 4 && (
+                  {inputSection.fields.length < (isFreePlan ? 1 : 4) && (
                     <Button
                       type="button"
                       variant="outline"
@@ -805,6 +836,17 @@ const CustomizeGuestbookPage = () => {
                     >
                       <Plus className="w-4 h-4 mr-1" />
                       입력 필드 추가
+                    </Button>
+                  )}
+                  {isFreePlan && inputSection.fields.length >= 1 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full opacity-50"
+                      onClick={handleFreePlanClick}
+                    >
+                      <Lock className="w-4 h-4 mr-1" />
+                      입력 필드 추가 (Standard 플랜 전용)
                     </Button>
                   )}
                 </div>
@@ -1127,6 +1169,23 @@ const CustomizeGuestbookPage = () => {
       </main>
 
       <Footer />
+
+      {/* Standard 플랜 전용 기능 Alert */}
+      <AlertDialog open={showPlanAlert} onOpenChange={setShowPlanAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Standard 플랜 전용 기능</AlertDialogTitle>
+            <AlertDialogDescription>
+              이 기능은 Standard 플랜에서만 사용할 수 있습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowPlanAlert(false)}>
+              확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

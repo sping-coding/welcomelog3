@@ -8,7 +8,16 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Loader2, Sparkles, RotateCcw, Save, Image as ImageIcon, ArrowLeft, Heart, Star, ThumbsUp, Smile, PartyPopper, Gift } from "lucide-react";
+import { Loader2, Sparkles, RotateCcw, Save, Image as ImageIcon, ArrowLeft, Heart, Star, ThumbsUp, Smile, PartyPopper, Gift, Lock } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const FONT_OPTIONS = [
   { value: "Pretendard", label: "프리텐다드" },
@@ -80,6 +89,13 @@ const CustomizeWelcomeLogPage = () => {
   const [showVisitorNumber, setShowVisitorNumber] = useState(false);
 
   const [activeTab, setActiveTab] = useState("loading");
+  const [showPlanAlert, setShowPlanAlert] = useState(false);
+
+  const isFreePlan = plan === "free";
+
+  const handleFreePlanClick = () => {
+    setShowPlanAlert(true);
+  };
 
   const steps = [
     { id: 1, label: "플랜 선택", completed: true },
@@ -309,18 +325,22 @@ const CustomizeWelcomeLogPage = () => {
                 <div className="space-y-2">
                   <Label className="text-primary font-medium">글꼴</Label>
                   <div className="grid grid-cols-2 gap-2">
-                    {FONT_OPTIONS.map((font) => (
-                      <Button
-                        key={font.value}
-                        type="button"
-                        variant={loadingFont === font.value ? "default" : "outline"}
-                        className="justify-start"
-                        style={{ fontFamily: font.value }}
-                        onClick={() => setLoadingFont(font.value)}
-                      >
-                        {font.label}
-                      </Button>
-                    ))}
+                    {FONT_OPTIONS.map((font) => {
+                      const isLocked = isFreePlan && font.value !== "Pretendard";
+                      return (
+                        <Button
+                          key={font.value}
+                          type="button"
+                          variant={loadingFont === font.value ? "default" : "outline"}
+                          className={`justify-start ${isLocked ? "opacity-50" : ""}`}
+                          style={{ fontFamily: font.value }}
+                          onClick={() => isLocked ? handleFreePlanClick() : setLoadingFont(font.value)}
+                        >
+                          {font.label}
+                          {isLocked && <Lock className="w-3 h-3 ml-auto" />}
+                        </Button>
+                      );
+                    })}
                   </div>
                   <div className="flex items-center gap-2 mt-2">
                     <Switch
@@ -427,7 +447,17 @@ const CustomizeWelcomeLogPage = () => {
                         {/* 이모티콘 선택 */}
                         <Popover>
                           <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm" className="gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className={`gap-2 ${isFreePlan ? "opacity-50" : ""}`}
+                              onClick={(e) => {
+                                if (isFreePlan) {
+                                  e.preventDefault();
+                                  handleFreePlanClick();
+                                }
+                              }}
+                            >
                               {(() => {
                                 const selected = LOADING_EMOTICON_OPTIONS.find(e => e.id === loadingEmoticonType);
                                 const IconComponent = selected?.Icon || Loader2;
@@ -435,27 +465,30 @@ const CustomizeWelcomeLogPage = () => {
                                   <>
                                     <IconComponent className="w-4 h-4" />
                                     {selected?.label || "선택"}
+                                    {isFreePlan && <Lock className="w-3 h-3 ml-1" />}
                                   </>
                                 );
                               })()}
                             </Button>
                           </PopoverTrigger>
-                          <PopoverContent className="w-48 p-2">
-                            <div className="grid grid-cols-2 gap-2">
-                              {LOADING_EMOTICON_OPTIONS.map((emoticon) => (
-                                <Button
-                                  key={emoticon.id}
-                                  variant={loadingEmoticonType === emoticon.id ? "default" : "ghost"}
-                                  size="sm"
-                                  className="flex flex-col items-center gap-1 h-auto py-2"
-                                  onClick={() => setLoadingEmoticonType(emoticon.id)}
-                                >
-                                  <emoticon.Icon className="w-5 h-5" />
-                                  <span className="text-xs">{emoticon.label}</span>
-                                </Button>
-                              ))}
-                            </div>
-                          </PopoverContent>
+                          {!isFreePlan && (
+                            <PopoverContent className="w-48 p-2">
+                              <div className="grid grid-cols-2 gap-2">
+                                {LOADING_EMOTICON_OPTIONS.map((emoticon) => (
+                                  <Button
+                                    key={emoticon.id}
+                                    variant={loadingEmoticonType === emoticon.id ? "default" : "ghost"}
+                                    size="sm"
+                                    className="flex flex-col items-center gap-1 h-auto py-2"
+                                    onClick={() => setLoadingEmoticonType(emoticon.id)}
+                                  >
+                                    <emoticon.Icon className="w-5 h-5" />
+                                    <span className="text-xs">{emoticon.label}</span>
+                                  </Button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          )}
                         </Popover>
                         {/* 색상 선택 */}
                         <div className="flex items-center gap-2">
@@ -512,18 +545,22 @@ const CustomizeWelcomeLogPage = () => {
                 <div className="space-y-2">
                   <Label className="text-primary font-medium">글꼴</Label>
                   <div className="grid grid-cols-2 gap-2">
-                    {FONT_OPTIONS.map((font) => (
-                      <Button
-                        key={font.value}
-                        type="button"
-                        variant={endingFont === font.value ? "default" : "outline"}
-                        className="justify-start"
-                        style={{ fontFamily: font.value }}
-                        onClick={() => setEndingFont(font.value)}
-                      >
-                        {font.label}
-                      </Button>
-                    ))}
+                    {FONT_OPTIONS.map((font) => {
+                      const isLocked = isFreePlan && font.value !== "Pretendard";
+                      return (
+                        <Button
+                          key={font.value}
+                          type="button"
+                          variant={endingFont === font.value ? "default" : "outline"}
+                          className={`justify-start ${isLocked ? "opacity-50" : ""}`}
+                          style={{ fontFamily: font.value }}
+                          onClick={() => isLocked ? handleFreePlanClick() : setEndingFont(font.value)}
+                        >
+                          {font.label}
+                          {isLocked && <Lock className="w-3 h-3 ml-auto" />}
+                        </Button>
+                      );
+                    })}
                   </div>
                   <div className="flex items-center gap-2 mt-2">
                     <Switch
@@ -630,7 +667,17 @@ const CustomizeWelcomeLogPage = () => {
                         {/* 이모티콘 선택 */}
                         <Popover>
                           <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm" className="gap-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className={`gap-2 ${isFreePlan ? "opacity-50" : ""}`}
+                              onClick={(e) => {
+                                if (isFreePlan) {
+                                  e.preventDefault();
+                                  handleFreePlanClick();
+                                }
+                              }}
+                            >
                               {(() => {
                                 const selected = ENDING_EMOTICON_OPTIONS.find(e => e.id === endingEmoticonType);
                                 const IconComponent = selected?.Icon || Sparkles;
@@ -638,27 +685,30 @@ const CustomizeWelcomeLogPage = () => {
                                   <>
                                     <IconComponent className="w-4 h-4" />
                                     {selected?.label || "선택"}
+                                    {isFreePlan && <Lock className="w-3 h-3 ml-1" />}
                                   </>
                                 );
                               })()}
                             </Button>
                           </PopoverTrigger>
-                          <PopoverContent className="w-56 p-2">
-                            <div className="grid grid-cols-3 gap-2">
-                              {ENDING_EMOTICON_OPTIONS.map((emoticon) => (
-                                <Button
-                                  key={emoticon.id}
-                                  variant={endingEmoticonType === emoticon.id ? "default" : "ghost"}
-                                  size="sm"
-                                  className="flex flex-col items-center gap-1 h-auto py-2"
-                                  onClick={() => setEndingEmoticonType(emoticon.id)}
-                                >
-                                  <emoticon.Icon className="w-5 h-5" />
-                                  <span className="text-xs">{emoticon.label}</span>
-                                </Button>
-                              ))}
-                            </div>
-                          </PopoverContent>
+                          {!isFreePlan && (
+                            <PopoverContent className="w-56 p-2">
+                              <div className="grid grid-cols-3 gap-2">
+                                {ENDING_EMOTICON_OPTIONS.map((emoticon) => (
+                                  <Button
+                                    key={emoticon.id}
+                                    variant={endingEmoticonType === emoticon.id ? "default" : "ghost"}
+                                    size="sm"
+                                    className="flex flex-col items-center gap-1 h-auto py-2"
+                                    onClick={() => setEndingEmoticonType(emoticon.id)}
+                                  >
+                                    <emoticon.Icon className="w-5 h-5" />
+                                    <span className="text-xs">{emoticon.label}</span>
+                                  </Button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          )}
                         </Popover>
                         {/* 색상 선택 */}
                         <div className="flex items-center gap-2">
@@ -684,14 +734,24 @@ const CustomizeWelcomeLogPage = () => {
                 <div className="space-y-2 pt-4 border-t">
                   <div className="flex items-center justify-between">
                     <div>
-                      <Label className="text-base font-semibold">번호표 기능</Label>
+                      <Label className="text-base font-semibold flex items-center gap-2">
+                        번호표 기능
+                        {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
+                      </Label>
                       <p className="text-sm text-muted-foreground">
                         방명록 작성 후 대기 번호를 표시합니다.
                       </p>
                     </div>
                     <Switch
                       checked={showVisitorNumber}
-                      onCheckedChange={setShowVisitorNumber}
+                      onCheckedChange={(checked) => {
+                        if (isFreePlan && checked) {
+                          handleFreePlanClick();
+                        } else {
+                          setShowVisitorNumber(checked);
+                        }
+                      }}
+                      className={isFreePlan ? "opacity-50" : ""}
                     />
                   </div>
                 </div>
@@ -794,6 +854,23 @@ const CustomizeWelcomeLogPage = () => {
       </main>
 
       <Footer />
+
+      {/* Standard 플랜 전용 기능 Alert */}
+      <AlertDialog open={showPlanAlert} onOpenChange={setShowPlanAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Standard 플랜 전용 기능</AlertDialogTitle>
+            <AlertDialogDescription>
+              이 기능은 Standard 플랜에서만 사용할 수 있습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowPlanAlert(false)}>
+              확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
