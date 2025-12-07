@@ -145,8 +145,8 @@ const CustomizeWelcomeLogPage = () => {
   };
 
   const handleSave = () => {
-    // TODO: 다음 단계로 이동 (방명록 페이지 커스텀)
-    console.log("저장");
+    // 다음 단계로 이동 (방명록 페이지 커스텀)
+    navigate(`/customize-guestbook?plan=${plan}`);
   };
 
   const handleLoadingImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
