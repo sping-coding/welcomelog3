@@ -31,7 +31,7 @@ const CreationCompletePage = () => {
         <p className="text-muted-foreground text-center mb-8 max-w-md">
           특별한 순간을 기록할 웰컴록이 성공적으로 만들어졌어요.
           <br />
-          이제 손님들에게 QR 코드를 공유해보세요!
+          이제 행사에서 QR 코드를 전시해주세요!
         </p>
 
         {/* 안내 카드 */}
@@ -40,15 +40,15 @@ const CreationCompletePage = () => {
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li className="flex items-start gap-2">
               <span className="text-primary font-bold">1.</span>
-              나의 웰컴록에서 QR 코드를 다운로드하세요.
+              웰컴록 상세 페이지에서 QR 코드를 다운로드하세요.
             </li>
             <li className="flex items-start gap-2">
               <span className="text-primary font-bold">2.</span>
-              행사장에 QR 코드를 비치하거나 공유하세요.
+              행사장에 QR 코드를 비치해주세요.
             </li>
             <li className="flex items-start gap-2">
               <span className="text-primary font-bold">3.</span>
-              방문객들의 메시지를 실시간으로 확인하세요.
+              방문객들의 데이터를 실시간으로 확인하세요.
             </li>
           </ul>
         </div>
