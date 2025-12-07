@@ -407,10 +407,56 @@ const CustomizeQRPage = () => {
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         {/* 페이지 제목 */}
         <div className="mb-6">
-          <h1 className="text-xl font-bold">3. QR 코드 및 배경 커스텀</h1>
+          <h1 className="text-xl font-bold">QR 코드 및 배경 커스텀</h1>
           <p className="text-muted-foreground text-sm">
             방문 시 보여지는 QR코드와 배경을 커스텀 할 수 있어요.
           </p>
+        </div>
+
+        {/* 진행 단계 표시 */}
+        <div className="flex items-center justify-center gap-0 mb-8">
+          {steps.map((step, index) => (
+            <div key={step.id} className="flex items-center">
+              <div className="flex flex-col items-center">
+                <div
+                  className={`w-4 h-4 rounded-full ${
+                    step.completed || step.active
+                      ? "bg-primary"
+                      : "bg-transparent border-2 border-muted-foreground"
+                  }`}
+                />
+                <span className="text-xs mt-1 text-muted-foreground whitespace-nowrap">
+                  {step.label}
+                </span>
+              </div>
+              {index < steps.length - 1 && (
+                <div
+                  className={`w-12 h-0.5 mx-1 ${
+                    step.completed ? "bg-primary" : "bg-muted-foreground/30"
+                  }`}
+                  style={{ marginBottom: "1rem" }}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* 하위 단계 표시 */}
+        <div className="flex items-center justify-center gap-6 mb-8">
+          {subSteps.map((subStep, index) => (
+            <div key={subStep.id} className="flex items-center gap-2">
+              <span
+                className={`text-sm ${
+                  subStep.active ? "text-primary font-semibold" : "text-muted-foreground"
+                }`}
+              >
+                {index + 1}. {subStep.label}
+              </span>
+              {index < subSteps.length - 1 && (
+                <span className="text-muted-foreground">→</span>
+              )}
+            </div>
+          ))}
         </div>
 
         {/* 메인 컨텐츠 */}
