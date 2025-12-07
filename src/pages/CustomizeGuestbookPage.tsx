@@ -254,8 +254,8 @@ const CustomizeGuestbookPage = () => {
   };
 
   const handleSave = () => {
-    // TODO: 다음 단계로 이동 (QR 코드 및 배경 커스텀)
-    console.log("저장 - QR 코드 및 배경 페이지로 이동");
+    // 다음 단계로 이동 (QR 코드 및 배경 커스텀)
+    navigate(`/customize-qr?plan=${plan}`);
   };
 
   const handleCustomImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
