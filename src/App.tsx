@@ -11,6 +11,7 @@ import MyWelcomeLogPage from "./pages/MyWelcomeLogPage";
 import CreateWelcomeLogPage from "./pages/CreateWelcomeLogPage";
 import EventInfoPage from "./pages/EventInfoPage";
 import CustomizeWelcomeLogPage from "./pages/CustomizeWelcomeLogPage";
+import CustomizeGuestbookPage from "./pages/CustomizeGuestbookPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
           <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
           <Route path="/event-info" element={<EventInfoPage />} />
           <Route path="/customize-welcomelog" element={<CustomizeWelcomeLogPage />} />
+          <Route path="/customize-guestbook" element={<CustomizeGuestbookPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
