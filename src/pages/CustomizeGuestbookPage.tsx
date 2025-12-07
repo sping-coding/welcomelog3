@@ -344,6 +344,21 @@ const CustomizeGuestbookPage = () => {
     showText?: boolean
   ) => (
     <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
+      {/* 텍스트 입력 (상단 문구, 환영 메시지 영역용) */}
+      {showText && 'text' in section && (
+        <div className="space-y-2">
+          <Label className="text-sm flex items-center gap-1">
+            <span className="text-primary">✎</span> 문구 입력
+          </Label>
+          <textarea
+            value={(section as SectionSettings).text || ""}
+            onChange={(e) => setter(prev => ({ ...prev, text: e.target.value }))}
+            placeholder="문구를 입력하세요..."
+            className="w-full min-h-[80px] p-3 border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+          />
+        </div>
+      )}
+
       {/* 색상 테마 */}
       <div className="space-y-2">
         <Label className="text-sm flex items-center gap-1">
@@ -903,7 +918,7 @@ const CustomizeGuestbookPage = () => {
                 ) : field.type === "dropdown" ? (
                   <Select disabled>
                     <SelectTrigger className="h-8 text-xs" style={{ backgroundColor: "#f8fafc" }}>
-                      <SelectValue placeholder={field.dropdownOptions.length > 0 ? field.dropdownOptions[0] : "선택하세요"} />
+                      <SelectValue placeholder={field.placeholder || "선택하세요"} />
                     </SelectTrigger>
                     <SelectContent>
                       {field.dropdownOptions.map((option, idx) => (
