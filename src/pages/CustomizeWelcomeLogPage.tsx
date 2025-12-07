@@ -249,7 +249,7 @@ const CustomizeWelcomeLogPage = () => {
         {/* 메인 컨텐츠 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* 왼쪽: 설정 패널 */}
-          <div className="border rounded-lg p-6">
+          <div className="border rounded-lg p-6 max-h-[calc(100vh-280px)] overflow-y-auto">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="loading" className="flex items-center gap-2">
@@ -681,13 +681,13 @@ const CustomizeWelcomeLogPage = () => {
           </div>
 
           {/* 오른쪽: 실시간 미리보기 */}
-          <div className="border rounded-lg p-6">
+          <div className="border rounded-lg p-6 sticky top-8 self-start">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-sm font-medium">실시간 미리보기</h3>
               <span className="text-xs text-primary font-medium px-2 py-1 bg-primary/10 rounded">LIVE</span>
             </div>
             <div
-              className="border rounded-lg aspect-[9/16] max-w-[280px] mx-auto flex flex-col items-center"
+              className="border rounded-lg aspect-[9/16] max-w-[320px] mx-auto flex flex-col items-center"
               style={{
                 ...getBackgroundStyle(activeTab === "loading"),
                 ...getPositionStyle(activeTab === "loading" ? loadingPosition : endingPosition),
