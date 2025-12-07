@@ -28,6 +28,13 @@ const BACKGROUND_PRESETS = [
   { id: 6, gradient: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" },
 ];
 
+const LOADING_EMOTICON_OPTIONS = [
+  { id: "loader", label: "로딩", Icon: Loader2 },
+  { id: "sparkles", label: "반짝이", Icon: Sparkles },
+  { id: "heart", label: "하트", Icon: Heart },
+  { id: "star", label: "별", Icon: Star },
+];
+
 const ENDING_EMOTICON_OPTIONS = [
   { id: "sparkles", label: "반짝이", Icon: Sparkles },
   { id: "heart", label: "하트", Icon: Heart },
@@ -56,6 +63,7 @@ const CustomizeWelcomeLogPage = () => {
   const [loadingBgImage, setLoadingBgImage] = useState<string | null>(null);
   const [showLoadingEmoticon, setShowLoadingEmoticon] = useState(true);
   const [loadingEmoticonColor, setLoadingEmoticonColor] = useState("#1b7f8d");
+  const [loadingEmoticonType, setLoadingEmoticonType] = useState("loader");
 
   // 엔딩 화면 상태
   const [endingText, setEndingText] = useState("감사합니다!");
@@ -128,6 +136,7 @@ const CustomizeWelcomeLogPage = () => {
       setLoadingBgImage(null);
       setShowLoadingEmoticon(true);
       setLoadingEmoticonColor("#1b7f8d");
+      setLoadingEmoticonType("loader");
     } else {
       setEndingText("감사합니다!");
       setEndingPosition("center");
@@ -409,8 +418,29 @@ const CustomizeWelcomeLogPage = () => {
                       />
                       <span className="text-sm text-muted-foreground">표시</span>
                     </div>
-                    {showLoadingEmoticon && (
-                      <div className="flex items-center gap-2">
+                  </div>
+                  {showLoadingEmoticon && (
+                    <>
+                      {/* 이모티콘 타입 선택 */}
+                      <div className="space-y-2 mt-3">
+                        <Label className="text-sm text-muted-foreground">이모티콘 종류</Label>
+                        <div className="grid grid-cols-4 gap-2">
+                          {LOADING_EMOTICON_OPTIONS.map((emoticon) => (
+                            <Button
+                              key={emoticon.id}
+                              type="button"
+                              variant={loadingEmoticonType === emoticon.id ? "default" : "outline"}
+                              className="flex flex-col items-center gap-1 h-auto py-2"
+                              onClick={() => setLoadingEmoticonType(emoticon.id)}
+                            >
+                              <emoticon.Icon className="w-5 h-5" />
+                              <span className="text-xs">{emoticon.label}</span>
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      {/* 색상 선택 */}
+                      <div className="flex items-center gap-2 mt-3">
                         <span className="text-sm text-muted-foreground">색상:</span>
                         <input
                           type="color"
@@ -424,8 +454,8 @@ const CustomizeWelcomeLogPage = () => {
                           className="w-24"
                         />
                       </div>
-                    )}
-                  </div>
+                    </>
+                  )}
                 </div>
               </TabsContent>
 
@@ -696,12 +726,16 @@ const CustomizeWelcomeLogPage = () => {
               <div className="flex flex-col items-center gap-4 px-4">
                 {/* 이모티콘 */}
                 {activeTab === "loading" ? (
-                  showLoadingEmoticon && (
-                    <Loader2 
-                      className="w-8 h-8 animate-spin" 
-                      style={{ color: loadingEmoticonColor }}
-                    />
-                  )
+                  showLoadingEmoticon && (() => {
+                    const selected = LOADING_EMOTICON_OPTIONS.find(e => e.id === loadingEmoticonType);
+                    const IconComponent = selected?.Icon || Loader2;
+                    return (
+                      <IconComponent 
+                        className={`w-8 h-8 ${loadingEmoticonType === 'loader' ? 'animate-spin' : ''}`}
+                        style={{ color: loadingEmoticonColor }}
+                      />
+                    );
+                  })()
                 ) : (
                   showEndingEmoticon && (() => {
                     const selected = ENDING_EMOTICON_OPTIONS.find(e => e.id === endingEmoticonType);
