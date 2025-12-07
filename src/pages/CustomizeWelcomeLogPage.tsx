@@ -654,8 +654,7 @@ const CustomizeWelcomeLogPage = () => {
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
-                className="flex items-center justify-center gap-1"
+                className="flex-1 flex items-center justify-center gap-1"
                 onClick={handleReset}
               >
                 <RotateCcw className="w-4 h-4" />
@@ -663,9 +662,8 @@ const CustomizeWelcomeLogPage = () => {
               </Button>
               <Button
                 type="button"
-                variant="ghost"
-                size="sm"
-                className="flex items-center justify-center gap-1"
+                variant="outline"
+                className="flex-1 flex items-center justify-center gap-1"
                 onClick={handleGoBack}
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -673,7 +671,6 @@ const CustomizeWelcomeLogPage = () => {
               </Button>
               <Button
                 type="button"
-                size="sm"
                 className="flex-1 flex items-center justify-center gap-1"
                 onClick={handleSave}
               >
