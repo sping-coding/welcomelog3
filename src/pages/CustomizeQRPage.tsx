@@ -90,6 +90,7 @@ const CustomizeQRPage = () => {
   // 배경 설정
   const [bgImageEnabled, setBgImageEnabled] = useState(true);
   const [bgImage, setBgImage] = useState<string | null>(null);
+  const [bgColor, setBgColor] = useState("#f8f8f8");
   
   // 메인 문구
   const [mainText, setMainText] = useState<TextSettings>({
@@ -155,6 +156,7 @@ const CustomizeQRPage = () => {
     } else {
       setBgImageEnabled(true);
       setBgImage(null);
+      setBgColor("#f8f8f8");
       setMainText({
         enabled: true,
         content: "메인 문구를 작성해주세요.",
@@ -241,7 +243,18 @@ const CustomizeQRPage = () => {
         <div className="space-y-1">
           <div className="flex justify-between items-center">
             <span className="text-xs text-muted-foreground">← → 좌우</span>
-            <span className="text-xs text-primary">{HORIZONTAL_POSITIONS.find(p => p.position === hPos)?.label || `${hPos}%`}</span>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-6 px-2 text-xs"
+                onClick={() => onHPosChange(50)}
+              >
+                가운데
+              </Button>
+              <span className="text-xs text-primary">{hPos}%</span>
+            </div>
           </div>
           <Slider
             value={[hPos]}
@@ -255,7 +268,18 @@ const CustomizeQRPage = () => {
         <div className="space-y-1">
           <div className="flex justify-between items-center">
             <span className="text-xs text-muted-foreground">↑ ↓ 상하</span>
-            <span className="text-xs text-primary">{VERTICAL_POSITIONS.find(p => p.position === vPos)?.label || `${vPos}%`}</span>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-6 px-2 text-xs"
+                onClick={() => onVPosChange(50)}
+              >
+                가운데
+              </Button>
+              <span className="text-xs text-primary">{vPos}%</span>
+            </div>
           </div>
           <Slider
             value={[vPos]}
@@ -587,10 +611,10 @@ const CustomizeQRPage = () => {
               </TabsContent>
 
               <TabsContent value="background" className="space-y-6">
-                {/* 배경 이미지 삽입 */}
+                {/* 배경 설정 */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <Label className="text-primary font-medium">배경 이미지 삽입</Label>
+                    <Label className="text-primary font-medium">배경 설정</Label>
                     <Switch
                       checked={bgImageEnabled}
                       onCheckedChange={setBgImageEnabled}
@@ -598,29 +622,51 @@ const CustomizeQRPage = () => {
                   </div>
                   
                   {bgImageEnabled && (
-                    <div className="p-4 bg-muted/30 rounded-lg">
-                      <input
-                        type="file"
-                        ref={bgImageRef}
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handleBgImageUpload}
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full flex items-center gap-2"
-                        onClick={() => bgImageRef.current?.click()}
-                      >
-                        <ImageIcon className="w-4 h-4" />
-                        이미지 선택
-                      </Button>
-                      {bgImage && (
-                        <div className="mt-2 flex items-center gap-2 p-2 bg-muted rounded">
-                          <img src={bgImage} alt="배경" className="w-12 h-8 object-cover rounded" />
-                          <span className="text-xs text-muted-foreground">배경 이미지 업로드됨</span>
+                    <div className="p-4 bg-muted/30 rounded-lg space-y-4">
+                      {/* 배경 색상 */}
+                      <div className="space-y-2">
+                        <Label className="text-xs">배경 색상</Label>
+                        <div className="flex gap-2 items-center">
+                          <input
+                            type="color"
+                            value={bgColor}
+                            onChange={(e) => setBgColor(e.target.value)}
+                            className="w-8 h-8 rounded border cursor-pointer"
+                          />
+                          <Input
+                            value={bgColor}
+                            onChange={(e) => setBgColor(e.target.value)}
+                            className="flex-1 text-xs h-8"
+                          />
                         </div>
-                      )}
+                      </div>
+
+                      {/* 배경 이미지 */}
+                      <div className="space-y-2">
+                        <Label className="text-xs">배경 이미지</Label>
+                        <input
+                          type="file"
+                          ref={bgImageRef}
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleBgImageUpload}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full flex items-center gap-2"
+                          onClick={() => bgImageRef.current?.click()}
+                        >
+                          <ImageIcon className="w-4 h-4" />
+                          이미지 선택
+                        </Button>
+                        {bgImage && (
+                          <div className="mt-2 flex items-center gap-2 p-2 bg-muted rounded">
+                            <img src={bgImage} alt="배경" className="w-12 h-8 object-cover rounded" />
+                            <span className="text-xs text-muted-foreground">배경 이미지 업로드됨</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -681,14 +727,16 @@ const CustomizeQRPage = () => {
           </div>
 
           {/* 오른쪽: 미리보기 */}
-          <div className="flex flex-col items-center">
-            <h3 className="text-primary font-medium underline mb-4 self-start">실시간 미리보기</h3>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">실시간 미리보기</span>
+              <span className="text-xs text-primary font-medium border border-primary rounded px-2 py-0.5">LIVE</span>
+            </div>
             <div 
-              className="border rounded-lg overflow-hidden w-[320px] sticky top-8"
+              className="border border-border rounded-xl overflow-hidden w-full max-w-[320px] mx-auto sticky top-8 bg-card shadow-sm"
               style={{
-                backgroundColor: "#ffffff",
-                borderColor: borderEnabled ? borderColor : "#e2e8f0",
-                borderWidth: borderEnabled ? `${borderWidth}px` : "1px",
+                borderColor: borderEnabled ? borderColor : undefined,
+                borderWidth: borderEnabled ? `${borderWidth}px` : undefined,
               }}
             >
               <div 
@@ -697,7 +745,7 @@ const CustomizeQRPage = () => {
                   backgroundImage: bgImageEnabled && bgImage ? `url(${bgImage})` : undefined,
                   backgroundSize: "cover",
                   backgroundPosition: "center",
-                  backgroundColor: bgImageEnabled && bgImage ? undefined : "#f8f8f8",
+                  backgroundColor: bgImageEnabled ? (bgImage ? undefined : bgColor) : "#f8f8f8",
                 }}
               >
                 {/* 메인 문구 */}
