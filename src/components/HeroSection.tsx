@@ -51,7 +51,7 @@ const HeroSection = () => {
               style={{ animationDelay: "0.5s" }}
             >
               <Button size="lg" className="text-base px-8" asChild>
-                <Link to="/signup">무료로 시작하기</Link>
+                <Link to="/signup">회원가입</Link>
               </Button>
               <Button variant="outline" size="lg" className="text-base px-8">
                 둘러보기
