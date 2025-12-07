@@ -259,6 +259,10 @@ const CustomizeWelcomeLogPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* 왼쪽: 설정 패널 */}
           <div className="border rounded-lg p-6 max-h-[calc(100vh-280px)] overflow-y-auto">
+            {/* 안내 문구 */}
+            <p className="text-sm text-muted-foreground mb-4">
+              * 웰컴록 생성 이후 수정도 가능합니다.
+            </p>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-2 mb-6">
                 <TabsTrigger value="loading" className="flex items-center gap-2">

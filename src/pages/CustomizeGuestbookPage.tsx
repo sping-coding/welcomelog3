@@ -1009,6 +1009,10 @@ const CustomizeGuestbookPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* 왼쪽: 설정 패널 */}
           <div className="space-y-6 max-h-[calc(100vh-280px)] overflow-y-auto pr-2">
+            {/* 안내 문구 */}
+            <p className="text-sm text-muted-foreground">
+              * 웰컴록 생성 이후 수정도 가능합니다.
+            </p>
             {/* 영역 커스텀 */}
             <div className="border rounded-lg p-6">
               <h3 className="font-medium mb-4">영역 커스텀</h3>
