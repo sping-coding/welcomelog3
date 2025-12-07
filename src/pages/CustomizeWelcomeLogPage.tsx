@@ -192,17 +192,8 @@ const CustomizeWelcomeLogPage = () => {
       <AuthHeader currentPage="customize-welcomelog" />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
-        {/* 뒤로가기 버튼 + 페이지 제목 */}
+        {/* 페이지 제목 */}
         <div className="mb-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleGoBack}
-            className="mb-3 -ml-2 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" />
-            뒤로가기
-          </Button>
           <h1 className="text-xl font-bold">로딩/엔딩 화면 커스텀</h1>
           <p className="text-muted-foreground text-sm">
             방문자가 보는 로딩 화면과 엔딩 화면을 취향에 맞게 설정하세요.
@@ -659,11 +650,12 @@ const CustomizeWelcomeLogPage = () => {
             </Tabs>
 
             {/* 하단 버튼 */}
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-2 mt-6">
               <Button
                 type="button"
                 variant="outline"
-                className="flex-1 flex items-center justify-center gap-2"
+                size="sm"
+                className="flex items-center justify-center gap-1"
                 onClick={handleReset}
               >
                 <RotateCcw className="w-4 h-4" />
@@ -671,7 +663,18 @@ const CustomizeWelcomeLogPage = () => {
               </Button>
               <Button
                 type="button"
-                className="flex-1 flex items-center justify-center gap-2"
+                variant="ghost"
+                size="sm"
+                className="flex items-center justify-center gap-1"
+                onClick={handleGoBack}
+              >
+                <ArrowLeft className="w-4 h-4" />
+                뒤로가기
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="flex-1 flex items-center justify-center gap-1"
                 onClick={handleSave}
               >
                 <Save className="w-4 h-4" />
