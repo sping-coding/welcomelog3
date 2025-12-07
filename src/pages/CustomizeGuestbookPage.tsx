@@ -1075,36 +1075,6 @@ const CustomizeGuestbookPage = () => {
                 </div>
               )}
             </div>
-
-            {/* 하단 버튼 */}
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1 flex items-center justify-center gap-1"
-                onClick={handleReset}
-              >
-                <RotateCcw className="w-4 h-4" />
-                되돌리기
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1 flex items-center justify-center gap-1"
-                onClick={handleGoBack}
-              >
-                <ArrowLeft className="w-4 h-4" />
-                뒤로가기
-              </Button>
-              <Button
-                type="button"
-                className="flex-1 flex items-center justify-center gap-1"
-                onClick={handleSave}
-              >
-                <Save className="w-4 h-4" />
-                저장
-              </Button>
-            </div>
           </div>
 
           {/* 오른쪽: 실시간 미리보기 */}
@@ -1123,6 +1093,36 @@ const CustomizeGuestbookPage = () => {
               {sectionOrder.map((sectionId) => renderPreviewSection(sectionId))}
             </div>
           </div>
+        </div>
+
+        {/* 하단 버튼 */}
+        <div className="flex justify-center gap-4 mt-8 pt-6 border-t">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleGoBack}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            뒤로가기
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleReset}
+            className="flex items-center gap-2"
+          >
+            <RotateCcw className="w-4 h-4" />
+            새로고침
+          </Button>
+          <Button
+            type="button"
+            onClick={handleSave}
+            className="flex items-center gap-2"
+          >
+            <Save className="w-4 h-4" />
+            저장하기
+          </Button>
         </div>
       </main>
 
