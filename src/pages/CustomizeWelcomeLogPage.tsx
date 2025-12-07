@@ -410,7 +410,7 @@ const CustomizeWelcomeLogPage = () => {
                 {/* 로딩 이모티콘 */}
                 <div className="space-y-2">
                   <Label className="text-primary font-medium">로딩 이모티콘</Label>
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 flex-wrap">
                     <div className="flex items-center gap-2">
                       <Switch
                         checked={showLoadingEmoticon}
@@ -418,44 +418,59 @@ const CustomizeWelcomeLogPage = () => {
                       />
                       <span className="text-sm text-muted-foreground">표시</span>
                     </div>
-                  </div>
-                  {showLoadingEmoticon && (
-                    <>
-                      {/* 이모티콘 타입 선택 */}
-                      <div className="space-y-2 mt-3">
-                        <Label className="text-sm text-muted-foreground">이모티콘 종류</Label>
-                        <div className="grid grid-cols-4 gap-2">
-                          {LOADING_EMOTICON_OPTIONS.map((emoticon) => (
-                            <Button
-                              key={emoticon.id}
-                              type="button"
-                              variant={loadingEmoticonType === emoticon.id ? "default" : "outline"}
-                              className="flex flex-col items-center gap-1 h-auto py-2"
-                              onClick={() => setLoadingEmoticonType(emoticon.id)}
-                            >
-                              <emoticon.Icon className="w-5 h-5" />
-                              <span className="text-xs">{emoticon.label}</span>
+                    {showLoadingEmoticon && (
+                      <>
+                        {/* 이모티콘 선택 */}
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="outline" size="sm" className="gap-2">
+                              {(() => {
+                                const selected = LOADING_EMOTICON_OPTIONS.find(e => e.id === loadingEmoticonType);
+                                const IconComponent = selected?.Icon || Loader2;
+                                return (
+                                  <>
+                                    <IconComponent className="w-4 h-4" />
+                                    {selected?.label || "선택"}
+                                  </>
+                                );
+                              })()}
                             </Button>
-                          ))}
+                          </PopoverTrigger>
+                          <PopoverContent className="w-48 p-2">
+                            <div className="grid grid-cols-2 gap-2">
+                              {LOADING_EMOTICON_OPTIONS.map((emoticon) => (
+                                <Button
+                                  key={emoticon.id}
+                                  variant={loadingEmoticonType === emoticon.id ? "default" : "ghost"}
+                                  size="sm"
+                                  className="flex flex-col items-center gap-1 h-auto py-2"
+                                  onClick={() => setLoadingEmoticonType(emoticon.id)}
+                                >
+                                  <emoticon.Icon className="w-5 h-5" />
+                                  <span className="text-xs">{emoticon.label}</span>
+                                </Button>
+                              ))}
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                        {/* 색상 선택 */}
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-muted-foreground">색상:</span>
+                          <input
+                            type="color"
+                            value={loadingEmoticonColor}
+                            onChange={(e) => setLoadingEmoticonColor(e.target.value)}
+                            className="w-8 h-8 rounded border cursor-pointer"
+                          />
+                          <Input
+                            value={loadingEmoticonColor}
+                            onChange={(e) => setLoadingEmoticonColor(e.target.value)}
+                            className="w-24"
+                          />
                         </div>
-                      </div>
-                      {/* 색상 선택 */}
-                      <div className="flex items-center gap-2 mt-3">
-                        <span className="text-sm text-muted-foreground">색상:</span>
-                        <input
-                          type="color"
-                          value={loadingEmoticonColor}
-                          onChange={(e) => setLoadingEmoticonColor(e.target.value)}
-                          className="w-8 h-8 rounded border cursor-pointer"
-                        />
-                        <Input
-                          value={loadingEmoticonColor}
-                          onChange={(e) => setLoadingEmoticonColor(e.target.value)}
-                          className="w-24"
-                        />
-                      </div>
-                    </>
-                  )}
+                      </>
+                    )}
+                  </div>
                 </div>
               </TabsContent>
 
