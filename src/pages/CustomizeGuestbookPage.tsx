@@ -95,6 +95,7 @@ interface InputField {
   title: string;
   placeholder: string;
   dropdownOptions: string[];
+  required: boolean;
 }
 
 interface InputSectionSettings {
@@ -107,9 +108,8 @@ interface InputSectionSettings {
   fields: InputField[];
 }
 
-interface BackgroundSettings {
+interface BorderSettings {
   enabled: boolean;
-  bgColor: string;
   borderColor: string;
   borderWidth: number;
 }
@@ -167,14 +167,13 @@ const CustomizeGuestbookPage = () => {
     alignment: "left",
     font: "Pretendard",
     fields: [
-      { id: "1", type: "short", title: "이름", placeholder: "이름을 입력하세요", dropdownOptions: [] },
+      { id: "1", type: "short", title: "제목을 입력해주세요.", placeholder: "부가 설명을 입력해주세요.", dropdownOptions: [], required: false },
     ],
   });
 
-  // 전체 배경 커스텀
-  const [backgroundSettings, setBackgroundSettings] = useState<BackgroundSettings>({
+  // 전체 테두리 커스텀
+  const [borderSettings, setBorderSettings] = useState<BorderSettings>({
     enabled: true,
-    bgColor: "#ffffff",
     borderColor: "#e2e8f0",
     borderWidth: 1,
   });
@@ -243,12 +242,11 @@ const CustomizeGuestbookPage = () => {
       alignment: "left",
       font: "Pretendard",
       fields: [
-        { id: "1", type: "short", title: "이름", placeholder: "이름을 입력하세요", dropdownOptions: [] },
+        { id: "1", type: "short", title: "제목을 입력해주세요.", placeholder: "부가 설명을 입력해주세요.", dropdownOptions: [], required: false },
       ],
     });
-    setBackgroundSettings({
+    setBorderSettings({
       enabled: true,
-      bgColor: "#ffffff",
       borderColor: "#e2e8f0",
       borderWidth: 1,
     });
@@ -280,9 +278,10 @@ const CustomizeGuestbookPage = () => {
     const newField: InputField = {
       id: String(Date.now()),
       type: "short",
-      title: "",
-      placeholder: "",
+      title: "제목을 입력해주세요.",
+      placeholder: "부가 설명을 입력해주세요.",
       dropdownOptions: [],
+      required: false,
     };
     setInputSection(prev => ({
       ...prev,
@@ -513,7 +512,6 @@ const CustomizeGuestbookPage = () => {
             checked={enabled}
             onCheckedChange={onToggle}
           />
-          <span className="text-primary text-sm cursor-pointer">스타일</span>
         </div>
       </div>
     );
@@ -717,7 +715,7 @@ const CustomizeGuestbookPage = () => {
                           <Input
                             value={field.title}
                             onChange={(e) => updateInputField(field.id, { title: e.target.value })}
-                            placeholder="이름"
+                            placeholder="제목을 입력해주세요."
                             className="h-8 text-xs"
                           />
                         </div>
@@ -728,8 +726,17 @@ const CustomizeGuestbookPage = () => {
                         <Input
                           value={field.placeholder}
                           onChange={(e) => updateInputField(field.id, { placeholder: e.target.value })}
-                          placeholder="이름을 입력하세요"
+                          placeholder="부가 설명을 입력해주세요."
                           className="h-8 text-xs"
+                        />
+                      </div>
+
+                      {/* 필수 입력 여부 */}
+                      <div className="flex items-center justify-between pt-2 border-t">
+                        <Label className="text-xs">필수 입력</Label>
+                        <Switch
+                          checked={field.required}
+                          onCheckedChange={(checked) => updateInputField(field.id, { required: checked })}
                         />
                       </div>
 
@@ -845,19 +852,19 @@ const CustomizeGuestbookPage = () => {
         return (
           <div
             key="image"
-            className="p-4 flex items-center justify-center"
+            className="flex items-center justify-center w-full"
             style={{ backgroundColor: "#f1f5f9" }}
           >
             {imageSection.imageType === "custom" && imageSection.customImage ? (
               <img 
                 src={imageSection.customImage} 
                 alt="Custom" 
-                className="max-h-24 max-w-full object-contain rounded"
+                className="w-full h-auto object-cover"
               />
             ) : (
-              <div className="flex flex-col items-center gap-1 text-muted-foreground">
-                <ImageIcon className="w-10 h-10" />
-                <span className="text-xs">기본 이미지</span>
+              <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground py-12 w-full">
+                <ImageIcon className="w-16 h-16" />
+                <span className="text-sm">기본 이미지</span>
               </div>
             )}
           </div>
@@ -867,7 +874,7 @@ const CustomizeGuestbookPage = () => {
         return (
           <div
             key="input"
-            className="p-3 space-y-2"
+            className="p-3 space-y-3"
             style={{
               backgroundColor: inputSection.bgColor,
               fontFamily: inputSection.font,
@@ -883,14 +890,38 @@ const CustomizeGuestbookPage = () => {
                     textAlign: inputSection.alignment as any,
                   }}
                 >
-                  {field.title || "제목"}
+                  {field.required && <span className="text-red-500 mr-1">●</span>}
+                  {field.title || "제목을 입력해주세요."}
                 </label>
-                <Input
-                  placeholder={field.placeholder || "입력하세요"}
-                  className="h-8 text-xs"
-                  style={{ backgroundColor: "#f8fafc" }}
-                  disabled
-                />
+                {field.type === "long" ? (
+                  <textarea
+                    placeholder={field.placeholder || "부가 설명을 입력해주세요."}
+                    className="w-full min-h-[80px] p-2 text-xs border rounded-md resize-none"
+                    style={{ backgroundColor: "#f8fafc" }}
+                    disabled
+                  />
+                ) : field.type === "dropdown" ? (
+                  <Select disabled>
+                    <SelectTrigger className="h-8 text-xs" style={{ backgroundColor: "#f8fafc" }}>
+                      <SelectValue placeholder={field.dropdownOptions.length > 0 ? field.dropdownOptions[0] : "선택하세요"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {field.dropdownOptions.map((option, idx) => (
+                        <SelectItem key={idx} value={option || `option-${idx}`} className="text-xs">
+                          {option || `옵션 ${idx + 1}`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Input
+                    type={field.type === "number" ? "number" : "text"}
+                    placeholder={field.placeholder || "부가 설명을 입력해주세요."}
+                    className="h-8 text-xs"
+                    style={{ backgroundColor: "#f8fafc" }}
+                    disabled
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -962,7 +993,7 @@ const CustomizeGuestbookPage = () => {
         {/* 메인 컨텐츠 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* 왼쪽: 설정 패널 */}
-          <div className="space-y-6">
+          <div className="space-y-6 max-h-[calc(100vh-280px)] overflow-y-auto pr-2">
             {/* 영역 커스텀 */}
             <div className="border rounded-lg p-6">
               <h3 className="font-medium mb-4">영역 커스텀</h3>
@@ -971,55 +1002,37 @@ const CustomizeGuestbookPage = () => {
               </Accordion>
             </div>
 
-            {/* 전체 배경 커스텀 */}
+            {/* 전체 테두리 커스텀 */}
             <div className="border rounded-lg p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-medium">전체 배경 커스텀</h3>
+                <h3 className="font-medium">전체 테두리 커스텀</h3>
               </div>
               
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-primary">⚙</span>
-                <span className="text-sm">전체 배경 활성화</span>
+                <span className="text-sm">테두리 활성화</span>
                 <Switch
-                  checked={backgroundSettings.enabled}
-                  onCheckedChange={(enabled) => setBackgroundSettings(prev => ({ ...prev, enabled }))}
+                  checked={borderSettings.enabled}
+                  onCheckedChange={(enabled) => setBorderSettings(prev => ({ ...prev, enabled }))}
                   className="ml-auto"
                 />
               </div>
 
-              {backgroundSettings.enabled && (
+              {borderSettings.enabled && (
                 <div className="space-y-4">
-                  {/* 배경색 */}
-                  <div className="space-y-1">
-                    <Label className="text-xs">배경색</Label>
-                    <div className="flex gap-2 items-center">
-                      <input
-                        type="color"
-                        value={backgroundSettings.bgColor}
-                        onChange={(e) => setBackgroundSettings(prev => ({ ...prev, bgColor: e.target.value }))}
-                        className="w-8 h-8 rounded border cursor-pointer"
-                      />
-                      <Input
-                        value={backgroundSettings.bgColor}
-                        onChange={(e) => setBackgroundSettings(prev => ({ ...prev, bgColor: e.target.value }))}
-                        className="flex-1"
-                      />
-                    </div>
-                  </div>
-
                   {/* 테두리 색상 */}
                   <div className="space-y-1">
                     <Label className="text-xs">테두리 색상</Label>
                     <div className="flex gap-2 items-center">
                       <input
                         type="color"
-                        value={backgroundSettings.borderColor}
-                        onChange={(e) => setBackgroundSettings(prev => ({ ...prev, borderColor: e.target.value }))}
+                        value={borderSettings.borderColor}
+                        onChange={(e) => setBorderSettings(prev => ({ ...prev, borderColor: e.target.value }))}
                         className="w-8 h-8 rounded border cursor-pointer"
                       />
                       <Input
-                        value={backgroundSettings.borderColor}
-                        onChange={(e) => setBackgroundSettings(prev => ({ ...prev, borderColor: e.target.value }))}
+                        value={borderSettings.borderColor}
+                        onChange={(e) => setBorderSettings(prev => ({ ...prev, borderColor: e.target.value }))}
                         className="flex-1"
                       />
                     </div>
@@ -1029,11 +1042,11 @@ const CustomizeGuestbookPage = () => {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <Label className="text-xs">테두리 굵기</Label>
-                      <span className="text-xs text-muted-foreground">{backgroundSettings.borderWidth}px</span>
+                      <span className="text-xs text-muted-foreground">{borderSettings.borderWidth}px</span>
                     </div>
                     <Slider
-                      value={[backgroundSettings.borderWidth]}
-                      onValueChange={([value]) => setBackgroundSettings(prev => ({ ...prev, borderWidth: value }))}
+                      value={[borderSettings.borderWidth]}
+                      onValueChange={([value]) => setBorderSettings(prev => ({ ...prev, borderWidth: value }))}
                       max={10}
                       min={0}
                       step={1}
@@ -1076,17 +1089,16 @@ const CustomizeGuestbookPage = () => {
           </div>
 
           {/* 오른쪽: 실시간 미리보기 */}
-          <div className="border rounded-lg p-6">
+          <div className="border rounded-lg p-6 sticky top-8 self-start">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-sm font-medium">실시간 미리보기</h3>
               <span className="text-xs text-primary font-medium px-2 py-1 bg-primary/10 rounded">LIVE</span>
             </div>
             <div
-              className="border rounded-lg overflow-hidden"
+              className="border rounded-lg overflow-y-auto aspect-[9/16] max-w-[320px] mx-auto"
               style={{
-                backgroundColor: backgroundSettings.enabled ? backgroundSettings.bgColor : "#ffffff",
-                borderColor: backgroundSettings.enabled ? backgroundSettings.borderColor : "#e2e8f0",
-                borderWidth: backgroundSettings.enabled ? `${backgroundSettings.borderWidth}px` : "1px",
+                borderColor: borderSettings.enabled ? borderSettings.borderColor : "#e2e8f0",
+                borderWidth: borderSettings.enabled ? `${borderSettings.borderWidth}px` : "1px",
               }}
             >
               {sectionOrder.map((sectionId) => renderPreviewSection(sectionId))}
