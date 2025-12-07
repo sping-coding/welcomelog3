@@ -16,8 +16,18 @@ import {
   ArrowLeft, 
   Image as ImageIcon,
   QrCode,
-  Wallpaper
+  Wallpaper,
+  Lock
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const FONT_OPTIONS = [
   { value: "Pretendard", label: "프리텐다드" },
@@ -70,6 +80,13 @@ const CustomizeQRPage = () => {
   const plan = searchParams.get("plan") || "standard";
   const bgImageRef = useRef<HTMLInputElement>(null);
   const logoImageRef = useRef<HTMLInputElement>(null);
+  const [showPlanAlert, setShowPlanAlert] = useState(false);
+
+  const isFreePlan = plan === "free";
+
+  const handleFreePlanClick = () => {
+    setShowPlanAlert(true);
+  };
 
   const [activeTab, setActiveTab] = useState("qr");
 
@@ -372,19 +389,23 @@ const CustomizeQRPage = () => {
           <div className="space-y-2">
             <Label className="text-xs">글꼴</Label>
             <div className="grid grid-cols-2 gap-2">
-              {FONT_OPTIONS.map((font) => (
-                <Button
-                  key={font.value}
-                  type="button"
-                  variant={settings.font === font.value ? "default" : "outline"}
-                  size="sm"
-                  className="text-xs justify-start"
-                  style={{ fontFamily: font.value }}
-                  onClick={() => setter(prev => ({ ...prev, font: font.value }))}
-                >
-                  {font.label}
-                </Button>
-              ))}
+              {FONT_OPTIONS.map((font) => {
+                const isLocked = isFreePlan && font.value !== "Pretendard";
+                return (
+                  <Button
+                    key={font.value}
+                    type="button"
+                    variant={settings.font === font.value ? "default" : "outline"}
+                    size="sm"
+                    className={`text-xs justify-start ${isLocked ? "opacity-50" : ""}`}
+                    style={{ fontFamily: font.value }}
+                    onClick={() => isLocked ? handleFreePlanClick() : setter(prev => ({ ...prev, font: font.value }))}
+                  >
+                    {font.label}
+                    {isLocked && <Lock className="w-3 h-3 ml-auto" />}
+                  </Button>
+                );
+              })}
             </div>
           </div>
 
@@ -561,14 +582,24 @@ const CustomizeQRPage = () => {
                 {/* QR 코드 테두리 */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <Label className="text-primary font-medium">QR 코드 테두리</Label>
+                    <Label className="text-primary font-medium flex items-center gap-2">
+                      QR 코드 테두리
+                      {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
+                    </Label>
                     <Switch
                       checked={qrBorderEnabled}
-                      onCheckedChange={setQrBorderEnabled}
+                      onCheckedChange={(checked) => {
+                        if (isFreePlan && checked) {
+                          handleFreePlanClick();
+                        } else {
+                          setQrBorderEnabled(checked);
+                        }
+                      }}
+                      className={isFreePlan ? "opacity-50" : ""}
                     />
                   </div>
                   
-                  {qrBorderEnabled && (
+                  {qrBorderEnabled && !isFreePlan && (
                     <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
@@ -607,14 +638,24 @@ const CustomizeQRPage = () => {
                 {/* 로고 삽입 */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <Label className="text-primary font-medium">로고 삽입</Label>
+                    <Label className="text-primary font-medium flex items-center gap-2">
+                      로고 삽입
+                      {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
+                    </Label>
                     <Switch
                       checked={logoEnabled}
-                      onCheckedChange={setLogoEnabled}
+                      onCheckedChange={(checked) => {
+                        if (isFreePlan && checked) {
+                          handleFreePlanClick();
+                        } else {
+                          setLogoEnabled(checked);
+                        }
+                      }}
+                      className={isFreePlan ? "opacity-50" : ""}
                     />
                   </div>
                   
-                  {logoEnabled && (
+                  {logoEnabled && !isFreePlan && (
                     <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
                       <div className="space-y-2">
                         <Label className="text-xs">로고 이미지</Label>
@@ -730,14 +771,24 @@ const CustomizeQRPage = () => {
                 {/* 테두리 */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <Label className="text-primary font-medium">테두리</Label>
+                    <Label className="text-primary font-medium flex items-center gap-2">
+                      테두리
+                      {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
+                    </Label>
                     <Switch
                       checked={borderEnabled}
-                      onCheckedChange={setBorderEnabled}
+                      onCheckedChange={(checked) => {
+                        if (isFreePlan && checked) {
+                          handleFreePlanClick();
+                        } else {
+                          setBorderEnabled(checked);
+                        }
+                      }}
+                      className={isFreePlan ? "opacity-50" : ""}
                     />
                   </div>
                   
-                  {borderEnabled && (
+                  {borderEnabled && !isFreePlan && (
                     <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
@@ -904,6 +955,23 @@ const CustomizeQRPage = () => {
       </main>
 
       <Footer />
+
+      {/* Standard 플랜 전용 기능 Alert */}
+      <AlertDialog open={showPlanAlert} onOpenChange={setShowPlanAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Standard 플랜 전용 기능</AlertDialogTitle>
+            <AlertDialogDescription>
+              이 기능은 Standard 플랜에서만 사용할 수 있습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowPlanAlert(false)}>
+              확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
