@@ -726,21 +726,21 @@ const CustomizeQRPage = () => {
             </Tabs>
           </div>
 
-          {/* 오른쪽: 미리보기 */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">실시간 미리보기</span>
-              <span className="text-xs text-primary font-medium border border-primary rounded px-2 py-0.5">LIVE</span>
+          {/* 오른쪽: 실시간 미리보기 */}
+          <div className="border rounded-lg p-6 sticky top-8 self-start">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-sm font-medium">실시간 미리보기</h3>
+              <span className="text-xs text-primary font-medium px-2 py-1 bg-primary/10 rounded">LIVE</span>
             </div>
             <div 
-              className="border border-border rounded-xl overflow-hidden w-full max-w-[320px] mx-auto sticky top-8 bg-card shadow-sm"
+              className="border rounded-lg overflow-hidden aspect-[9/16] max-w-[320px] mx-auto"
               style={{
-                borderColor: borderEnabled ? borderColor : undefined,
-                borderWidth: borderEnabled ? `${borderWidth}px` : undefined,
+                borderColor: borderEnabled ? borderColor : "#e2e8f0",
+                borderWidth: borderEnabled ? `${borderWidth}px` : "1px",
               }}
             >
               <div 
-                className="relative w-full aspect-[3/4]"
+                className="relative w-full h-full"
                 style={{
                   backgroundImage: bgImageEnabled && bgImage ? `url(${bgImage})` : undefined,
                   backgroundSize: "cover",
