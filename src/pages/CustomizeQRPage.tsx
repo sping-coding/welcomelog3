@@ -821,8 +821,7 @@ const CustomizeQRPage = () => {
                       fontFamily: welcomeText.font,
                       fontWeight: welcomeText.bold ? "bold" : "normal",
                       textAlign: "center",
-                      maxWidth: "90%",
-                      whiteSpace: "pre-wrap",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     {welcomeText.content}
