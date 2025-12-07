@@ -1,14 +1,24 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users } from "lucide-react";
+import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 
 // 예시 데이터
-const exampleWelcomeLogs = [
+const initialWelcomeLogs = [
   {
     id: "1",
     eventName: "2024 송년회",
@@ -73,11 +83,27 @@ const formatDateRange = (startDate: string, endDate: string) => {
 const MyWelcomeLogPage = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
-  const [welcomeLogs] = useState(exampleWelcomeLogs); // 예시 데이터로 초기화
+  const [welcomeLogs, setWelcomeLogs] = useState(initialWelcomeLogs);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
 
   const filteredLogs = welcomeLogs.filter(log => 
     log.eventName.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const handleDeleteClick = (e: React.MouseEvent, logId: string) => {
+    e.stopPropagation(); // 카드 클릭 이벤트 전파 방지
+    setSelectedLogId(logId);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (selectedLogId) {
+      setWelcomeLogs(prev => prev.filter(log => log.id !== selectedLogId));
+    }
+    setDeleteDialogOpen(false);
+    setSelectedLogId(null);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -141,10 +167,19 @@ const MyWelcomeLogPage = () => {
             {filteredLogs.map((log) => (
               <div 
                 key={log.id}
-                className="border border-border rounded-lg p-5 bg-card hover:shadow-md transition-shadow cursor-pointer"
+                className="relative border border-border rounded-lg p-5 bg-card hover:shadow-md transition-shadow cursor-pointer"
                 onClick={() => {/* TODO: 상세 페이지로 이동 */}}
               >
-                <div className="flex items-start justify-between mb-3">
+                {/* 삭제 버튼 */}
+                <button
+                  onClick={(e) => handleDeleteClick(e, log.id)}
+                  className="absolute top-3 right-3 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                  aria-label="삭제"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-start justify-between mb-3 pr-8">
                   {getStatusBadge(log.status, log.daysUntil)}
                 </div>
                 <h3 className="font-semibold text-foreground text-lg mb-2">
@@ -175,6 +210,27 @@ const MyWelcomeLogPage = () => {
       </main>
 
       <Footer />
+
+      {/* 삭제 확인 다이얼로그 */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>웰컴록 삭제</AlertDialogTitle>
+            <AlertDialogDescription>
+              정말 삭제 하시겠습니까? 삭제를 클릭할 경우 환불이 되지 않습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleConfirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              삭제
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
