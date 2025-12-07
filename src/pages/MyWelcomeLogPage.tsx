@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2 } from "lucide-react";
+import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +27,7 @@ const initialWelcomeLogs = [
     status: "upcoming" as const, // 진행 준비중
     daysUntil: 13,
     visitorCount: 0,
+    retentionDays: 30, // 보관 기간 (일수), null이면 무제한
   },
   {
     id: "2",
@@ -36,6 +37,7 @@ const initialWelcomeLogs = [
     status: "upcoming" as const,
     daysUntil: 29,
     visitorCount: 0,
+    retentionDays: null, // 무제한
   },
   {
     id: "3",
@@ -45,6 +47,7 @@ const initialWelcomeLogs = [
     status: "ongoing" as const, // 진행중
     daysUntil: 0,
     visitorCount: 42,
+    retentionDays: 15,
   },
   {
     id: "4",
@@ -54,6 +57,7 @@ const initialWelcomeLogs = [
     status: "completed" as const, // 진행 완료
     daysUntil: -22,
     visitorCount: 156,
+    retentionDays: 7,
   },
 ];
 
@@ -188,9 +192,17 @@ const MyWelcomeLogPage = () => {
                 <p className="text-sm text-muted-foreground mb-3">
                   {formatDateRange(log.startDate, log.endDate)}
                 </p>
-                <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Users className="w-4 h-4" />
-                  <span>{log.visitorCount}명</span>
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <Users className="w-4 h-4" />
+                    <span>{log.visitorCount}명</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    <span>
+                      {log.retentionDays === null ? "무제한" : `${log.retentionDays}일 남음`}
+                    </span>
+                  </div>
                 </div>
               </div>
             ))}
