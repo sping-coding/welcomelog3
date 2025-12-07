@@ -29,11 +29,9 @@ const FONT_OPTIONS = [
 ];
 
 const FONT_SIZES = [
-  { id: "xs", label: "작게", value: 12 },
-  { id: "sm", label: "보통", value: 14 },
-  { id: "md", label: "크게", value: 18 },
-  { id: "lg", label: "더 크게", value: 24 },
-  { id: "xl", label: "매우 크게", value: 32 },
+  { id: "small", label: "작게", value: 12 },
+  { id: "medium", label: "보통", value: 16 },
+  { id: "large", label: "크게", value: 20 },
 ];
 
 const QR_ERROR_LEVELS = [
@@ -43,14 +41,27 @@ const QR_ERROR_LEVELS = [
   { value: "H", label: "최고 (H) - 약 30% 복원" },
 ];
 
+const HORIZONTAL_POSITIONS = [
+  { value: "left", label: "왼쪽", position: 0 },
+  { value: "center", label: "가운데", position: 50 },
+  { value: "right", label: "오른쪽", position: 100 },
+];
+
+const VERTICAL_POSITIONS = [
+  { value: "top", label: "상단", position: 0 },
+  { value: "center", label: "가운데", position: 50 },
+  { value: "bottom", label: "하단", position: 100 },
+];
+
 interface TextSettings {
   enabled: boolean;
   content: string;
   fontSize: number;
   color: string;
   font: string;
-  horizontalAlign: "left" | "center" | "right";
-  verticalAlign: "top" | "center" | "bottom";
+  bold: boolean;
+  horizontalPosition: number;
+  verticalPosition: number;
 }
 
 const CustomizeQRPage = () => {
@@ -65,8 +76,8 @@ const CustomizeQRPage = () => {
   // QR 코드 설정
   const [qrSize, setQrSize] = useState(200);
   const [qrColor, setQrColor] = useState("#000000");
-  const [qrHorizontalAlign, setQrHorizontalAlign] = useState<"left" | "center" | "right">("center");
-  const [qrVerticalAlign, setQrVerticalAlign] = useState<"top" | "center" | "bottom">("center");
+  const [qrHorizontalPosition, setQrHorizontalPosition] = useState(50);
+  const [qrVerticalPosition, setQrVerticalPosition] = useState(50);
   const [qrCornerRadius, setQrCornerRadius] = useState(0);
   const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("M");
   const [qrBorderEnabled, setQrBorderEnabled] = useState(false);
@@ -77,34 +88,35 @@ const CustomizeQRPage = () => {
   const [logoSize, setLogoSize] = useState(50);
 
   // 배경 설정
-  const [bgColor, setBgColor] = useState("#ffffff");
-  const [bgImageEnabled, setBgImageEnabled] = useState(false);
+  const [bgImageEnabled, setBgImageEnabled] = useState(true);
   const [bgImage, setBgImage] = useState<string | null>(null);
   
   // 메인 문구
   const [mainText, setMainText] = useState<TextSettings>({
-    enabled: false,
+    enabled: true,
     content: "메인 문구를 작성해주세요.",
-    fontSize: 24,
-    color: "#000000",
+    fontSize: 20,
+    color: "#1b7f8d",
     font: "Pretendard",
-    horizontalAlign: "center",
-    verticalAlign: "top",
+    bold: true,
+    horizontalPosition: 50,
+    verticalPosition: 10,
   });
 
   // 환영 문구
   const [welcomeText, setWelcomeText] = useState<TextSettings>({
-    enabled: false,
+    enabled: true,
     content: "환영 문구를 작성해주세요.",
-    fontSize: 14,
+    fontSize: 12,
     color: "#666666",
     font: "Pretendard",
-    horizontalAlign: "center",
-    verticalAlign: "top",
+    bold: false,
+    horizontalPosition: 50,
+    verticalPosition: 20,
   });
 
   // 테두리 설정
-  const [borderEnabled, setBorderEnabled] = useState(false);
+  const [borderEnabled, setBorderEnabled] = useState(true);
   const [borderWidth, setBorderWidth] = useState(2);
   const [borderColor, setBorderColor] = useState("#000000");
 
@@ -130,8 +142,8 @@ const CustomizeQRPage = () => {
     if (activeTab === "qr") {
       setQrSize(200);
       setQrColor("#000000");
-      setQrHorizontalAlign("center");
-      setQrVerticalAlign("center");
+      setQrHorizontalPosition(50);
+      setQrVerticalPosition(50);
       setQrCornerRadius(0);
       setQrErrorLevel("M");
       setQrBorderEnabled(false);
@@ -141,28 +153,29 @@ const CustomizeQRPage = () => {
       setLogoImage(null);
       setLogoSize(50);
     } else {
-      setBgColor("#ffffff");
-      setBgImageEnabled(false);
+      setBgImageEnabled(true);
       setBgImage(null);
       setMainText({
-        enabled: false,
+        enabled: true,
         content: "메인 문구를 작성해주세요.",
-        fontSize: 24,
-        color: "#000000",
+        fontSize: 20,
+        color: "#1b7f8d",
         font: "Pretendard",
-        horizontalAlign: "center",
-        verticalAlign: "top",
+        bold: true,
+        horizontalPosition: 50,
+        verticalPosition: 10,
       });
       setWelcomeText({
-        enabled: false,
+        enabled: true,
         content: "환영 문구를 작성해주세요.",
-        fontSize: 14,
+        fontSize: 12,
         color: "#666666",
         font: "Pretendard",
-        horizontalAlign: "center",
-        verticalAlign: "top",
+        bold: false,
+        horizontalPosition: 50,
+        verticalPosition: 20,
       });
-      setBorderEnabled(false);
+      setBorderEnabled(true);
       setBorderWidth(2);
       setBorderColor("#000000");
     }
@@ -197,127 +210,61 @@ const CustomizeQRPage = () => {
     }
   };
 
-  const getPositionStyle = (hAlign: "left" | "center" | "right", vAlign: "top" | "center" | "bottom") => {
-    const style: React.CSSProperties = {
+  const getTextPositionStyle = (hPos: number, vPos: number): React.CSSProperties => {
+    return {
       position: "absolute",
+      left: `${hPos}%`,
+      top: `${vPos}%`,
+      transform: "translate(-50%, -50%)",
     };
-    
-    switch (hAlign) {
-      case "left": style.left = "16px"; break;
-      case "center": style.left = "50%"; style.transform = "translateX(-50%)"; break;
-      case "right": style.right = "16px"; break;
-    }
-    
-    switch (vAlign) {
-      case "top": style.top = "16px"; break;
-      case "center": style.top = "50%"; style.transform = hAlign === "center" ? "translate(-50%, -50%)" : "translateY(-50%)"; break;
-      case "bottom": style.bottom = "16px"; break;
-    }
-    
-    return style;
   };
 
-  const getQRPositionStyle = () => {
-    const baseStyle: React.CSSProperties = {
+  const getQRPositionStyle = (): React.CSSProperties => {
+    return {
       position: "absolute",
+      left: `${qrHorizontalPosition}%`,
+      top: `${qrVerticalPosition}%`,
+      transform: "translate(-50%, -50%)",
     };
-
-    switch (qrHorizontalAlign) {
-      case "left": baseStyle.left = "16px"; break;
-      case "center": baseStyle.left = "50%"; break;
-      case "right": baseStyle.right = "16px"; break;
-    }
-
-    switch (qrVerticalAlign) {
-      case "top": baseStyle.top = "16px"; break;
-      case "center": baseStyle.top = "50%"; break;
-      case "bottom": baseStyle.bottom = "16px"; break;
-    }
-
-    if (qrHorizontalAlign === "center" && qrVerticalAlign === "center") {
-      baseStyle.transform = "translate(-50%, -50%)";
-    } else if (qrHorizontalAlign === "center") {
-      baseStyle.transform = "translateX(-50%)";
-    } else if (qrVerticalAlign === "center") {
-      baseStyle.transform = "translateY(-50%)";
-    }
-
-    return baseStyle;
   };
 
-  // 위치 조절 컨트롤 렌더링
-  const renderPositionControls = (
-    hAlign: "left" | "center" | "right",
-    vAlign: "top" | "center" | "bottom",
-    onHAlignChange: (value: "left" | "center" | "right") => void,
-    onVAlignChange: (value: "top" | "center" | "bottom") => void
+  // 위치 조절 슬라이더 렌더링
+  const renderPositionSliders = (
+    hPos: number,
+    vPos: number,
+    onHPosChange: (value: number) => void,
+    onVPosChange: (value: number) => void
   ) => (
-    <div className="space-y-2">
+    <div className="space-y-4">
       <Label className="text-xs">위치</Label>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="space-y-3">
         <div className="space-y-1">
-          <span className="text-xs text-muted-foreground">← → 좌우</span>
-          <div className="flex gap-1">
-            <Button
-              type="button"
-              variant={hAlign === "left" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs"
-              onClick={() => onHAlignChange("left")}
-            >
-              ←
-            </Button>
-            <Button
-              type="button"
-              variant={hAlign === "center" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs"
-              onClick={() => onHAlignChange("center")}
-            >
-              중
-            </Button>
-            <Button
-              type="button"
-              variant={hAlign === "right" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs"
-              onClick={() => onHAlignChange("right")}
-            >
-              →
-            </Button>
+          <div className="flex justify-between items-center">
+            <span className="text-xs text-muted-foreground">← → 좌우</span>
+            <span className="text-xs text-primary">{HORIZONTAL_POSITIONS.find(p => p.position === hPos)?.label || `${hPos}%`}</span>
           </div>
+          <Slider
+            value={[hPos]}
+            onValueChange={(value) => onHPosChange(value[0])}
+            min={0}
+            max={100}
+            step={1}
+            className="w-full"
+          />
         </div>
         <div className="space-y-1">
-          <span className="text-xs text-muted-foreground">↑ ↓ 상하</span>
-          <div className="flex gap-1">
-            <Button
-              type="button"
-              variant={vAlign === "top" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs"
-              onClick={() => onVAlignChange("top")}
-            >
-              ↑
-            </Button>
-            <Button
-              type="button"
-              variant={vAlign === "center" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs"
-              onClick={() => onVAlignChange("center")}
-            >
-              중
-            </Button>
-            <Button
-              type="button"
-              variant={vAlign === "bottom" ? "default" : "outline"}
-              size="sm"
-              className="flex-1 text-xs"
-              onClick={() => onVAlignChange("bottom")}
-            >
-              ↓
-            </Button>
+          <div className="flex justify-between items-center">
+            <span className="text-xs text-muted-foreground">↑ ↓ 상하</span>
+            <span className="text-xs text-primary">{VERTICAL_POSITIONS.find(p => p.position === vPos)?.label || `${vPos}%`}</span>
           </div>
+          <Slider
+            value={[vPos]}
+            onValueChange={(value) => onVPosChange(value[0])}
+            min={0}
+            max={100}
+            step={1}
+            className="w-full"
+          />
         </div>
       </div>
     </div>
@@ -351,25 +298,37 @@ const CustomizeQRPage = () => {
             />
           </div>
 
-          {/* 폰트 사이즈 */}
+          {/* 글자 크기 */}
           <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <Label className="text-xs">폰트 사이즈</Label>
-              <span className="text-xs text-muted-foreground">{settings.fontSize}px</span>
+            <Label className="text-xs">글자 크기</Label>
+            <div className="flex gap-2">
+              {FONT_SIZES.map((size) => (
+                <Button
+                  key={size.id}
+                  type="button"
+                  variant={settings.fontSize === size.value ? "default" : "outline"}
+                  size="sm"
+                  className="flex-1 text-xs"
+                  onClick={() => setter(prev => ({ ...prev, fontSize: size.value }))}
+                >
+                  {size.label}
+                </Button>
+              ))}
             </div>
-            <Slider
-              value={[settings.fontSize]}
-              onValueChange={(value) => setter(prev => ({ ...prev, fontSize: value[0] }))}
-              min={10}
-              max={48}
-              step={1}
-              className="w-full"
+          </div>
+
+          {/* 볼드 토글 */}
+          <div className="flex items-center justify-between">
+            <Label className="text-xs">볼드 (굵게)</Label>
+            <Switch
+              checked={settings.bold}
+              onCheckedChange={(checked) => setter(prev => ({ ...prev, bold: checked }))}
             />
           </div>
 
           {/* 폰트 색상 */}
           <div className="space-y-2">
-            <Label className="text-xs">폰트 색상</Label>
+            <Label className="text-xs">글자 색상</Label>
             <div className="flex gap-2 items-center">
               <input
                 type="color"
@@ -406,11 +365,11 @@ const CustomizeQRPage = () => {
           </div>
 
           {/* 위치 */}
-          {renderPositionControls(
-            settings.horizontalAlign,
-            settings.verticalAlign,
-            (value) => setter(prev => ({ ...prev, horizontalAlign: value })),
-            (value) => setter(prev => ({ ...prev, verticalAlign: value }))
+          {renderPositionSliders(
+            settings.horizontalPosition,
+            settings.verticalPosition,
+            (value) => setter(prev => ({ ...prev, horizontalPosition: value })),
+            (value) => setter(prev => ({ ...prev, verticalPosition: value }))
           )}
         </div>
       )}
@@ -424,56 +383,10 @@ const CustomizeQRPage = () => {
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         {/* 페이지 제목 */}
         <div className="mb-6">
-          <h1 className="text-xl font-bold">QR 코드 및 배경 커스텀</h1>
+          <h1 className="text-xl font-bold">3. QR 코드 및 배경 커스텀</h1>
           <p className="text-muted-foreground text-sm">
             방문 시 보여지는 QR코드와 배경을 커스텀 할 수 있어요.
           </p>
-        </div>
-
-        {/* 진행 단계 표시 */}
-        <div className="flex items-center justify-center gap-0 mb-8">
-          {steps.map((step, index) => (
-            <div key={step.id} className="flex items-center">
-              <div className="flex flex-col items-center">
-                <div
-                  className={`w-4 h-4 rounded-full ${
-                    step.completed || step.active
-                      ? "bg-primary"
-                      : "bg-transparent border-2 border-muted-foreground"
-                  }`}
-                />
-                <span className="text-xs mt-1 text-muted-foreground whitespace-nowrap">
-                  {step.label}
-                </span>
-              </div>
-              {index < steps.length - 1 && (
-                <div
-                  className={`w-12 h-0.5 mx-1 ${
-                    step.completed ? "bg-primary" : "bg-muted-foreground/30"
-                  }`}
-                  style={{ marginBottom: "1rem" }}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* 하위 단계 표시 */}
-        <div className="flex items-center justify-center gap-6 mb-8">
-          {subSteps.map((subStep, index) => (
-            <div key={subStep.id} className="flex items-center gap-2">
-              <span
-                className={`text-sm ${
-                  subStep.active ? "text-primary font-semibold" : "text-muted-foreground"
-                }`}
-              >
-                {index + 1}. {subStep.label}
-              </span>
-              {index < subSteps.length - 1 && (
-                <span className="text-muted-foreground">→</span>
-              )}
-            </div>
-          ))}
         </div>
 
         {/* 메인 컨텐츠 */}
@@ -530,11 +443,11 @@ const CustomizeQRPage = () => {
                 {/* QR 코드 위치 */}
                 <div className="space-y-2">
                   <Label className="text-primary font-medium">QR 코드 위치</Label>
-                  {renderPositionControls(
-                    qrHorizontalAlign,
-                    qrVerticalAlign,
-                    setQrHorizontalAlign,
-                    setQrVerticalAlign
+                  {renderPositionSliders(
+                    qrHorizontalPosition,
+                    qrVerticalPosition,
+                    setQrHorizontalPosition,
+                    setQrVerticalPosition
                   )}
                 </div>
 
@@ -662,8 +575,8 @@ const CustomizeQRPage = () => {
                         <Slider
                           value={[logoSize]}
                           onValueChange={(value) => setLogoSize(value[0])}
-                          min={20}
-                          max={100}
+                          min={30}
+                          max={150}
                           step={5}
                           className="w-full"
                         />
@@ -674,24 +587,6 @@ const CustomizeQRPage = () => {
               </TabsContent>
 
               <TabsContent value="background" className="space-y-6">
-                {/* 배경 색상 */}
-                <div className="space-y-2">
-                  <Label className="text-primary font-medium">배경 색상</Label>
-                  <div className="flex gap-2 items-center">
-                    <input
-                      type="color"
-                      value={bgColor}
-                      onChange={(e) => setBgColor(e.target.value)}
-                      className="w-10 h-10 rounded border cursor-pointer"
-                    />
-                    <Input
-                      value={bgColor}
-                      onChange={(e) => setBgColor(e.target.value)}
-                      className="flex-1"
-                    />
-                  </div>
-                </div>
-
                 {/* 배경 이미지 삽입 */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -786,12 +681,12 @@ const CustomizeQRPage = () => {
           </div>
 
           {/* 오른쪽: 미리보기 */}
-          <div className="space-y-4">
-            <h3 className="text-primary font-medium underline">실시간 미리보기</h3>
+          <div className="flex flex-col items-center">
+            <h3 className="text-primary font-medium underline mb-4 self-start">실시간 미리보기</h3>
             <div 
-              className="border rounded-lg overflow-hidden max-w-[320px] sticky top-8"
+              className="border rounded-lg overflow-hidden w-[320px] sticky top-8"
               style={{
-                backgroundColor: bgColor,
+                backgroundColor: "#ffffff",
                 borderColor: borderEnabled ? borderColor : "#e2e8f0",
                 borderWidth: borderEnabled ? `${borderWidth}px` : "1px",
               }}
@@ -802,17 +697,19 @@ const CustomizeQRPage = () => {
                   backgroundImage: bgImageEnabled && bgImage ? `url(${bgImage})` : undefined,
                   backgroundSize: "cover",
                   backgroundPosition: "center",
+                  backgroundColor: bgImageEnabled && bgImage ? undefined : "#f8f8f8",
                 }}
               >
                 {/* 메인 문구 */}
                 {mainText.enabled && (
                   <div
                     style={{
-                      ...getPositionStyle(mainText.horizontalAlign, mainText.verticalAlign),
+                      ...getTextPositionStyle(mainText.horizontalPosition, mainText.verticalPosition),
                       color: mainText.color,
                       fontSize: `${mainText.fontSize}px`,
                       fontFamily: mainText.font,
-                      textAlign: mainText.horizontalAlign,
+                      fontWeight: mainText.bold ? "bold" : "normal",
+                      textAlign: "center",
                       maxWidth: "90%",
                       whiteSpace: "pre-wrap",
                     }}
@@ -825,11 +722,12 @@ const CustomizeQRPage = () => {
                 {welcomeText.enabled && (
                   <div
                     style={{
-                      ...getPositionStyle(welcomeText.horizontalAlign, welcomeText.verticalAlign),
+                      ...getTextPositionStyle(welcomeText.horizontalPosition, welcomeText.verticalPosition),
                       color: welcomeText.color,
                       fontSize: `${welcomeText.fontSize}px`,
                       fontFamily: welcomeText.font,
-                      textAlign: welcomeText.horizontalAlign,
+                      fontWeight: welcomeText.bold ? "bold" : "normal",
+                      textAlign: "center",
                       maxWidth: "90%",
                       whiteSpace: "pre-wrap",
                     }}
@@ -851,7 +749,8 @@ const CustomizeQRPage = () => {
                     style={{ 
                       backgroundColor: "#ffffff",
                       padding: "8px",
-                      borderRadius: `${Math.max(0, qrCornerRadius - qrBorderWidth)}px`,
+                      borderRadius: `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px`,
+                      overflow: "hidden",
                     }}
                   >
                     <QRCodeSVG
@@ -860,10 +759,13 @@ const CustomizeQRPage = () => {
                       level={qrErrorLevel}
                       fgColor={qrColor}
                       bgColor="#ffffff"
+                      style={{
+                        borderRadius: `${qrCornerRadius}px`,
+                      }}
                       imageSettings={logoEnabled && logoImage ? {
                         src: logoImage,
-                        height: logoSize * 0.3,
-                        width: logoSize * 0.3,
+                        height: logoSize * 0.5,
+                        width: logoSize * 0.5,
                         excavate: true,
                       } : undefined}
                     />
