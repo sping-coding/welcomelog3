@@ -117,7 +117,7 @@ const MyWelcomeLogPage = () => {
         <p className="text-sm text-muted-foreground mb-6">총 {filteredLogs.length}건</p>
 
         {/* 웰컴록 목록 또는 빈 상태 */}
-        {filteredLogs.length === 0 && welcomeLogs.length === 0 ? (
+        {welcomeLogs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border rounded-lg">
             <div className="w-20 h-20 mb-4 flex items-center justify-center text-muted-foreground">
               <FileX className="w-16 h-16" />
