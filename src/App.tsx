@@ -14,6 +14,7 @@ import CustomizeWelcomeLogPage from "./pages/CustomizeWelcomeLogPage";
 import CustomizeGuestbookPage from "./pages/CustomizeGuestbookPage";
 import CustomizeQRPage from "./pages/CustomizeQRPage";
 import PaymentConfirmPage from "./pages/PaymentConfirmPage";
+import CreationCompletePage from "./pages/CreationCompletePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
           <Route path="/customize-guestbook" element={<CustomizeGuestbookPage />} />
           <Route path="/customize-qr" element={<CustomizeQRPage />} />
           <Route path="/payment-confirm" element={<PaymentConfirmPage />} />
+          <Route path="/creation-complete" element={<CreationCompletePage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

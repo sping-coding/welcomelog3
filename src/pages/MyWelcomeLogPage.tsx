@@ -1,15 +1,79 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter } from "lucide-react";
+import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
+
+// 예시 데이터
+const exampleWelcomeLogs = [
+  {
+    id: "1",
+    eventName: "2024 송년회",
+    startDate: "2024-12-20",
+    endDate: "2024-12-20",
+    status: "upcoming" as const, // 진행 준비중
+    daysUntil: 13,
+  },
+  {
+    id: "2",
+    eventName: "신년 워크숍",
+    startDate: "2025-01-05",
+    endDate: "2025-01-07",
+    status: "upcoming" as const,
+    daysUntil: 29,
+  },
+  {
+    id: "3",
+    eventName: "팀 빌딩 데이",
+    startDate: "2024-12-07",
+    endDate: "2024-12-07",
+    status: "ongoing" as const, // 진행중
+    daysUntil: 0,
+  },
+  {
+    id: "4",
+    eventName: "가을 페스티벌",
+    startDate: "2024-11-15",
+    endDate: "2024-11-17",
+    status: "completed" as const, // 진행 완료
+    daysUntil: -22,
+  },
+];
+
+const getStatusBadge = (status: "upcoming" | "ongoing" | "completed", daysUntil: number) => {
+  switch (status) {
+    case "ongoing":
+      return <Badge className="bg-green-500 hover:bg-green-500 text-white">진행중</Badge>;
+    case "upcoming":
+      return <Badge className="bg-primary hover:bg-primary text-primary-foreground">D-{daysUntil}</Badge>;
+    case "completed":
+      return <Badge variant="secondary" className="bg-muted text-muted-foreground">진행 완료</Badge>;
+  }
+};
+
+const formatDateRange = (startDate: string, endDate: string) => {
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+  };
+
+  if (startDate === endDate) {
+    return formatDate(startDate);
+  }
+  return `${formatDate(startDate)} ~ ${formatDate(endDate)}`;
+};
 
 const MyWelcomeLogPage = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
-  const [welcomeLogs] = useState<any[]>([]); // 빈 배열로 초기화 (웰컴록 없는 상태)
+  const [welcomeLogs] = useState(exampleWelcomeLogs); // 예시 데이터로 초기화
+
+  const filteredLogs = welcomeLogs.filter(log => 
+    log.eventName.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -46,10 +110,10 @@ const MyWelcomeLogPage = () => {
         </div>
 
         {/* 총 건수 */}
-        <p className="text-sm text-muted-foreground mb-6">총 {welcomeLogs.length}건</p>
+        <p className="text-sm text-muted-foreground mb-6">총 {filteredLogs.length}건</p>
 
         {/* 웰컴록 목록 또는 빈 상태 */}
-        {welcomeLogs.length === 0 ? (
+        {filteredLogs.length === 0 && welcomeLogs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 border border-dashed border-border rounded-lg">
             <div className="w-20 h-20 mb-4 flex items-center justify-center text-muted-foreground">
               <FileX className="w-16 h-16" />
@@ -69,7 +133,35 @@ const MyWelcomeLogPage = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* 웰컴록 카드들이 여기에 렌더링됨 */}
+            {/* 웰컴록 카드들 */}
+            {filteredLogs.map((log) => (
+              <div 
+                key={log.id}
+                className="border border-border rounded-lg p-5 bg-card hover:shadow-md transition-shadow cursor-pointer"
+                onClick={() => {/* TODO: 상세 페이지로 이동 */}}
+              >
+                <div className="flex items-start justify-between mb-3">
+                  {getStatusBadge(log.status, log.daysUntil)}
+                </div>
+                <h3 className="font-semibold text-foreground text-lg mb-2">
+                  {log.eventName}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {formatDateRange(log.startDate, log.endDate)}
+                </p>
+              </div>
+            ))}
+
+            {/* 웰컴록 추가 버튼 */}
+            <div 
+              className="border border-dashed border-border rounded-lg p-5 bg-card hover:bg-secondary/30 transition-colors cursor-pointer flex flex-col items-center justify-center min-h-[140px]"
+              onClick={() => navigate("/create-welcomelog")}
+            >
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+                <Plus className="w-6 h-6 text-primary" />
+              </div>
+              <p className="text-sm text-muted-foreground">웰컴록 생성하기</p>
+            </div>
           </div>
         )}
       </main>
