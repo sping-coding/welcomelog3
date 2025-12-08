@@ -1,0 +1,761 @@
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import AuthHeader from "@/components/AuthHeader";
+import Footer from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  ArrowLeft,
+  Download,
+  Edit,
+  QrCode,
+  Trash2,
+  Users,
+  TrendingUp,
+  Clock,
+  MessageSquare,
+  RefreshCw,
+  Plus,
+  Search,
+  Filter,
+  ExternalLink,
+  Calendar,
+} from "lucide-react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+} from "recharts";
+
+// Sample data
+const sampleWelcomeLog = {
+  id: "1",
+  eventName: "결혼식 방명록",
+  eventDate: "2025-01-15",
+  createdAt: "2024-12-01",
+  status: "진행중" as const,
+  dDay: 327,
+  totalVisitors: 156,
+  todayVisitors: 23,
+  retentionPeriod: "무제한",
+};
+
+const sampleVisitors = [
+  {
+    id: 1,
+    name: "김철수",
+    message: "결혼 축하드립니다! 행복하세요 💕",
+    relationship: "친구",
+    visitTime: "2025-01-15 14:32:15",
+    isEdited: true,
+  },
+  {
+    id: 2,
+    name: "이영희",
+    message: "두 분의 앞날을 축복합니다.",
+    relationship: "직장동료",
+    visitTime: "2025-01-15 14:28:42",
+    isEdited: false,
+  },
+  {
+    id: 3,
+    name: "박민수",
+    message: "항상 행복하세요!",
+    relationship: "가족",
+    visitTime: "2025-01-15 14:25:33",
+    isEdited: false,
+  },
+  {
+    id: 4,
+    name: "정수진",
+    message: "결혼 진심으로 축하해요~",
+    relationship: "친구",
+    visitTime: "2025-01-15 14:20:18",
+    isEdited: false,
+  },
+  {
+    id: 5,
+    name: "최지훈",
+    message: "행복한 가정 꾸리세요!",
+    relationship: "지인",
+    visitTime: "2025-01-15 14:15:55",
+    isEdited: false,
+  },
+];
+
+const dailyVisitorData = [
+  { date: "01/10", visitors: 5 },
+  { date: "01/11", visitors: 18 },
+  { date: "01/12", visitors: 25 },
+  { date: "01/13", visitors: 32 },
+  { date: "01/14", visitors: 45 },
+  { date: "01/15", visitors: 62 },
+];
+
+const relationshipData = [
+  { name: "친구", value: 29, color: "#1b7f8d" },
+  { name: "가족", value: 22, color: "#f4ebd0" },
+  { name: "지인", value: 31, color: "#94a3b8" },
+  { name: "직장동료", value: 18, color: "#64748b" },
+];
+
+const hourlyData = [
+  { hour: "10시", visitors: 5 },
+  { hour: "11시", visitors: 12 },
+  { hour: "12시", visitors: 18 },
+  { hour: "13시", visitors: 32 },
+  { hour: "14시", visitors: 38 },
+  { hour: "15시", visitors: 22 },
+  { hour: "16시", visitors: 8 },
+];
+
+const WelcomeLogDetailPage = () => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const [activeTab, setActiveTab] = useState("visitors");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [relationshipFilter, setRelationshipFilter] = useState("전체");
+  const [visitors, setVisitors] = useState(sampleVisitors);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [selectedVisitor, setSelectedVisitor] = useState<typeof sampleVisitors[0] | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", relationship: "", message: "" });
+  const [eventName, setEventName] = useState(sampleWelcomeLog.eventName);
+
+  const filteredVisitors = visitors.filter((visitor) => {
+    const matchesSearch =
+      visitor.name.includes(searchQuery) || visitor.message.includes(searchQuery);
+    const matchesRelationship =
+      relationshipFilter === "전체" || visitor.relationship === relationshipFilter;
+    return matchesSearch && matchesRelationship;
+  });
+
+  const handleEditClick = (visitor: typeof sampleVisitors[0]) => {
+    setSelectedVisitor(visitor);
+    setEditForm({
+      name: visitor.name,
+      relationship: visitor.relationship,
+      message: visitor.message,
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleEditSave = () => {
+    if (selectedVisitor) {
+      setVisitors(
+        visitors.map((v) =>
+          v.id === selectedVisitor.id
+            ? { ...v, ...editForm, isEdited: true }
+            : v
+        )
+      );
+    }
+    setIsEditModalOpen(false);
+    setSelectedVisitor(null);
+  };
+
+  const handleAddVisitor = () => {
+    const newVisitor = {
+      id: visitors.length + 1,
+      name: editForm.name,
+      message: editForm.message,
+      relationship: editForm.relationship,
+      visitTime: new Date().toISOString().replace("T", " ").slice(0, 19),
+      isEdited: false,
+    };
+    setVisitors([newVisitor, ...visitors]);
+    setIsAddModalOpen(false);
+    setEditForm({ name: "", relationship: "", message: "" });
+  };
+
+  const handleDeleteWelcomeLog = () => {
+    navigate("/my-welcomelog");
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "진행중":
+        return <Badge className="bg-green-500 text-white hover:bg-green-600">진행중</Badge>;
+      case "진행 준비중":
+        return <Badge className="bg-yellow-500 text-white hover:bg-yellow-600">진행 준비중</Badge>;
+      case "진행 완료":
+        return <Badge className="bg-gray-500 text-white hover:bg-gray-600">진행 완료</Badge>;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <AuthHeader currentPage="my-welcomelog" />
+
+      <main className="flex-1 container mx-auto px-4 py-8 max-w-6xl">
+        {/* Header Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <Button
+            variant="ghost"
+            onClick={() => navigate("/my-welcomelog")}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            대시보드로 돌아가기
+          </Button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm">
+              <Download className="w-4 h-4 mr-2" />
+              엑셀 다운로드
+            </Button>
+            <Button variant="outline" size="sm">
+              <Edit className="w-4 h-4 mr-2" />
+              커스텀 수정
+            </Button>
+            <Button variant="outline" size="sm">
+              <QrCode className="w-4 h-4 mr-2" />
+              QR 다운로드
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => setIsDeleteDialogOpen(true)}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              삭제
+            </Button>
+          </div>
+        </div>
+
+        {/* Event Info Card */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <QrCode className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-xl font-bold">{sampleWelcomeLog.eventName}</h1>
+                    {getStatusBadge(sampleWelcomeLog.status)}
+                  </div>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-4 h-4" />
+                      행사일: {sampleWelcomeLog.eventDate}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-4 h-4" />
+                      생성일: {sampleWelcomeLog.createdAt}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-6">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-primary">D+{sampleWelcomeLog.dDay}</div>
+                  <div className="text-xs text-muted-foreground">행사까지</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold">{sampleWelcomeLog.totalVisitors}</div>
+                  <div className="text-xs text-muted-foreground">총 방문자</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-green-500">+{sampleWelcomeLog.todayVisitors}</div>
+                  <div className="text-xs text-muted-foreground">오늘 방문</div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-6">
+            <TabsTrigger value="visitors" className="flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              방문자 데이터
+            </TabsTrigger>
+            <TabsTrigger value="statistics" className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4" />
+              통계
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="flex items-center gap-2">
+              <Edit className="w-4 h-4" />
+              설정
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Visitor Data Tab */}
+          <TabsContent value="visitors">
+            <Card>
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <CardTitle className="text-lg">방문자 데이터</CardTitle>
+                    <Badge variant="secondary">{visitors.length}명</Badge>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <RefreshCw className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm">
+                      <ExternalLink className="w-4 h-4 mr-2" />
+                      전체 보기
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
+                      onClick={() => {
+                        setEditForm({ name: "", relationship: "친구", message: "" });
+                        setIsAddModalOpen(true);
+                      }}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      수동 추가
+                    </Button>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="이름 또는 메시지 검색..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-9 w-48"
+                      />
+                    </div>
+                    <Select value={relationshipFilter} onValueChange={setRelationshipFilter}>
+                      <SelectTrigger className="w-24">
+                        <Filter className="w-4 h-4 mr-2" />
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="전체">전체</SelectItem>
+                        <SelectItem value="친구">친구</SelectItem>
+                        <SelectItem value="가족">가족</SelectItem>
+                        <SelectItem value="지인">지인</SelectItem>
+                        <SelectItem value="직장동료">직장동료</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-12">#</TableHead>
+                      <TableHead>이름</TableHead>
+                      <TableHead>축하 메시지</TableHead>
+                      <TableHead className="w-24">관계</TableHead>
+                      <TableHead className="w-36">방문 시간</TableHead>
+                      <TableHead className="w-16">수정</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredVisitors.map((visitor, index) => (
+                      <TableRow key={visitor.id}>
+                        <TableCell>{index + 1}</TableCell>
+                        <TableCell>
+                          <div>
+                            {visitor.name}
+                            {visitor.isEdited && (
+                              <Badge variant="outline" className="ml-2 text-xs">
+                                수정됨
+                              </Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell className="max-w-xs truncate">{visitor.message}</TableCell>
+                        <TableCell>
+                          <Badge variant="secondary">{visitor.relationship}</Badge>
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {visitor.visitTime.split(" ").map((part, i) => (
+                            <div key={i}>{part}</div>
+                          ))}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleEditClick(visitor)}
+                          >
+                            <Edit className="w-4 h-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Statistics Tab */}
+          <TabsContent value="statistics">
+            {/* Summary Cards */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-2xl font-bold">156</div>
+                      <div className="text-sm text-muted-foreground">총 방문자</div>
+                    </div>
+                    <Users className="w-8 h-8 text-primary/30" />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-2xl font-bold">26</div>
+                      <div className="text-sm text-muted-foreground">일평균 방문</div>
+                    </div>
+                    <TrendingUp className="w-8 h-8 text-primary/30" />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-2xl font-bold">14시</div>
+                      <div className="text-sm text-muted-foreground">피크 시간대</div>
+                    </div>
+                    <Clock className="w-8 h-8 text-primary/30" />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-2xl font-bold">89%</div>
+                      <div className="text-sm text-muted-foreground">메시지 작성률</div>
+                    </div>
+                    <MessageSquare className="w-8 h-8 text-primary/30" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Charts */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">일별 방문자 추이</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={dailyVisitorData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                        <YAxis tick={{ fontSize: 12 }} />
+                        <Tooltip />
+                        <Line
+                          type="monotone"
+                          dataKey="visitors"
+                          stroke="#1b7f8d"
+                          strokeWidth={2}
+                          dot={{ fill: "#1b7f8d", r: 4 }}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">관계별 분포</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={relationshipData}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={60}
+                          outerRadius={80}
+                          dataKey="value"
+                          label={({ name, value }) => `${name} ${value}%`}
+                        >
+                          {relationshipData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="md:col-span-2">
+                <CardHeader>
+                  <CardTitle className="text-base">시간대별 방문자 분포</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={hourlyData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <XAxis dataKey="hour" tick={{ fontSize: 12 }} />
+                        <YAxis tick={{ fontSize: 12 }} />
+                        <Tooltip />
+                        <Bar dataKey="visitors" fill="#1b7f8d" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Settings Tab */}
+          <TabsContent value="settings">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">기본 정보</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  웰컴록의 기본 정보를 수정합니다.
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <Label>행사 이름</Label>
+                  <Input
+                    value={eventName}
+                    onChange={(e) => setEventName(e.target.value)}
+                    placeholder="행사 이름을 입력하세요"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label>웰컴록 일자</Label>
+                    <Button variant="outline" size="sm">
+                      <Plus className="w-4 h-4 mr-2" />
+                      일자 추가
+                    </Button>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    결제일로부터 90일 이내의 날짜만 지정 가능합니다. (최대: 2026.02.06)
+                  </p>
+                  <div className="flex items-center gap-4 p-3 bg-muted rounded-lg">
+                    <span className="text-sm font-medium">1일차 웰컴록</span>
+                    <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-md">
+                      <Calendar className="w-4 h-4" />
+                      <span>2025-01-15</span>
+                    </div>
+                    <span className="text-sm text-muted-foreground">2025.01.15</span>
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+                    설정 저장
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      {/* Edit Visitor Modal */}
+      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>방문자 데이터 수정</DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              방문자 데이터를 수정합니다. 수정된 데이터는 표시됩니다.
+            </p>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>이름</Label>
+              <Input
+                value={editForm.name}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                className="border-primary"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>관계</Label>
+              <Select
+                value={editForm.relationship}
+                onValueChange={(value) => setEditForm({ ...editForm, relationship: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="친구">친구</SelectItem>
+                  <SelectItem value="가족">가족</SelectItem>
+                  <SelectItem value="지인">지인</SelectItem>
+                  <SelectItem value="직장동료">직장동료</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>축하 메시지</Label>
+              <Textarea
+                value={editForm.message}
+                onChange={(e) => setEditForm({ ...editForm, message: e.target.value })}
+                rows={4}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditModalOpen(false)}>
+              취소
+            </Button>
+            <Button
+              onClick={handleEditSave}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              저장
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Visitor Modal */}
+      <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>방문자 데이터 수동 추가</DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              방문자 데이터를 직접 입력하여 추가합니다.
+            </p>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>이름</Label>
+              <Input
+                value={editForm.name}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                placeholder="방문자 이름"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>관계</Label>
+              <Select
+                value={editForm.relationship}
+                onValueChange={(value) => setEditForm({ ...editForm, relationship: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="친구">친구</SelectItem>
+                  <SelectItem value="가족">가족</SelectItem>
+                  <SelectItem value="지인">지인</SelectItem>
+                  <SelectItem value="직장동료">직장동료</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>축하 메시지</Label>
+              <Textarea
+                value={editForm.message}
+                onChange={(e) => setEditForm({ ...editForm, message: e.target.value })}
+                placeholder="축하 메시지를 입력하세요"
+                rows={4}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddModalOpen(false)}>
+              취소
+            </Button>
+            <Button
+              onClick={handleAddVisitor}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              추가
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>웰컴록 삭제</AlertDialogTitle>
+            <AlertDialogDescription>
+              정말 삭제 하시겠습니까? 삭제를 클릭할 경우 환불이 되지 않습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteWelcomeLog}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              삭제
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default WelcomeLogDetailPage;
