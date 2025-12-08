@@ -15,6 +15,7 @@ import CustomizeGuestbookPage from "./pages/CustomizeGuestbookPage";
 import CustomizeQRPage from "./pages/CustomizeQRPage";
 import PaymentConfirmPage from "./pages/PaymentConfirmPage";
 import CreationCompletePage from "./pages/CreationCompletePage";
+import WelcomeLogDetailPage from "./pages/WelcomeLogDetailPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/my-welcomelog" element={<MyWelcomeLogPage />} />
+          <Route path="/my-welcomelog/:id" element={<WelcomeLogDetailPage />} />
           <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
           <Route path="/event-info" element={<EventInfoPage />} />
           <Route path="/customize-welcomelog" element={<CustomizeWelcomeLogPage />} />

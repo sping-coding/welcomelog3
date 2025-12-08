@@ -172,7 +172,7 @@ const MyWelcomeLogPage = () => {
               <div 
                 key={log.id}
                 className="relative border border-border rounded-lg p-5 bg-card hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => {/* TODO: 상세 페이지로 이동 */}}
+                onClick={() => navigate(`/my-welcomelog/${log.id}`)}
               >
                 {/* 삭제 버튼 */}
                 <button
