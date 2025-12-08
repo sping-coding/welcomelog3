@@ -304,10 +304,16 @@ const WelcomeLogDetailPage = () => {
 
   const handleEditSave = () => {
     if (selectedVisitor) {
+      // 실제 데이터가 변경되었는지 확인
+      const hasChanged = 
+        editForm.name !== selectedVisitor.name ||
+        editForm.relationship !== selectedVisitor.relationship ||
+        editForm.message !== selectedVisitor.message;
+      
       setVisitors(
         visitors.map((v) =>
           v.id === selectedVisitor.id
-            ? { ...v, ...editForm, isEdited: true }
+            ? { ...v, ...editForm, isEdited: hasChanged ? true : v.isEdited }
             : v
         )
       );
@@ -629,7 +635,7 @@ const WelcomeLogDetailPage = () => {
                           {customColumns.map((col) => (
                             <TableCell key={col.id}>
                               <Input 
-                                placeholder="-"
+                                placeholder="입력해주세요."
                                 className="h-8 w-24"
                               />
                             </TableCell>
@@ -653,11 +659,6 @@ const WelcomeLogDetailPage = () => {
                     </TableBody>
                   </Table>
                 </ScrollArea>
-                {filteredVisitors.length > 10 && (
-                  <div className="mt-4 text-center text-sm text-muted-foreground">
-                    총 {filteredVisitors.length}명 중 10명 표시 중
-                  </div>
-                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -805,6 +806,18 @@ const WelcomeLogDetailPage = () => {
                     onChange={(e) => setEventName(e.target.value)}
                     placeholder="행사 이름을 입력하세요"
                   />
+                  <Button 
+                    size="sm"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    onClick={() => {
+                      toast({
+                        title: "저장 완료",
+                        description: "행사 이름이 저장되었습니다.",
+                      });
+                    }}
+                  >
+                    이름 저장
+                  </Button>
                 </div>
 
                 <div className="space-y-2">
@@ -815,13 +828,10 @@ const WelcomeLogDetailPage = () => {
                       size="sm"
                       onClick={() => setIsAddDateModalOpen(true)}
                     >
-                      <Plus className="w-4 h-4 mr-2" />
-                      일자 추가
+                      <Edit className="w-4 h-4 mr-2" />
+                      일정 수정
                     </Button>
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    결제일로부터 90일 이내의 날짜만 지정 가능합니다.
-                  </p>
                   <div className="space-y-2">
                     {sortedDates.map((date, index) => (
                       <div key={index} className="flex items-center gap-4 p-3 bg-muted rounded-lg">
@@ -834,12 +844,9 @@ const WelcomeLogDetailPage = () => {
                       </div>
                     ))}
                   </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-                    설정 저장
-                  </Button>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    * 행사 일정 변경은 원활한 행사를 위해 1일차 웰컴록 시작 2일 전까지 3번만 가능 합니다.
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -1003,7 +1010,7 @@ const WelcomeLogDetailPage = () => {
       <Dialog open={isAddDateModalOpen} onOpenChange={setIsAddDateModalOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>행사 일정 변경</DialogTitle>
+            <DialogTitle>행사 일정 수정</DialogTitle>
             <p className="text-sm text-muted-foreground">
               행사 일정을 추가하거나 변경합니다.
             </p>
