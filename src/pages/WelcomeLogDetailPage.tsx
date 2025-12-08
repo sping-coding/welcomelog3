@@ -829,7 +829,7 @@ const WelcomeLogDetailPage = () => {
                       onClick={() => setIsAddDateModalOpen(true)}
                     >
                       <Edit className="w-4 h-4 mr-2" />
-                      일정 수정
+                      일정 수정 및 추가
                     </Button>
                   </div>
                   <div className="space-y-2">
@@ -1010,7 +1010,7 @@ const WelcomeLogDetailPage = () => {
       <Dialog open={isAddDateModalOpen} onOpenChange={setIsAddDateModalOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>행사 일정 수정</DialogTitle>
+            <DialogTitle>행사 일정 수정 및 추가</DialogTitle>
             <p className="text-sm text-muted-foreground">
               행사 일정을 추가하거나 변경합니다.
             </p>
@@ -1057,7 +1057,7 @@ const WelcomeLogDetailPage = () => {
                         {eventDays}일 중 {selectedDates.length}일 선택됨
                       </p>
                       <p className="text-xs text-red-500 mb-2 text-center">
-                        오늘로부터 90일 이내 일자만 지정 가능
+                        결제일로부터 90일 이내 일자만 지정 가능
                       </p>
                       <CalendarComponent
                         mode="single"
@@ -1143,7 +1143,7 @@ const WelcomeLogDetailPage = () => {
               disabled={selectedDates.length !== eventDays}
               className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              저장
+              결제
             </Button>
           </DialogFooter>
         </DialogContent>
