@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { format, addDays, isBefore, isAfter, startOfDay } from "date-fns";
+import { ko } from "date-fns/locale";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -7,6 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Dialog,
   DialogContent,
@@ -39,8 +47,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft,
   Download,
@@ -55,8 +66,9 @@ import {
   Plus,
   Search,
   Filter,
-  ExternalLink,
   Calendar,
+  Minus,
+  Columns,
 } from "lucide-react";
 import {
   LineChart,
@@ -93,7 +105,8 @@ const sampleVisitors = [
     message: "결혼 축하드립니다! 행복하세요 💕",
     relationship: "친구",
     visitTime: "2025-01-15 14:32:15",
-    isEdited: true,
+    isEdited: false,
+    isManuallyAdded: false,
   },
   {
     id: 2,
@@ -102,6 +115,7 @@ const sampleVisitors = [
     relationship: "직장동료",
     visitTime: "2025-01-15 14:28:42",
     isEdited: false,
+    isManuallyAdded: false,
   },
   {
     id: 3,
@@ -110,6 +124,7 @@ const sampleVisitors = [
     relationship: "가족",
     visitTime: "2025-01-15 14:25:33",
     isEdited: false,
+    isManuallyAdded: false,
   },
   {
     id: 4,
@@ -118,6 +133,7 @@ const sampleVisitors = [
     relationship: "친구",
     visitTime: "2025-01-15 14:20:18",
     isEdited: false,
+    isManuallyAdded: false,
   },
   {
     id: 5,
@@ -126,6 +142,70 @@ const sampleVisitors = [
     relationship: "지인",
     visitTime: "2025-01-15 14:15:55",
     isEdited: false,
+    isManuallyAdded: false,
+  },
+  {
+    id: 6,
+    name: "홍길동",
+    message: "축하합니다!",
+    relationship: "친구",
+    visitTime: "2025-01-15 14:10:22",
+    isEdited: false,
+    isManuallyAdded: false,
+  },
+  {
+    id: 7,
+    name: "김영수",
+    message: "두 분의 행복을 빕니다.",
+    relationship: "가족",
+    visitTime: "2025-01-15 14:05:11",
+    isEdited: false,
+    isManuallyAdded: false,
+  },
+  {
+    id: 8,
+    name: "이민정",
+    message: "사랑하는 두 분 축하해요!",
+    relationship: "지인",
+    visitTime: "2025-01-15 14:00:33",
+    isEdited: false,
+    isManuallyAdded: false,
+  },
+  {
+    id: 9,
+    name: "박지영",
+    message: "항상 함께하세요!",
+    relationship: "친구",
+    visitTime: "2025-01-15 13:55:44",
+    isEdited: false,
+    isManuallyAdded: false,
+  },
+  {
+    id: 10,
+    name: "최현우",
+    message: "결혼 축하드립니다!",
+    relationship: "직장동료",
+    visitTime: "2025-01-15 13:50:22",
+    isEdited: false,
+    isManuallyAdded: false,
+  },
+  {
+    id: 11,
+    name: "정민호",
+    message: "영원한 사랑을 빕니다!",
+    relationship: "친구",
+    visitTime: "2025-01-15 13:45:11",
+    isEdited: false,
+    isManuallyAdded: false,
+  },
+  {
+    id: 12,
+    name: "김수진",
+    message: "행복하세요!",
+    relationship: "가족",
+    visitTime: "2025-01-15 13:40:55",
+    isEdited: false,
+    isManuallyAdded: false,
   },
 ];
 
@@ -155,9 +235,15 @@ const hourlyData = [
   { hour: "16시", visitors: 8 },
 ];
 
+interface CustomColumn {
+  id: string;
+  name: string;
+}
+
 const WelcomeLogDetailPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("visitors");
   const [searchQuery, setSearchQuery] = useState("");
   const [relationshipFilter, setRelationshipFilter] = useState("전체");
@@ -165,9 +251,38 @@ const WelcomeLogDetailPage = () => {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isAddColumnModalOpen, setIsAddColumnModalOpen] = useState(false);
+  const [isAddDateModalOpen, setIsAddDateModalOpen] = useState(false);
   const [selectedVisitor, setSelectedVisitor] = useState<typeof sampleVisitors[0] | null>(null);
   const [editForm, setEditForm] = useState({ name: "", relationship: "", message: "" });
   const [eventName, setEventName] = useState(sampleWelcomeLog.eventName);
+  const [customColumns, setCustomColumns] = useState<CustomColumn[]>([]);
+  const [newColumnName, setNewColumnName] = useState("");
+  
+  // 행사 일정 관련 상태
+  const [eventDays, setEventDays] = useState(1);
+  const [selectedDates, setSelectedDates] = useState<Date[]>([new Date("2025-01-15")]);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+  const MAX_EVENT_DAYS = 30;
+  const MAX_CUSTOM_COLUMNS = 2;
+  const basePrice = 5900;
+  const additionalDayPrice = 1900;
+
+  // 오늘부터 90일 이내만 선택 가능
+  const today = startOfDay(new Date());
+  const maxDate = addDays(today, 90);
+
+  const disabledDays = (date: Date) => {
+    const d = startOfDay(date);
+    return isBefore(d, today) || isAfter(d, maxDate);
+  };
+
+  const sortedDates = useMemo(() => {
+    return [...selectedDates].sort((a, b) => a.getTime() - b.getTime());
+  }, [selectedDates]);
+
+  const additionalPrice = (eventDays - 1) * additionalDayPrice;
 
   const filteredVisitors = visitors.filter((visitor) => {
     const matchesSearch =
@@ -209,10 +324,82 @@ const WelcomeLogDetailPage = () => {
       relationship: editForm.relationship,
       visitTime: new Date().toISOString().replace("T", " ").slice(0, 19),
       isEdited: false,
+      isManuallyAdded: true,
     };
     setVisitors([newVisitor, ...visitors]);
     setIsAddModalOpen(false);
     setEditForm({ name: "", relationship: "", message: "" });
+  };
+
+  const handleAddColumn = () => {
+    if (customColumns.length >= MAX_CUSTOM_COLUMNS) {
+      toast({
+        title: "컬럼 추가 제한",
+        description: `컬럼은 최대 ${MAX_CUSTOM_COLUMNS}개까지만 추가할 수 있습니다.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    if (newColumnName.trim()) {
+      setCustomColumns([...customColumns, { id: Date.now().toString(), name: newColumnName.trim() }]);
+      setNewColumnName("");
+      setIsAddColumnModalOpen(false);
+    }
+  };
+
+  const handleIncreaseDays = () => {
+    if (eventDays >= MAX_EVENT_DAYS) {
+      toast({
+        title: "행사 기간 제한",
+        description: `행사 기간은 최대 ${MAX_EVENT_DAYS}일까지 설정할 수 있습니다.`,
+        variant: "destructive",
+      });
+      return;
+    }
+    setEventDays((prev) => prev + 1);
+  };
+
+  const handleDecreaseDays = () => {
+    if (eventDays > selectedDates.length) {
+      setEventDays((prev) => prev - 1);
+    }
+  };
+
+  const handleMultiDateSelect = (date: Date | undefined) => {
+    if (!date) return;
+    
+    const dateTime = startOfDay(date).getTime();
+    const isAlreadySelected = selectedDates.some(
+      (d) => startOfDay(d).getTime() === dateTime
+    );
+
+    if (isAlreadySelected) {
+      if (selectedDates.length > 1) {
+        setSelectedDates((prev) =>
+          prev.filter((d) => startOfDay(d).getTime() !== dateTime)
+        );
+      }
+    } else {
+      if (selectedDates.length < eventDays) {
+        setSelectedDates((prev) => [...prev, date]);
+      }
+    }
+  };
+
+  const isDateSelected = (date: Date) => {
+    return selectedDates.some(
+      (d) => startOfDay(d).getTime() === startOfDay(date).getTime()
+    );
+  };
+
+  const handleSaveSchedule = () => {
+    if (selectedDates.length === eventDays) {
+      setIsAddDateModalOpen(false);
+      toast({
+        title: "일정 저장 완료",
+        description: "행사 일정이 저장되었습니다.",
+      });
+    }
   };
 
   const handleDeleteWelcomeLog = () => {
@@ -288,7 +475,7 @@ const WelcomeLogDetailPage = () => {
                   <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
-                      행사일: {sampleWelcomeLog.eventDate}
+                      행사 시작일: {sampleWelcomeLog.eventDate}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
@@ -346,9 +533,23 @@ const WelcomeLogDetailPage = () => {
                     </Button>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="outline" size="sm">
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      전체 보기
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => {
+                        if (customColumns.length >= MAX_CUSTOM_COLUMNS) {
+                          toast({
+                            title: "컬럼 추가 제한",
+                            description: `컬럼은 최대 ${MAX_CUSTOM_COLUMNS}개까지만 추가할 수 있습니다.`,
+                            variant: "destructive",
+                          });
+                          return;
+                        }
+                        setIsAddColumnModalOpen(true);
+                      }}
+                    >
+                      <Columns className="w-4 h-4 mr-2" />
+                      컬럼 추가하기 ({customColumns.length}/{MAX_CUSTOM_COLUMNS})
                     </Button>
                     <Button
                       size="sm"
@@ -387,53 +588,76 @@ const WelcomeLogDetailPage = () => {
                 </div>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-12">#</TableHead>
-                      <TableHead>이름</TableHead>
-                      <TableHead>축하 메시지</TableHead>
-                      <TableHead className="w-24">관계</TableHead>
-                      <TableHead className="w-36">방문 시간</TableHead>
-                      <TableHead className="w-16">수정</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredVisitors.map((visitor, index) => (
-                      <TableRow key={visitor.id}>
-                        <TableCell>{index + 1}</TableCell>
-                        <TableCell>
-                          <div>
-                            {visitor.name}
-                            {visitor.isEdited && (
-                              <Badge variant="outline" className="ml-2 text-xs">
-                                수정됨
-                              </Badge>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell className="max-w-xs truncate">{visitor.message}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">{visitor.relationship}</Badge>
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {visitor.visitTime.split(" ").map((part, i) => (
-                            <div key={i}>{part}</div>
-                          ))}
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEditClick(visitor)}
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                        </TableCell>
+                <ScrollArea className="h-[500px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-12">#</TableHead>
+                        <TableHead>이름</TableHead>
+                        <TableHead>축하 메시지</TableHead>
+                        <TableHead className="w-24">관계</TableHead>
+                        {customColumns.map((col) => (
+                          <TableHead key={col.id} className="w-28">{col.name}</TableHead>
+                        ))}
+                        <TableHead className="w-36">방문 시간</TableHead>
+                        <TableHead className="w-16">수정</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredVisitors.slice(0, 10).map((visitor, index) => (
+                        <TableRow key={visitor.id}>
+                          <TableCell>{index + 1}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1 flex-wrap">
+                              {visitor.name}
+                              {visitor.isManuallyAdded && (
+                                <Badge variant="outline" className="ml-1 text-xs bg-blue-50 text-blue-600 border-blue-200">
+                                  수동 추가됨
+                                </Badge>
+                              )}
+                              {visitor.isEdited && (
+                                <Badge variant="outline" className="ml-1 text-xs">
+                                  수정됨
+                                </Badge>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="max-w-xs truncate">{visitor.message}</TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">{visitor.relationship}</Badge>
+                          </TableCell>
+                          {customColumns.map((col) => (
+                            <TableCell key={col.id}>
+                              <Input 
+                                placeholder="-"
+                                className="h-8 w-24"
+                              />
+                            </TableCell>
+                          ))}
+                          <TableCell className="text-sm text-muted-foreground">
+                            {visitor.visitTime.split(" ").map((part, i) => (
+                              <div key={i}>{part}</div>
+                            ))}
+                          </TableCell>
+                          <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEditClick(visitor)}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </ScrollArea>
+                {filteredVisitors.length > 10 && (
+                  <div className="mt-4 text-center text-sm text-muted-foreground">
+                    총 {filteredVisitors.length}명 중 10명 표시 중
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -585,22 +809,30 @@ const WelcomeLogDetailPage = () => {
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label>웰컴록 일자</Label>
-                    <Button variant="outline" size="sm">
+                    <Label>행사 일정</Label>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setIsAddDateModalOpen(true)}
+                    >
                       <Plus className="w-4 h-4 mr-2" />
                       일자 추가
                     </Button>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    결제일로부터 90일 이내의 날짜만 지정 가능합니다. (최대: 2026.02.06)
+                    결제일로부터 90일 이내의 날짜만 지정 가능합니다.
                   </p>
-                  <div className="flex items-center gap-4 p-3 bg-muted rounded-lg">
-                    <span className="text-sm font-medium">1일차 웰컴록</span>
-                    <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-md">
-                      <Calendar className="w-4 h-4" />
-                      <span>2025-01-15</span>
-                    </div>
-                    <span className="text-sm text-muted-foreground">2025.01.15</span>
+                  <div className="space-y-2">
+                    {sortedDates.map((date, index) => (
+                      <div key={index} className="flex items-center gap-4 p-3 bg-muted rounded-lg">
+                        <span className="text-sm font-medium">{index + 1}일차 웰컴록</span>
+                        <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-md">
+                          <Calendar className="w-4 h-4" />
+                          <span>{format(date, "yyyy-MM-dd")}</span>
+                        </div>
+                        <span className="text-sm text-muted-foreground">{format(date, "yyyy.MM.dd (EEE)", { locale: ko })}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -727,6 +959,184 @@ const WelcomeLogDetailPage = () => {
               className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               추가
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Column Modal */}
+      <Dialog open={isAddColumnModalOpen} onOpenChange={setIsAddColumnModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>컬럼 추가하기</DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              방문자 데이터에 추가할 컬럼 이름을 입력해주세요. (최대 {MAX_CUSTOM_COLUMNS}개)
+            </p>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>컬럼 이름</Label>
+              <Input
+                value={newColumnName}
+                onChange={(e) => setNewColumnName(e.target.value)}
+                placeholder="예: 전화번호, 선물 여부"
+                maxLength={20}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddColumnModalOpen(false)}>
+              취소
+            </Button>
+            <Button
+              onClick={handleAddColumn}
+              disabled={!newColumnName.trim()}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              추가
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Date Modal */}
+      <Dialog open={isAddDateModalOpen} onOpenChange={setIsAddDateModalOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>행사 일정 변경</DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              행사 일정을 추가하거나 변경합니다.
+            </p>
+          </DialogHeader>
+          <div className="space-y-6">
+            {/* 행사 기간 조절 */}
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">• 행사 기간 :</span>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleDecreaseDays}
+                  disabled={eventDays <= selectedDates.length || eventDays <= 1}
+                  className="w-8 h-8 rounded-full border border-border flex items-center justify-center hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="text-sm font-medium w-12 text-center">{eventDays} 일</span>
+                <button
+                  onClick={handleIncreaseDays}
+                  className="w-8 h-8 rounded-full border border-border flex items-center justify-center hover:bg-muted"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground text-right">
+              ( 추가 행사 기간 1일 당 +1,900원)
+            </p>
+
+            {/* 일정 선택 */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">• 행사 일정</span>
+                <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                  <PopoverTrigger asChild>
+                    <button className="flex items-center gap-1 text-sm text-primary hover:underline">
+                      <Calendar className="h-4 w-4" />
+                      <span>일정 선택</span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="end">
+                    <div className="p-3">
+                      <p className="text-sm text-muted-foreground mb-1 text-center">
+                        {eventDays}일 중 {selectedDates.length}일 선택됨
+                      </p>
+                      <p className="text-xs text-red-500 mb-2 text-center">
+                        오늘로부터 90일 이내 일자만 지정 가능
+                      </p>
+                      <CalendarComponent
+                        mode="single"
+                        selected={undefined}
+                        onDayClick={(date) => handleMultiDateSelect(date)}
+                        disabled={disabledDays}
+                        modifiers={{
+                          selected: (date) => isDateSelected(date),
+                        }}
+                        modifiersStyles={{
+                          selected: {
+                            backgroundColor: "hsl(var(--primary))",
+                            color: "hsl(var(--primary-foreground))",
+                          },
+                        }}
+                        className={cn("pointer-events-auto")}
+                        components={{
+                          DayContent: ({ date }) => {
+                            const sortedTemp = [...selectedDates].sort((a, b) => a.getTime() - b.getTime());
+                            const dayIndex = sortedTemp.findIndex(
+                              (d) => startOfDay(d).getTime() === startOfDay(date).getTime()
+                            );
+                            const isSelected = dayIndex !== -1;
+                            return (
+                              <div className="relative flex items-center justify-center w-full h-full">
+                                <span>{date.getDate()}</span>
+                                {isSelected && (
+                                  <span className="absolute -bottom-1 text-[9px] font-medium">
+                                    {dayIndex + 1}일
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          },
+                        }}
+                      />
+                      <div className="flex justify-end mt-2">
+                        <Button
+                          size="sm"
+                          onClick={() => setIsCalendarOpen(false)}
+                          disabled={selectedDates.length < eventDays}
+                        >
+                          확인 ({selectedDates.length}/{eventDays})
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              {/* 일정 입력 리스트 */}
+              {Array.from({ length: eventDays }).map((_, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between border border-border rounded-lg p-3"
+                >
+                  <span className="text-sm text-foreground">{index + 1}일차 웰컴록</span>
+                  <span className="text-sm text-muted-foreground">
+                    {sortedDates[index]
+                      ? format(sortedDates[index], "yyyy.MM.dd (EEE)", { locale: ko })
+                      : "일정을 선택해주세요."}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* 추가 결제 금액 */}
+            {additionalPrice > 0 && (
+              <div className="flex items-center justify-between border-t border-border pt-4">
+                <span className="text-sm font-medium text-foreground">추가 결제 금액 :</span>
+                <span className="text-sm font-bold text-primary">
+                  +{additionalPrice.toLocaleString()} 원
+                </span>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsAddDateModalOpen(false)}>
+              취소
+            </Button>
+            <Button
+              onClick={handleSaveSchedule}
+              disabled={selectedDates.length !== eventDays}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              저장
             </Button>
           </DialogFooter>
         </DialogContent>
