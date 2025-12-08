@@ -841,11 +841,31 @@ const WelcomeLogDetailPage = () => {
                           <span>{format(date, "yyyy-MM-dd")}</span>
                         </div>
                         <span className="text-sm text-muted-foreground">{format(date, "yyyy.MM.dd (EEE)", { locale: ko })}</span>
+                        {sortedDates.length >= 2 && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            onClick={() => {
+                              const newDates = selectedDates.filter(
+                                (d) => startOfDay(d).getTime() !== startOfDay(date).getTime()
+                              );
+                              setSelectedDates(newDates);
+                              setEventDays(newDates.length);
+                              toast({
+                                title: "일정 삭제",
+                                description: `${index + 1}일차 웰컴록이 삭제되었습니다.`,
+                              });
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        )}
                       </div>
                     ))}
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
-                    * 행사 일정 변경은 원활한 행사를 위해 1일차 웰컴록 시작 2일 전까지 3번만 가능 합니다.
+                    * 행사 일정 변경 과 환불 및 부분 환불은 1일차 웰컴록 시작 2일 전까지만 가능 합니다.
                   </p>
                 </div>
               </CardContent>
