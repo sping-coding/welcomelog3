@@ -12,9 +12,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+
+const securityQuestions = [
+  "어린 시절 가장 친했던 친구의 이름은?",
+  "처음으로 키운 반려동물의 이름은?",
+  "태어난 도시는 어디인가요?",
+  "가장 좋아하는 영화 제목은?",
+  "초등학교 담임선생님 성함은?",
+  "어머니의 처녀 시절 성함은?",
+];
 
 const SignupPage = () => {
   const navigate = useNavigate();
@@ -28,6 +44,8 @@ const SignupPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [userType, setUserType] = useState("");
   const [userName, setUserName] = useState("");
+  const [securityQuestion, setSecurityQuestion] = useState("");
+  const [securityAnswer, setSecurityAnswer] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
 
@@ -85,6 +103,16 @@ const SignupPage = () => {
 
     if (password !== confirmPassword) {
       toast({ title: "비밀번호가 일치하지 않습니다.", variant: "destructive" });
+      return;
+    }
+
+    if (!securityQuestion) {
+      toast({ title: "보안 질문을 선택해주세요.", variant: "destructive" });
+      return;
+    }
+
+    if (!securityAnswer) {
+      toast({ title: "보안 질문의 답변을 입력해주세요.", variant: "destructive" });
       return;
     }
 
@@ -213,6 +241,38 @@ const SignupPage = () => {
                   {passwordsMatch ? "비밀번호가 일치합니다." : "비밀번호가 다릅니다."}
                 </p>
               )}
+            </div>
+
+            {/* 본인 식별 보안 질문 */}
+            <div className="space-y-2">
+              <Label className="text-foreground font-medium">본인 식별 보안 질문</Label>
+              <Select value={securityQuestion} onValueChange={setSecurityQuestion}>
+                <SelectTrigger className="h-12 rounded-full border-border bg-background px-5">
+                  <SelectValue placeholder="보안 질문을 선택해주세요" />
+                </SelectTrigger>
+                <SelectContent className="bg-background border-border z-50">
+                  {securityQuestions.map((question, index) => (
+                    <SelectItem key={index} value={question}>
+                      {question}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 보안 질문 답변 */}
+            <div className="space-y-2">
+              <Label htmlFor="securityAnswer" className="text-foreground font-medium">
+                보안 질문 답변
+              </Label>
+              <Input
+                id="securityAnswer"
+                type="text"
+                value={securityAnswer}
+                onChange={(e) => setSecurityAnswer(e.target.value)}
+                placeholder="보안 질문의 답변을 입력하세요"
+                className="h-12 rounded-full border-border bg-background px-5"
+              />
             </div>
 
             {/* 이용자 구분 */}
