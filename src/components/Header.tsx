@@ -1,8 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, LogIn } from "lucide-react";
+import { Menu, X, LogIn, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/welcomelog-logo.png";
+
+interface NavItem {
+  label: string;
+  href: string;
+  isLink?: boolean;
+}
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -11,6 +17,7 @@ const Header = () => {
     { label: "웰컴록을 소개합니다", href: "#about" },
     { label: "FAQ", href: "#faq" },
     { label: "공지 및 이벤트", href: "#notice" },
+    { label: "웰컴록 구독하기", href: "/subscription", isLink: true },
   ];
 
   return (
@@ -24,13 +31,24 @@ const Header = () => {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
           {navItems.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-            >
-              {item.label}
-            </a>
+            item.isLink ? (
+              <Link
+                key={item.label}
+                to={item.href}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+              >
+                <Crown className="h-4 w-4" />
+                {item.label}
+              </Link>
+            ) : (
+              <a
+                key={item.label}
+                href={item.href}
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              >
+                {item.label}
+              </a>
+            )
           ))}
         </nav>
 
@@ -63,14 +81,26 @@ const Header = () => {
         <div className="md:hidden border-t border-border bg-card">
           <nav className="container py-4 flex flex-col gap-4">
             {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {item.label}
-              </a>
+              item.isLink ? (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80 py-2"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <Crown className="h-4 w-4" />
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary py-2"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {item.label}
+                </a>
+              )
             ))}
             <Button variant="ghost" size="sm" className="gap-2 justify-start" asChild>
               <Link to="/login" onClick={() => setIsMenuOpen(false)}>
