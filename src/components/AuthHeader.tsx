@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, PlusCircle, ChevronDown } from "lucide-react";
+import { Menu, X, PlusCircle, ChevronDown, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/welcomelog-logo.png";
 
@@ -16,6 +16,7 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
     { label: "나의 웰컴록", href: "/my-welcomelog", key: "my-welcomelog" },
     { label: "FAQ", href: "#faq", key: "faq" },
     { label: "공지 및 이벤트", href: "#notice", key: "notice" },
+    { label: "웰컴록 구독하기", href: "/subscription", key: "subscription", isSubscription: true },
   ];
 
   return (
@@ -29,7 +30,16 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
           {navItems.map((item) => (
-            item.href.startsWith("#") ? (
+            item.isSubscription ? (
+              <Link
+                key={item.key}
+                to={item.href}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+              >
+                <Crown className="h-4 w-4" />
+                {item.label}
+              </Link>
+            ) : item.href.startsWith("#") ? (
               <a
                 key={item.key}
                 href={item.href}
@@ -89,7 +99,17 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
         <div className="md:hidden border-t border-border bg-card">
           <nav className="container py-4 flex flex-col gap-4">
             {navItems.map((item) => (
-              item.href.startsWith("#") ? (
+              item.isSubscription ? (
+                <Link
+                  key={item.key}
+                  to={item.href}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80 py-2"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <Crown className="h-4 w-4" />
+                  {item.label}
+                </Link>
+              ) : item.href.startsWith("#") ? (
                 <a
                   key={item.key}
                   href={item.href}
