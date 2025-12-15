@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Upload, X } from "lucide-react";
+import { Eye, EyeOff, Upload, X, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -161,6 +161,16 @@ const SignupPage = () => {
       
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
+          {/* 돌아가기 버튼 */}
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            <span className="text-sm">돌아가기</span>
+          </button>
+
           {/* 회원가입 타이틀 */}
           <div className="flex items-center justify-center mb-10">
             <div className="flex-1 h-px bg-border" />
