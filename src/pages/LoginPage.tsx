@@ -11,16 +11,36 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
+const securityQuestions = [
+  "어린 시절 가장 친했던 친구의 이름은?",
+  "처음으로 키운 반려동물의 이름은?",
+  "태어난 도시는 어디인가요?",
+  "가장 좋아하는 영화 제목은?",
+  "초등학교 담임선생님 성함은?",
+  "어머니의 처녀 시절 성함은?",
+];
+
 const LoginPage = () => {
+  const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberEmail, setRememberEmail] = useState(false);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
+  const [resetSecurityQuestion, setResetSecurityQuestion] = useState("");
+  const [resetSecurityAnswer, setResetSecurityAnswer] = useState("");
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,10 +50,29 @@ const LoginPage = () => {
 
   const handleResetPassword = (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: 비밀번호 재설정 로직 구현
-    console.log("Password reset request:", { resetEmail });
+    
+    if (!resetEmail) {
+      toast({ title: "이메일을 입력해주세요.", variant: "destructive" });
+      return;
+    }
+
+    if (!resetSecurityQuestion) {
+      toast({ title: "보안 질문을 선택해주세요.", variant: "destructive" });
+      return;
+    }
+
+    if (!resetSecurityAnswer) {
+      toast({ title: "보안 질문의 답변을 입력해주세요.", variant: "destructive" });
+      return;
+    }
+
+    // TODO: 이메일과 보안 질문/답변 일치 여부 확인 후 링크 전송
+    console.log("Password reset request:", { resetEmail, resetSecurityQuestion, resetSecurityAnswer });
+    toast({ title: "비밀번호 재설정 링크가 이메일로 전송되었습니다." });
     setForgotPasswordOpen(false);
     setResetEmail("");
+    setResetSecurityQuestion("");
+    setResetSecurityAnswer("");
   };
 
   return (
@@ -156,10 +195,10 @@ const LoginPage = () => {
             </DialogTitle>
           </DialogHeader>
           <div className="text-center text-sm text-muted-foreground mb-4">
-            회원가입 때 입력한 이메일을 입력 후 링크 전송 버튼 클릭 시<br />
-            해당 이메일로 비밀번호 재설정 링크를 보내드릴게요.
+            회원가입 때 입력한 이메일과 보안 질문을 입력해주세요.<br />
+            정보가 일치하면 해당 이메일로 비밀번호 재설정 링크를 보내드릴게요.
           </div>
-          <form onSubmit={handleResetPassword} className="space-y-6">
+          <form onSubmit={handleResetPassword} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="reset-email" className="text-foreground font-medium">
                 이메일
@@ -173,6 +212,39 @@ const LoginPage = () => {
                 className="h-12 rounded-full border-border bg-background px-5"
               />
             </div>
+
+            {/* 보안 질문 */}
+            <div className="space-y-2">
+              <Label className="text-foreground font-medium">보안 질문</Label>
+              <Select value={resetSecurityQuestion} onValueChange={setResetSecurityQuestion}>
+                <SelectTrigger className="h-12 rounded-full border-border bg-background px-5">
+                  <SelectValue placeholder="보안 질문을 선택해주세요" />
+                </SelectTrigger>
+                <SelectContent className="bg-background border-border z-50">
+                  {securityQuestions.map((question, index) => (
+                    <SelectItem key={index} value={question}>
+                      {question}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 보안 질문 답변 */}
+            <div className="space-y-2">
+              <Label htmlFor="reset-security-answer" className="text-foreground font-medium">
+                보안 질문 답변
+              </Label>
+              <Input
+                id="reset-security-answer"
+                type="text"
+                value={resetSecurityAnswer}
+                onChange={(e) => setResetSecurityAnswer(e.target.value)}
+                placeholder="보안 질문의 답변을 입력하세요"
+                className="h-12 rounded-full border-border bg-background px-5"
+              />
+            </div>
+
             <Button
               type="submit"
               className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
