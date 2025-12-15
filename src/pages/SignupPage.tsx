@@ -44,6 +44,8 @@ const SignupPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [userType, setUserType] = useState("");
   const [userName, setUserName] = useState("");
+  const [businessNumber, setBusinessNumber] = useState("");
+  const [businessNumberVerified, setBusinessNumberVerified] = useState(false);
   const [securityQuestion, setSecurityQuestion] = useState("");
   const [securityAnswer, setSecurityAnswer] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -123,6 +125,16 @@ const SignupPage = () => {
 
     if (!userName) {
       toast({ title: userType === "personal" ? "이용자명을 입력해주세요." : "기업명을 입력해주세요.", variant: "destructive" });
+      return;
+    }
+
+    if (userType === "business" && !businessNumber) {
+      toast({ title: "사업자 번호를 입력해주세요.", variant: "destructive" });
+      return;
+    }
+
+    if (userType === "business" && !businessNumberVerified) {
+      toast({ title: "사업자 번호 확인을 완료해주세요.", variant: "destructive" });
       return;
     }
 
@@ -293,7 +305,7 @@ const SignupPage = () => {
             {/* 이용자명 또는 기업명 */}
             <div className="space-y-2">
               <Label htmlFor="userName" className="text-foreground font-medium">
-                이용자명 또는 기업명
+                {userType === "business" ? "기업명" : "이용자명"}
               </Label>
               <Input
                 id="userName"
@@ -304,6 +316,47 @@ const SignupPage = () => {
                 className="h-12 rounded-full border-border bg-background px-5"
               />
             </div>
+
+            {/* 사업자 번호 (기업 선택 시만 표시) */}
+            {userType === "business" && (
+              <div className="space-y-2">
+                <Label htmlFor="businessNumber" className="text-foreground font-medium">
+                  사업자 번호
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="businessNumber"
+                    type="text"
+                    value={businessNumber}
+                    onChange={(e) => {
+                      setBusinessNumber(e.target.value);
+                      setBusinessNumberVerified(false);
+                    }}
+                    placeholder="사업자 번호를 입력하세요 (예: 123-45-67890)"
+                    className="h-12 rounded-full border-border bg-background px-5 flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      if (!businessNumber) {
+                        toast({ title: "사업자 번호를 입력해주세요.", variant: "destructive" });
+                        return;
+                      }
+                      // 사업자 번호 확인 로직 (UI만 구현)
+                      setBusinessNumberVerified(true);
+                      toast({ title: "사업자 번호가 확인되었습니다." });
+                    }}
+                    className="h-12 rounded-full px-6"
+                  >
+                    확인
+                  </Button>
+                </div>
+                {businessNumberVerified && (
+                  <p className="text-xs text-primary pl-2">사업자 번호가 확인되었습니다.</p>
+                )}
+              </div>
+            )}
 
             {/* 약관 동의 */}
             <div className="flex items-center justify-between">
