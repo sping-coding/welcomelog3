@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Upload, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -46,6 +46,8 @@ const SignupPage = () => {
   const [userName, setUserName] = useState("");
   const [businessNumber, setBusinessNumber] = useState("");
   const [businessNumberVerified, setBusinessNumberVerified] = useState(false);
+  const [businessCertificate, setBusinessCertificate] = useState<File | null>(null);
+  const [businessCertificatePreview, setBusinessCertificatePreview] = useState<string | null>(null);
   const [securityQuestion, setSecurityQuestion] = useState("");
   const [securityAnswer, setSecurityAnswer] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -135,6 +137,11 @@ const SignupPage = () => {
 
     if (userType === "business" && !businessNumberVerified) {
       toast({ title: "사업자 번호 확인을 완료해주세요.", variant: "destructive" });
+      return;
+    }
+
+    if (userType === "business" && !businessCertificate) {
+      toast({ title: "사업자 등록증 이미지를 첨부해주세요.", variant: "destructive" });
       return;
     }
 
@@ -354,6 +361,60 @@ const SignupPage = () => {
                 </div>
                 {businessNumberVerified && (
                   <p className="text-xs text-primary pl-2">사업자 번호가 확인되었습니다.</p>
+                )}
+              </div>
+            )}
+
+            {/* 사업자 등록증 이미지 (기업 선택 시만 표시) */}
+            {userType === "business" && (
+              <div className="space-y-2">
+                <Label className="text-foreground font-medium">
+                  사업자 등록증 이미지
+                </Label>
+                {!businessCertificatePreview ? (
+                  <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-2xl cursor-pointer hover:border-primary/50 transition-colors bg-muted/30">
+                    <Upload className="h-8 w-8 text-muted-foreground mb-2" />
+                    <span className="text-sm text-muted-foreground">클릭하여 이미지 업로드</span>
+                    <span className="text-xs text-muted-foreground mt-1">JPG, PNG 파일 (최대 10MB)</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/jpg"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          if (file.size > 10 * 1024 * 1024) {
+                            toast({ title: "파일 크기가 10MB를 초과합니다.", variant: "destructive" });
+                            return;
+                          }
+                          setBusinessCertificate(file);
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            setBusinessCertificatePreview(reader.result as string);
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                    />
+                  </label>
+                ) : (
+                  <div className="relative w-full">
+                    <img
+                      src={businessCertificatePreview}
+                      alt="사업자 등록증"
+                      className="w-full h-40 object-contain border border-border rounded-2xl bg-muted/30"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBusinessCertificate(null);
+                        setBusinessCertificatePreview(null);
+                      }}
+                      className="absolute top-2 right-2 p-1 bg-destructive text-destructive-foreground rounded-full hover:bg-destructive/90 transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
                 )}
               </div>
             )}
