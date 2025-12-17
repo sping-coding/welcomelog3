@@ -14,7 +14,7 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navItems: NavItem[] = [
-    { label: "웰컴록을 소개합니다", href: "#about" },
+    { label: "웰컴록을 소개합니다", href: "/about", isLink: true },
     { label: "FAQ", href: "/faq", isLink: true },
     { label: "공지 및 이벤트", href: "/notice", isLink: true },
     { label: "웰컴록 구독하기", href: "/subscription", isLink: true },
