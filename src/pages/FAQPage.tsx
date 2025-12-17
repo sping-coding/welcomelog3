@@ -206,13 +206,22 @@ const FAQPage = () => {
                 <p className="text-muted-foreground mb-4">
                   원하는 답변을 찾지 못하셨나요?
                 </p>
-                <Button
-                  onClick={() => setActiveTab("inquiry")}
-                  className="rounded-full"
-                >
-                  1:1 문의하기
-                  <ChevronRight className="h-4 w-4 ml-1" />
-                </Button>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <Button
+                    onClick={() => setActiveTab("inquiry")}
+                    className="rounded-full"
+                  >
+                    1:1 문의하기
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                  <span className="text-muted-foreground text-sm">또는</span>
+                  <a 
+                    href="mailto:team.welcomelog@gmail.com" 
+                    className="text-primary hover:underline text-sm font-medium"
+                  >
+                    team.welcomelog@gmail.com
+                  </a>
+                </div>
               </div>
             </TabsContent>
 

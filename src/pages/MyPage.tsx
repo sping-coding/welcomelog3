@@ -15,7 +15,8 @@ import {
   Crown,
   MessageSquare,
   Bell,
-  ExternalLink
+  ExternalLink,
+  Undo2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -129,7 +130,7 @@ const MyPage = () => {
   const [userData] = useState(mockUserData);
 
   // 아코디언 상태
-  const [openAccordions, setOpenAccordions] = useState<string[]>(["my-info", "subscription", "payment", "coupon", "inquiry", "notice"]);
+  const [openAccordions, setOpenAccordions] = useState<string[]>([]);
 
   // 보안 설정 모달
   const [securityDialogOpen, setSecurityDialogOpen] = useState(false);
@@ -160,6 +161,9 @@ const MyPage = () => {
 
   // 결제 상세 모달
   const [paymentDetailDialogOpen, setPaymentDetailDialogOpen] = useState(false);
+
+  // 쿠폰 사용 내역 모달
+  const [couponUsageDialogOpen, setCouponUsageDialogOpen] = useState(false);
 
   // 1:1 문의
   const [inquiries] = useState(mockInquiries);
@@ -443,11 +447,11 @@ const MyPage = () => {
                             {payment.canRefund && payment.status !== "환불완료" && (
                               <Button 
                                 variant="ghost" 
-                                size="sm"
-                                className="h-8 text-destructive hover:text-destructive hover:bg-destructive/10 text-xs px-2"
+                                size="icon"
+                                className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                                 onClick={() => handleRefundRequest(payment)}
                               >
-                                환불
+                                <Undo2 className="h-4 w-4" />
                               </Button>
                             )}
                           </div>
@@ -514,7 +518,18 @@ const MyPage = () => {
                 <Separator />
 
                 <div>
-                  <h4 className="text-sm font-medium text-foreground mb-3">쿠폰 사용 내역</h4>
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-sm font-medium text-foreground">쿠폰 사용 내역</h4>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-primary hover:text-primary"
+                      onClick={() => setCouponUsageDialogOpen(true)}
+                    >
+                      더보기
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
                   {couponUsageHistory.length > 0 ? (
                     <div className="space-y-3">
                       {couponUsageHistory.map((usage) => (
@@ -992,6 +1007,56 @@ const MyPage = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPaymentDetailDialogOpen(false)} className="rounded-full">
+              닫기
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* 쿠폰 사용 내역 상세 모달 */}
+      <Dialog open={couponUsageDialogOpen} onOpenChange={setCouponUsageDialogOpen}>
+        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>쿠폰 사용 내역</DialogTitle>
+            <DialogDescription>
+              사용한 쿠폰 내역을 확인할 수 있습니다.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            {couponUsageHistory.length > 0 ? (
+              couponUsageHistory.map((usage) => (
+                <div
+                  key={usage.id}
+                  className="p-4 bg-muted/30 rounded-xl space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-medium text-foreground">{usage.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        코드: {usage.code}
+                      </p>
+                    </div>
+                    <p className="text-lg font-bold text-muted-foreground">{usage.discount}</p>
+                  </div>
+                  <Separator />
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">사용일</p>
+                      <p className="font-medium text-foreground">{usage.usedDate}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">사용처</p>
+                      <p className="font-medium text-foreground">{usage.usedFor}</p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-center text-muted-foreground py-6">쿠폰 사용 내역이 없습니다.</p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCouponUsageDialogOpen(false)} className="rounded-full">
               닫기
             </Button>
           </DialogFooter>
