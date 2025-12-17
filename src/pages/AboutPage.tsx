@@ -241,6 +241,73 @@ const AboutPage = () => {
           </div>
         </section>
 
+        {/* Subscription Section */}
+        <section className="py-20">
+          <div className="container max-w-5xl">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl font-bold text-foreground mb-4">구독 서비스</h2>
+              <p className="text-muted-foreground">자주 행사를 진행하신다면 구독이 더 합리적입니다.</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="p-8 rounded-2xl border bg-card">
+                <h3 className="text-xl font-bold text-foreground mb-2">라이트 플랜</h3>
+                <p className="text-3xl font-bold text-primary mb-1">
+                  ₩59,000<span className="text-base font-normal text-muted-foreground">/월</span>
+                </p>
+                <p className="text-sm text-muted-foreground mb-6">월 50개 웰컴록 생성</p>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                    월 최대 50개 웰컴록 생성
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                    Standard 플랜 모든 기능 포함
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                    우선 고객 지원
+                  </li>
+                </ul>
+                <Button asChild variant="outline" className="w-full rounded-full">
+                  <Link to="/subscription">구독하기</Link>
+                </Button>
+              </div>
+              <div className="p-8 rounded-2xl border-2 border-primary bg-card relative">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-xs font-medium rounded-full">
+                  추천
+                </span>
+                <h3 className="text-xl font-bold text-foreground mb-2">프리미엄 플랜</h3>
+                <p className="text-3xl font-bold text-primary mb-1">
+                  ₩99,000<span className="text-base font-normal text-muted-foreground">/월</span>
+                </p>
+                <p className="text-sm text-muted-foreground mb-6">무제한 웰컴록 생성</p>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                    무제한 웰컴록 생성
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                    라이트 플랜 모든 기능 포함
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                    전담 매니저 배정
+                  </li>
+                  <li className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                    맞춤형 리포트 제공
+                  </li>
+                </ul>
+                <Button asChild className="w-full rounded-full">
+                  <Link to="/subscription">구독하기</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* CTA Section */}
         <section className="py-20">
           <div className="container max-w-3xl text-center">
