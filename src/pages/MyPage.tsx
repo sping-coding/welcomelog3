@@ -12,7 +12,10 @@ import {
   EyeOff,
   Download,
   AlertTriangle,
-  Crown
+  Crown,
+  MessageSquare,
+  Bell,
+  ExternalLink
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,18 +71,18 @@ const mockUserData = {
   email: "user@example.com",
   userName: "홍길동",
   userType: "personal" as "personal" | "business",
-  subscriptionPlan: "light" as "light" | "premium" | null, // 구독 중 예시
+  subscriptionPlan: "light" as "light" | "premium" | null,
   subscriptionExpiry: "2024-12-31",
-  welcomeLogUsed: 12, // 이번 달 사용한 웰컴록 수
-  welcomeLogLimit: 50, // 라이트 플랜 제한
+  welcomeLogUsed: 12,
+  welcomeLogLimit: 50,
   currentSecurityQuestion: "어린 시절 가장 친했던 친구의 이름은?",
   currentSecurityAnswer: "민수",
 };
 
 const mockPaymentHistory = [
-  { id: 1, date: "2024-01-15", description: "Standard 웰컴록 생성 (3일)", amount: 9700, status: "완료", eventEndDate: "2024-01-18", canRefund: false },
-  { id: 2, date: "2024-01-10", description: "Standard 웰컴록 생성 (1일)", amount: 5900, status: "완료", eventEndDate: "2025-01-15", canRefund: true },
-  { id: 3, date: "2024-01-05", description: "Standard 웰컴록 생성 (2일)", amount: 7800, status: "환불완료", eventEndDate: "2024-01-07", canRefund: false },
+  { id: 1, date: "2024-01-15", description: "Standard 웰컴록 생성 (3일)", amount: 9700, status: "완료", eventEndDate: "2024-01-18", canRefund: false, paymentMethod: "신용카드", cardNumber: "**** **** **** 1234" },
+  { id: 2, date: "2024-01-10", description: "Standard 웰컴록 생성 (1일)", amount: 5900, status: "완료", eventEndDate: "2025-01-15", canRefund: true, paymentMethod: "신용카드", cardNumber: "**** **** **** 5678" },
+  { id: 3, date: "2024-01-05", description: "Standard 웰컴록 생성 (2일)", amount: 7800, status: "환불완료", eventEndDate: "2024-01-07", canRefund: false, paymentMethod: "계좌이체", cardNumber: "" },
 ];
 
 const mockCoupons = [
@@ -91,6 +94,33 @@ const mockCouponUsageHistory = [
   { id: 1, code: "SUMMER2024", name: "여름 시즌 할인", discount: "15%", usedDate: "2024-07-15", usedFor: "Standard 웰컴록 생성 (2일)" },
 ];
 
+const mockInquiries = [
+  {
+    id: 1,
+    title: "결제 오류 문의",
+    content: "결제가 정상적으로 처리되지 않았습니다.",
+    status: "답변완료",
+    createdAt: "2024-01-15",
+    answer: "안녕하세요. 결제 오류 확인 결과, 일시적인 네트워크 문제로 인한 것으로 확인되었습니다.",
+    answeredAt: "2024-01-16"
+  },
+  {
+    id: 2,
+    title: "QR 코드 인식 불량",
+    status: "답변대기",
+    createdAt: "2024-01-20",
+    content: "",
+    answer: null,
+    answeredAt: null
+  },
+];
+
+const mockNotices = [
+  { id: 1, title: "웰컴록 서비스 업데이트 안내", date: "2024-01-20", type: "notice" as const },
+  { id: 2, title: "설날 이벤트 - 20% 할인 쿠폰 증정!", date: "2024-01-18", type: "event" as const },
+  { id: 3, title: "개인정보처리방침 개정 안내", date: "2024-01-15", type: "notice" as const },
+];
+
 const MyPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -99,7 +129,7 @@ const MyPage = () => {
   const [userData] = useState(mockUserData);
 
   // 아코디언 상태
-  const [openAccordions, setOpenAccordions] = useState<string[]>(["my-info", "subscription", "payment", "coupon"]);
+  const [openAccordions, setOpenAccordions] = useState<string[]>(["my-info", "subscription", "payment", "coupon", "inquiry", "notice"]);
 
   // 보안 설정 모달
   const [securityDialogOpen, setSecurityDialogOpen] = useState(false);
@@ -128,6 +158,14 @@ const MyPage = () => {
   const [refundDialogOpen, setRefundDialogOpen] = useState(false);
   const [selectedPaymentForRefund, setSelectedPaymentForRefund] = useState<typeof mockPaymentHistory[0] | null>(null);
 
+  // 결제 상세 모달
+  const [paymentDetailDialogOpen, setPaymentDetailDialogOpen] = useState(false);
+
+  // 1:1 문의
+  const [inquiries] = useState(mockInquiries);
+  const [inquiryTitle, setInquiryTitle] = useState("");
+  const [inquiryContent, setInquiryContent] = useState("");
+
   // 비밀번호 유효성 검사
   const hasLetterNumberAndSpecialChar = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword);
   const isValidLength = newPassword.length >= 8 && newPassword.length <= 16;
@@ -140,7 +178,6 @@ const MyPage = () => {
   };
 
   const handleSecurityPasswordVerify = () => {
-    // 현재는 그냥 확인만 누르면 열림
     setSecurityUnlocked(true);
     setSecurityDialogOpen(false);
     setSecurityPasswordInput("");
@@ -209,6 +246,20 @@ const MyPage = () => {
     setSelectedPaymentForRefund(null);
   };
 
+  const handleInquirySubmit = () => {
+    if (!inquiryTitle.trim()) {
+      toast({ title: "문의 제목을 입력해주세요.", variant: "destructive" });
+      return;
+    }
+    if (!inquiryContent.trim()) {
+      toast({ title: "문의 내용을 입력해주세요.", variant: "destructive" });
+      return;
+    }
+    toast({ title: "문의가 등록되었습니다." });
+    setInquiryTitle("");
+    setInquiryContent("");
+  };
+
   const handleLogout = () => {
     toast({ title: "로그아웃 되었습니다." });
     navigate("/");
@@ -220,7 +271,6 @@ const MyPage = () => {
   };
 
   const handleAccordionChange = (value: string[]) => {
-    // 보안 설정은 별도 처리
     if (value.includes("security") && !securityUnlocked) {
       return;
     }
@@ -306,7 +356,6 @@ const MyPage = () => {
                       <p className="text-foreground font-medium">{userData.subscriptionExpiry}</p>
                     </div>
                     
-                    {/* 라이트 플랜 사용량 게이지 */}
                     {userData.subscriptionPlan === "light" && (
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
@@ -327,7 +376,6 @@ const MyPage = () => {
                       </div>
                     )}
 
-                    {/* 프리미엄 플랜 안내 */}
                     {userData.subscriptionPlan === "premium" && (
                       <div className="p-4 bg-muted/30 rounded-xl">
                         <p className="text-sm text-muted-foreground">
@@ -359,7 +407,18 @@ const MyPage = () => {
               <AccordionContent className="pt-4 pb-6">
                 {paymentHistory.length > 0 ? (
                   <div className="space-y-4">
-                    {paymentHistory.map((payment) => (
+                    <div className="flex justify-end">
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="text-primary hover:text-primary"
+                        onClick={() => setPaymentDetailDialogOpen(true)}
+                      >
+                        더보기
+                        <ChevronRight className="h-4 w-4 ml-1" />
+                      </Button>
+                    </div>
+                    {paymentHistory.slice(0, 3).map((payment) => (
                       <div
                         key={payment.id}
                         className="flex items-center justify-between p-4 bg-muted/30 rounded-xl"
@@ -414,7 +473,6 @@ const MyPage = () => {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4 pb-6 space-y-6">
-                {/* 쿠폰 등록 */}
                 <div className="flex gap-2">
                   <Input
                     placeholder="쿠폰 코드를 입력하세요"
@@ -427,7 +485,6 @@ const MyPage = () => {
                   </Button>
                 </div>
 
-                {/* 보유 쿠폰 목록 */}
                 <div>
                   <h4 className="text-sm font-medium text-foreground mb-3">보유 쿠폰</h4>
                   {coupons.filter(c => !c.used).length > 0 ? (
@@ -456,7 +513,6 @@ const MyPage = () => {
 
                 <Separator />
 
-                {/* 쿠폰 사용 내역 */}
                 <div>
                   <h4 className="text-sm font-medium text-foreground mb-3">쿠폰 사용 내역</h4>
                   {couponUsageHistory.length > 0 ? (
@@ -491,6 +547,125 @@ const MyPage = () => {
               </AccordionContent>
             </AccordionItem>
 
+            {/* 1:1 문의 관리 */}
+            <AccordionItem value="inquiry" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <MessageSquare className="h-5 w-5 text-primary" />
+                  <span className="font-semibold">1:1 문의 관리</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6 space-y-6">
+                {/* 문의 내역 */}
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-sm font-medium text-foreground">1:1 문의 내역</h4>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-primary hover:text-primary"
+                      onClick={() => navigate("/faq?tab=inquiry")}
+                    >
+                      더보기
+                      <ExternalLink className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
+                  {inquiries.length > 0 ? (
+                    <div className="space-y-3">
+                      {inquiries.slice(0, 2).map((inquiry) => (
+                        <div
+                          key={inquiry.id}
+                          className="p-4 rounded-xl bg-muted/30 border"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="font-medium text-foreground">{inquiry.title}</p>
+                              <p className="text-sm text-muted-foreground">{inquiry.createdAt}</p>
+                            </div>
+                            <span className={`text-xs px-3 py-1 rounded-full ${
+                              inquiry.status === "답변완료" 
+                                ? "bg-primary/10 text-primary" 
+                                : "bg-muted text-muted-foreground"
+                            }`}>
+                              {inquiry.status}
+                            </span>
+                          </div>
+                          {inquiry.status === "답변완료" && inquiry.answer && (
+                            <div className="mt-3 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                              <p className="text-xs text-primary mb-1">답변</p>
+                              <p className="text-sm text-foreground line-clamp-2">{inquiry.answer}</p>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-center text-muted-foreground py-4">문의 내역이 없습니다.</p>
+                  )}
+                </div>
+
+                <Separator />
+
+                {/* 문의하기 */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-medium text-foreground">문의하기</h4>
+                  <Input
+                    placeholder="문의 제목을 입력하세요"
+                    value={inquiryTitle}
+                    onChange={(e) => setInquiryTitle(e.target.value)}
+                    className="h-12 rounded-full px-5"
+                  />
+                  <textarea
+                    placeholder="문의 내용을 입력하세요"
+                    value={inquiryContent}
+                    onChange={(e) => setInquiryContent(e.target.value)}
+                    className="w-full h-24 p-4 rounded-xl border border-input bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <div className="flex justify-end">
+                    <Button onClick={handleInquirySubmit} className="rounded-full px-6">
+                      문의하기
+                    </Button>
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* 공지 및 이벤트 */}
+            <AccordionItem value="notice" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <Bell className="h-5 w-5 text-primary" />
+                  <span className="font-semibold">공지 및 이벤트</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6">
+                {mockNotices.length > 0 ? (
+                  <div className="space-y-3">
+                    {mockNotices.map((notice) => (
+                      <div
+                        key={notice.id}
+                        className="flex items-center justify-between p-4 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`text-xs px-2 py-1 rounded ${
+                            notice.type === "event" 
+                              ? "bg-primary/10 text-primary" 
+                              : "bg-muted text-muted-foreground"
+                          }`}>
+                            {notice.type === "event" ? "이벤트" : "공지"}
+                          </span>
+                          <p className="font-medium text-foreground">{notice.title}</p>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{notice.date}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-center text-muted-foreground py-6">공지사항이 없습니다.</p>
+                )}
+              </AccordionContent>
+            </AccordionItem>
+
             {/* 보안 설정 */}
             <AccordionItem value="security" className="border rounded-xl px-6 bg-card">
               <AccordionTrigger 
@@ -511,7 +686,6 @@ const MyPage = () => {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4 pb-6 space-y-6">
-                {/* 비밀번호 변경 */}
                 <div className="space-y-4">
                   <h4 className="text-sm font-medium text-foreground">비밀번호 변경</h4>
                   
@@ -592,11 +766,9 @@ const MyPage = () => {
 
                 <Separator />
 
-                {/* 보안 질문 변경 */}
                 <div className="space-y-4">
                   <h4 className="text-sm font-medium text-foreground">보안 질문 변경</h4>
                   
-                  {/* 현재 보안 질문 */}
                   <div className="p-4 bg-muted/30 rounded-xl space-y-2">
                     <div>
                       <Label className="text-muted-foreground text-xs">현재 보안 질문</Label>
@@ -743,6 +915,88 @@ const MyPage = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* 결제 내역 상세 모달 */}
+      <Dialog open={paymentDetailDialogOpen} onOpenChange={setPaymentDetailDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>결제 내역 상세</DialogTitle>
+            <DialogDescription>
+              전체 결제 내역을 확인할 수 있습니다.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            {paymentHistory.map((payment) => (
+              <div
+                key={payment.id}
+                className="p-4 bg-muted/30 rounded-xl space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-foreground">{payment.description}</p>
+                    <p className="text-sm text-muted-foreground">{payment.date}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold text-foreground">
+                      ₩{payment.amount.toLocaleString()}
+                    </p>
+                    <p className={`text-xs ${payment.status === "환불완료" ? "text-muted-foreground" : "text-primary"}`}>
+                      {payment.status}
+                    </p>
+                  </div>
+                </div>
+                <Separator />
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">결제 수단</p>
+                    <p className="font-medium text-foreground">{payment.paymentMethod}</p>
+                  </div>
+                  {payment.cardNumber && (
+                    <div>
+                      <p className="text-muted-foreground">카드 번호</p>
+                      <p className="font-medium text-foreground">{payment.cardNumber}</p>
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-muted-foreground">행사 종료일</p>
+                    <p className="font-medium text-foreground">{payment.eventEndDate}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">환불 가능 여부</p>
+                    <p className={`font-medium ${payment.canRefund ? "text-primary" : "text-muted-foreground"}`}>
+                      {payment.canRefund ? "환불 가능" : "환불 불가"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" size="sm" className="rounded-full">
+                    <Download className="h-4 w-4 mr-1" />
+                    영수증
+                  </Button>
+                  {payment.canRefund && payment.status !== "환불완료" && (
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      className="rounded-full text-destructive hover:text-destructive border-destructive/30 hover:bg-destructive/10"
+                      onClick={() => {
+                        setPaymentDetailDialogOpen(false);
+                        handleRefundRequest(payment);
+                      }}
+                    >
+                      환불 요청
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPaymentDetailDialogOpen(false)} className="rounded-full">
+              닫기
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Footer />
     </div>
