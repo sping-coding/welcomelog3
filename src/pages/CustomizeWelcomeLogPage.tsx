@@ -1,7 +1,9 @@
 import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";
+import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import TrialBanner from "@/components/TrialBanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,6 +60,7 @@ const CustomizeWelcomeLogPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const plan = searchParams.get("plan") || "standard";
+  const isTrialMode = searchParams.get("trial") === "true";
   const loadingImageInputRef = useRef<HTMLInputElement>(null);
   const endingImageInputRef = useRef<HTMLInputElement>(null);
 
@@ -137,7 +140,11 @@ const CustomizeWelcomeLogPage = () => {
   };
 
   const handleGoBack = () => {
-    navigate(`/event-info?plan=${plan}`);
+    if (isTrialMode) {
+      navigate("/trial/event-info");
+    } else {
+      navigate(`/event-info?plan=${plan}`);
+    }
   };
 
   const handleReset = () => {
@@ -171,7 +178,8 @@ const CustomizeWelcomeLogPage = () => {
 
   const handleSave = () => {
     // 다음 단계로 이동 (방명록 페이지 커스텀)
-    navigate(`/customize-guestbook?plan=${plan}`);
+    const trialParam = isTrialMode ? "&trial=true" : "";
+    navigate(`/customize-guestbook?plan=${plan}${trialParam}`);
   };
 
   const handleLoadingImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -214,7 +222,8 @@ const CustomizeWelcomeLogPage = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <AuthHeader currentPage="customize-welcomelog" />
+      {isTrialMode && <TrialBanner />}
+      {isTrialMode ? <Header /> : <AuthHeader currentPage="customize-welcomelog" />}
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         {/* 페이지 제목 */}

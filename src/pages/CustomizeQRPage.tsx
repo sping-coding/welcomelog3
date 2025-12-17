@@ -2,7 +2,9 @@ import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import AuthHeader from "@/components/AuthHeader";
+import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import TrialBanner from "@/components/TrialBanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -78,6 +80,7 @@ const CustomizeQRPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const plan = searchParams.get("plan") || "standard";
+  const isTrialMode = searchParams.get("trial") === "true";
   const bgImageRef = useRef<HTMLInputElement>(null);
   const logoImageRef = useRef<HTMLInputElement>(null);
   const [showPlanAlert, setShowPlanAlert] = useState(false);
@@ -153,7 +156,8 @@ const CustomizeQRPage = () => {
   ];
 
   const handleGoBack = () => {
-    navigate(`/customize-guestbook?plan=${plan}`);
+    const trialParam = isTrialMode ? "&trial=true" : "";
+    navigate(`/customize-guestbook?plan=${plan}${trialParam}`);
   };
 
   const handleReset = () => {
@@ -201,8 +205,11 @@ const CustomizeQRPage = () => {
   };
 
   const handleSave = () => {
-    // 결제 확인 페이지로 이동
-    navigate(`/payment-confirm?plan=${plan}`);
+    if (isTrialMode) {
+      navigate("/trial/detail");
+    } else {
+      navigate(`/payment-confirm?plan=${plan}`);
+    }
   };
 
   const handleBgImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -423,7 +430,8 @@ const CustomizeQRPage = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <AuthHeader currentPage="customize-qr" />
+      {isTrialMode && <TrialBanner />}
+      {isTrialMode ? <Header /> : <AuthHeader currentPage="customize-qr" />}
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         {/* 페이지 제목 */}

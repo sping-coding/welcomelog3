@@ -4,6 +4,7 @@ import { format, addDays, isBefore, isAfter, startOfDay } from "date-fns";
 import { ko } from "date-fns/locale";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
+import QRDetailModal from "@/components/QRDetailModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -263,6 +264,7 @@ const WelcomeLogDetailPage = () => {
   const [eventDays, setEventDays] = useState(1);
   const [selectedDates, setSelectedDates] = useState<Date[]>([new Date("2025-01-15")]);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isQRModalOpen, setIsQRModalOpen] = useState(false);
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -450,9 +452,9 @@ const WelcomeLogDetailPage = () => {
               <Edit className="w-4 h-4 mr-2" />
               커스텀 수정
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => setIsQRModalOpen(true)}>
               <QrCode className="w-4 h-4 mr-2" />
-              QR 다운로드
+              QR 상세보기
             </Button>
             <Button
               variant="destructive"
@@ -1189,6 +1191,12 @@ const WelcomeLogDetailPage = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* QR 상세보기 모달 */}
+      <QRDetailModal
+        open={isQRModalOpen}
+        onOpenChange={setIsQRModalOpen}
+      />
 
       <Footer />
     </div>

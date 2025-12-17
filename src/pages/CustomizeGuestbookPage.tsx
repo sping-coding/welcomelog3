@@ -1,7 +1,9 @@
 import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";
+import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import TrialBanner from "@/components/TrialBanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -128,6 +130,7 @@ const CustomizeGuestbookPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const plan = searchParams.get("plan") || "standard";
+  const isTrialMode = searchParams.get("trial") === "true";
   const customImageRef = useRef<HTMLInputElement>(null);
   const [showPlanAlert, setShowPlanAlert] = useState(false);
 
@@ -223,7 +226,8 @@ const CustomizeGuestbookPage = () => {
   };
 
   const handleGoBack = () => {
-    navigate(`/customize-welcomelog?plan=${plan}`);
+    const trialParam = isTrialMode ? "&trial=true" : "";
+    navigate(`/customize-welcomelog?plan=${plan}${trialParam}`);
   };
 
   const handleReset = () => {
@@ -272,7 +276,8 @@ const CustomizeGuestbookPage = () => {
 
   const handleSave = () => {
     // 다음 단계로 이동 (QR 코드 및 배경 커스텀)
-    navigate(`/customize-qr?plan=${plan}`);
+    const trialParam = isTrialMode ? "&trial=true" : "";
+    navigate(`/customize-qr?plan=${plan}${trialParam}`);
   };
 
   const handleCustomImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -990,7 +995,8 @@ const CustomizeGuestbookPage = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <AuthHeader currentPage="customize-guestbook" />
+      {isTrialMode && <TrialBanner />}
+      {isTrialMode ? <Header /> : <AuthHeader currentPage="customize-guestbook" />}
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         {/* 페이지 제목 */}

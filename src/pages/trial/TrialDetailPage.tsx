@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
@@ -9,20 +10,32 @@ import {
   BarChart3,
   Settings,
   UserPlus,
-  Search
+  Search,
+  ArrowLeft,
+  Edit,
+  Trash2,
+  Clock,
+  TrendingUp,
+  MessageSquare,
+  Lock
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TrialBanner from "@/components/TrialBanner";
+import QRDetailModal from "@/components/QRDetailModal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { useTrialMode } from "@/hooks/useTrialMode";
+import { useToast } from "@/hooks/use-toast";
 
 const TrialDetailPage = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const { trialData, clearTrialData } = useTrialMode();
+  const [isQRModalOpen, setIsQRModalOpen] = useState(false);
 
   const eventInfo = trialData.eventInfo || {
     eventName: "체험 행사",
@@ -47,40 +60,82 @@ const TrialDetailPage = () => {
     navigate("/signup");
   };
 
+  const handleExcelDownload = () => {
+    toast({
+      title: "체험 모드",
+      description: "체험 모드에서는 엑셀 다운로드가 제한됩니다.",
+      variant: "destructive",
+    });
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <TrialBanner />
       <Header />
 
-      <main className="flex-1 container py-8 max-w-6xl mx-auto">
-        {/* 이벤트 정보 카드 */}
+      <main className="flex-1 container mx-auto px-4 py-8 max-w-6xl">
+        {/* Header Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <Button
+            variant="ghost"
+            onClick={handleEndTrial}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            체험 종료
+          </Button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleExcelDownload}>
+              <Download className="w-4 h-4 mr-2" />
+              엑셀 다운로드
+              <Lock className="w-3 h-3 ml-1" />
+            </Button>
+            <Button variant="outline" size="sm">
+              <Edit className="w-4 h-4 mr-2" />
+              커스텀 수정
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setIsQRModalOpen(true)}>
+              <QrCode className="w-4 h-4 mr-2" />
+              QR 상세보기
+            </Button>
+          </div>
+        </div>
+
+        {/* Event Info Card */}
         <Card className="mb-6">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-xl">{eventInfo.eventName}</CardTitle>
-              <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Calendar className="h-4 w-4" />
-                  {eventInfo.eventSchedule?.[0] || format(new Date(), "yyyy.MM.dd")}
-                  {eventInfo.eventDuration > 1 && ` ~ (${eventInfo.eventDuration}일간)`}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Users className="h-4 w-4" />
-                  {sampleVisitors.length}명 방문
-                </span>
+          <CardContent className="p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <QrCode className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-xl font-bold">{eventInfo.eventName}</h1>
+                    <Badge className="bg-yellow-500 text-white hover:bg-yellow-600">체험 모드</Badge>
+                  </div>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-4 h-4" />
+                      행사일: {eventInfo.eventSchedule?.[0] || format(new Date(), "yyyy.MM.dd")}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-4 h-4" />
+                      {eventInfo.eventDuration}일간
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-6">
+                <div className="text-center">
+                  <div className="text-2xl font-bold">{sampleVisitors.length}</div>
+                  <div className="text-xs text-muted-foreground">총 방문자</div>
+                </div>
               </div>
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm">
-                <QrCode className="h-4 w-4 mr-2" />
-                QR 보기
-              </Button>
-              <Button variant="outline" size="sm">
-                <Download className="h-4 w-4 mr-2" />
-                내보내기
-              </Button>
-            </div>
-          </CardHeader>
+          </CardContent>
         </Card>
 
         {/* 탭 컨텐츠 */}
@@ -145,11 +200,46 @@ const TrialDetailPage = () => {
           </TabsContent>
 
           <TabsContent value="statistics">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <Card>
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                    <Users className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{sampleVisitors.length}</div>
+                    <div className="text-xs text-muted-foreground">총 방문자</div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                    <TrendingUp className="w-5 h-5 text-green-500" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{sampleVisitors.length}</div>
+                    <div className="text-xs text-muted-foreground">오늘 방문자</div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                    <MessageSquare className="w-5 h-5 text-blue-500" />
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold">{sampleVisitors.length}</div>
+                    <div className="text-xs text-muted-foreground">메시지 수</div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
             <Card>
               <CardContent className="py-12">
                 <div className="text-center text-muted-foreground">
                   <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>체험 모드에서는 통계 기능을 미리보기로 제공합니다.</p>
+                  <p>체험 모드에서는 통계 차트를 미리보기로 제공합니다.</p>
                   <p className="text-sm mt-2">실제 서비스에서는 상세한 방문자 통계와 차트를 확인할 수 있습니다.</p>
                 </div>
               </CardContent>
@@ -185,6 +275,13 @@ const TrialDetailPage = () => {
           </div>
         </div>
       </main>
+
+      {/* QR 상세보기 모달 */}
+      <QRDetailModal
+        open={isQRModalOpen}
+        onOpenChange={setIsQRModalOpen}
+        isTrialMode={true}
+      />
 
       <Footer />
     </div>
