@@ -74,10 +74,13 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
               웰컴록 생성하기
             </Button>
           </Link>
-          <div className="flex items-center gap-1 text-sm">
+          <Link 
+            to="/my-page" 
+            className="flex items-center gap-1 text-sm hover:text-primary transition-colors"
+          >
             <span className="text-muted-foreground">{userName}님, 환영합니다.</span>
             <ChevronDown className="h-4 w-4 text-muted-foreground" />
-          </div>
+          </Link>
         </div>
 
         {/* Mobile Menu Button */}
