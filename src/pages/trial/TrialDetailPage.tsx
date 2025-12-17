@@ -23,6 +23,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TrialBanner from "@/components/TrialBanner";
 import QRDetailModal from "@/components/QRDetailModal";
+import CustomizeModal from "@/components/CustomizeModal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,7 @@ const TrialDetailPage = () => {
   const { toast } = useToast();
   const { trialData, clearTrialData } = useTrialMode();
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
+  const [isCustomizeModalOpen, setIsCustomizeModalOpen] = useState(false);
 
   const eventInfo = trialData.eventInfo || {
     eventName: "체험 행사",
@@ -91,7 +93,7 @@ const TrialDetailPage = () => {
               엑셀 다운로드
               <Lock className="w-3 h-3 ml-1" />
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => setIsCustomizeModalOpen(true)}>
               <Edit className="w-4 h-4 mr-2" />
               커스텀 수정
             </Button>
@@ -281,6 +283,12 @@ const TrialDetailPage = () => {
         open={isQRModalOpen}
         onOpenChange={setIsQRModalOpen}
         isTrialMode={true}
+      />
+
+      {/* 커스텀 수정 모달 */}
+      <CustomizeModal
+        open={isCustomizeModalOpen}
+        onOpenChange={setIsCustomizeModalOpen}
       />
 
       <Footer />
