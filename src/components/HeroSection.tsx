@@ -53,8 +53,8 @@ const HeroSection = () => {
               <Button size="lg" className="text-base px-8" asChild>
                 <Link to="/signup">회원가입</Link>
               </Button>
-              <Button variant="outline" size="lg" className="text-base px-8">
-                둘러보기
+              <Button variant="outline" size="lg" className="text-base px-8" asChild>
+                <Link to="/about">둘러보기</Link>
               </Button>
             </div>
           </div>
@@ -108,7 +108,7 @@ const HeroSection = () => {
               className="text-base px-8 bg-white text-primary hover:bg-white/90"
               asChild
             >
-              <Link to="/signup">무료 체험하기</Link>
+              <Link to="/trial/event-info">무료 체험하기</Link>
             </Button>
           </div>
         </div>
