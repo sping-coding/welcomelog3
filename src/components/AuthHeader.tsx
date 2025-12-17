@@ -76,10 +76,9 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
           </Link>
           <Link 
             to="/my-page" 
-            className="flex items-center gap-1 text-sm hover:text-primary transition-colors"
+            className="text-sm hover:text-primary transition-colors text-foreground"
           >
-            <span className="text-muted-foreground">{userName}님, 환영합니다.</span>
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            {userName}님, 환영합니다.
           </Link>
         </div>
 
