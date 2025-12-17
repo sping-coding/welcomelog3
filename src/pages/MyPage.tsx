@@ -71,6 +71,8 @@ const mockUserData = {
   userType: "personal" as "personal" | "business",
   subscriptionPlan: "light" as "light" | "premium" | null, // 구독 중 예시
   subscriptionExpiry: "2024-12-31",
+  welcomeLogUsed: 12, // 이번 달 사용한 웰컴록 수
+  welcomeLogLimit: 50, // 라이트 플랜 제한
   currentSecurityQuestion: "어린 시절 가장 친했던 친구의 이름은?",
   currentSecurityAnswer: "민수",
 };
@@ -304,13 +306,36 @@ const MyPage = () => {
                       <Label className="text-muted-foreground text-sm">구독 만료일</Label>
                       <p className="text-foreground font-medium">{userData.subscriptionExpiry}</p>
                     </div>
-                    <div className="p-4 bg-muted/30 rounded-xl">
-                      <p className="text-sm text-muted-foreground">
-                        {userData.subscriptionPlan === "light" 
-                          ? "월 50개의 웰컴록을 생성할 수 있습니다." 
-                          : "무제한으로 웰컴록을 생성할 수 있습니다."}
-                      </p>
-                    </div>
+                    
+                    {/* 라이트 플랜 사용량 게이지 */}
+                    {userData.subscriptionPlan === "light" && (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-muted-foreground text-sm">이번 달 웰컴록 사용량</Label>
+                          <span className="text-sm font-semibold text-foreground">
+                            {userData.welcomeLogUsed} / {userData.welcomeLogLimit}개
+                          </span>
+                        </div>
+                        <div className="h-3 bg-muted rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-primary rounded-full transition-all duration-500"
+                            style={{ width: `${(userData.welcomeLogUsed / userData.welcomeLogLimit) * 100}%` }}
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {userData.welcomeLogLimit - userData.welcomeLogUsed}개 남음
+                        </p>
+                      </div>
+                    )}
+
+                    {/* 프리미엄 플랜 안내 */}
+                    {userData.subscriptionPlan === "premium" && (
+                      <div className="p-4 bg-muted/30 rounded-xl">
+                        <p className="text-sm text-muted-foreground">
+                          무제한으로 웰컴록을 생성할 수 있습니다.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-6">
