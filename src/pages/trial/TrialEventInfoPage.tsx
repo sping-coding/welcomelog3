@@ -107,7 +107,7 @@ const TrialEventInfoPage = () => {
       eventDuration: eventDays,
       eventSchedule: sortedDates.map((d) => format(d, "yyyy.MM.dd")),
     });
-    navigate("/trial/customize-welcomelog");
+    navigate("/customize-welcomelog?plan=standard&trial=true");
   };
 
   return (
@@ -298,7 +298,7 @@ const TrialEventInfoPage = () => {
         <div className="flex items-center justify-between border-t border-border mt-8 pt-6">
           <span className="text-lg font-semibold text-foreground">총 결제 금액 :</span>
           <span className="text-lg font-bold text-foreground">
-            {totalPrice.toLocaleString()} 원
+            0원 <span className="text-muted-foreground font-normal">( 무료 체험 )</span>
           </span>
         </div>
 
