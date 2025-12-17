@@ -12,13 +12,19 @@ import {
   EyeOff,
   Download,
   AlertTriangle,
-  Crown
+  Crown,
+  RotateCcw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import {
   Select,
   SelectContent,
@@ -37,6 +43,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
@@ -55,17 +69,25 @@ const mockUserData = {
   email: "user@example.com",
   userName: "홍길동",
   userType: "personal" as "personal" | "business",
-  subscriptionPlan: null as "light" | "premium" | null, // null = 구독 없음
-  subscriptionExpiry: null as string | null,
+  subscriptionPlan: "light" as "light" | "premium" | null, // 구독 중 예시
+  subscriptionExpiry: "2024-12-31",
+  currentSecurityQuestion: "어린 시절 가장 친했던 친구의 이름은?",
+  currentSecurityAnswer: "민수",
 };
 
 const mockPaymentHistory = [
-  { id: 1, date: "2024-01-15", description: "Standard 웰컴록 생성 (3일)", amount: 9700, status: "완료" },
-  { id: 2, date: "2024-01-10", description: "Standard 웰컴록 생성 (1일)", amount: 5900, status: "완료" },
+  { id: 1, date: "2024-01-15", description: "Standard 웰컴록 생성 (3일)", amount: 9700, status: "완료", eventEndDate: "2024-01-18", canRefund: false },
+  { id: 2, date: "2024-01-10", description: "Standard 웰컴록 생성 (1일)", amount: 5900, status: "완료", eventEndDate: "2025-01-15", canRefund: true },
+  { id: 3, date: "2024-01-05", description: "Standard 웰컴록 생성 (2일)", amount: 7800, status: "환불완료", eventEndDate: "2024-01-07", canRefund: false },
 ];
 
 const mockCoupons = [
   { id: 1, code: "WELCOME2024", name: "신규 가입 할인", discount: "10%", expiry: "2024-12-31", used: false },
+  { id: 2, code: "SUMMER2024", name: "여름 시즌 할인", discount: "15%", expiry: "2024-08-31", used: true },
+];
+
+const mockCouponUsageHistory = [
+  { id: 1, code: "SUMMER2024", name: "여름 시즌 할인", discount: "15%", usedDate: "2024-07-15", usedFor: "Standard 웰컴록 생성 (2일)" },
 ];
 
 const MyPage = () => {
@@ -74,6 +96,14 @@ const MyPage = () => {
 
   // 내 정보
   const [userData] = useState(mockUserData);
+
+  // 아코디언 상태
+  const [openAccordions, setOpenAccordions] = useState<string[]>(["my-info", "subscription", "payment", "coupon"]);
+
+  // 보안 설정 모달
+  const [securityDialogOpen, setSecurityDialogOpen] = useState(false);
+  const [securityPasswordInput, setSecurityPasswordInput] = useState("");
+  const [securityUnlocked, setSecurityUnlocked] = useState(false);
 
   // 보안 설정
   const [currentPassword, setCurrentPassword] = useState("");
@@ -88,14 +118,33 @@ const MyPage = () => {
   // 쿠폰 관리
   const [couponCode, setCouponCode] = useState("");
   const [coupons] = useState(mockCoupons);
+  const [couponUsageHistory] = useState(mockCouponUsageHistory);
 
   // 결제 내역
-  const [paymentHistory] = useState(mockPaymentHistory);
+  const [paymentHistory, setPaymentHistory] = useState(mockPaymentHistory);
+
+  // 환불 다이얼로그
+  const [refundDialogOpen, setRefundDialogOpen] = useState(false);
+  const [selectedPaymentForRefund, setSelectedPaymentForRefund] = useState<typeof mockPaymentHistory[0] | null>(null);
 
   // 비밀번호 유효성 검사
   const hasLetterNumberAndSpecialChar = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword);
   const isValidLength = newPassword.length >= 8 && newPassword.length <= 16;
   const passwordsMatch = newPassword === confirmPassword && confirmPassword.length > 0;
+
+  const handleSecurityAccordionClick = () => {
+    if (!securityUnlocked) {
+      setSecurityDialogOpen(true);
+    }
+  };
+
+  const handleSecurityPasswordVerify = () => {
+    // 현재는 그냥 확인만 누르면 열림
+    setSecurityUnlocked(true);
+    setSecurityDialogOpen(false);
+    setSecurityPasswordInput("");
+    setOpenAccordions(prev => [...prev, "security"]);
+  };
 
   const handlePasswordChange = () => {
     if (!currentPassword) {
@@ -139,6 +188,26 @@ const MyPage = () => {
     setCouponCode("");
   };
 
+  const handleRefundRequest = (payment: typeof mockPaymentHistory[0]) => {
+    setSelectedPaymentForRefund(payment);
+    setRefundDialogOpen(true);
+  };
+
+  const handleRefundConfirm = () => {
+    if (selectedPaymentForRefund) {
+      setPaymentHistory(prev => 
+        prev.map(p => 
+          p.id === selectedPaymentForRefund.id 
+            ? { ...p, status: "환불완료", canRefund: false }
+            : p
+        )
+      );
+      toast({ title: "환불 요청이 완료되었습니다." });
+    }
+    setRefundDialogOpen(false);
+    setSelectedPaymentForRefund(null);
+  };
+
   const handleLogout = () => {
     toast({ title: "로그아웃 되었습니다." });
     navigate("/");
@@ -149,6 +218,14 @@ const MyPage = () => {
     navigate("/");
   };
 
+  const handleAccordionChange = (value: string[]) => {
+    // 보안 설정은 별도 처리
+    if (value.includes("security") && !securityUnlocked) {
+      return;
+    }
+    setOpenAccordions(value);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <AuthHeader />
@@ -157,48 +234,55 @@ const MyPage = () => {
         <div className="container max-w-4xl">
           <h1 className="text-2xl font-bold text-foreground mb-8">마이 페이지</h1>
 
-          <div className="space-y-8">
+          <Accordion 
+            type="multiple" 
+            value={openAccordions}
+            onValueChange={handleAccordionChange}
+            className="space-y-4"
+          >
             {/* 내 정보 */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <AccordionItem value="my-info" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-2">
                   <User className="h-5 w-5 text-primary" />
-                  내 정보
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-muted-foreground text-sm">이메일</Label>
-                    <p className="text-foreground font-medium">{userData.email}</p>
+                  <span className="font-semibold">내 정보</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6">
+                <div className="space-y-4">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="text-muted-foreground text-sm">이메일</Label>
+                      <p className="text-foreground font-medium">{userData.email}</p>
+                    </div>
+                    <div>
+                      <Label className="text-muted-foreground text-sm">
+                        {userData.userType === "business" ? "기업명" : "이용자명"}
+                      </Label>
+                      <p className="text-foreground font-medium">{userData.userName}</p>
+                    </div>
                   </div>
                   <div>
-                    <Label className="text-muted-foreground text-sm">
-                      {userData.userType === "business" ? "기업명" : "이용자명"}
-                    </Label>
-                    <p className="text-foreground font-medium">{userData.userName}</p>
+                    <Label className="text-muted-foreground text-sm">이용자 구분</Label>
+                    <p className="text-foreground font-medium">
+                      {userData.userType === "personal" ? "개인" : "기업"}
+                    </p>
                   </div>
                 </div>
-                <div>
-                  <Label className="text-muted-foreground text-sm">이용자 구분</Label>
-                  <p className="text-foreground font-medium">
-                    {userData.userType === "personal" ? "개인" : "기업"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+              </AccordionContent>
+            </AccordionItem>
 
             {/* 구독 정보 */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <AccordionItem value="subscription" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-2">
                   <CreditCard className="h-5 w-5 text-primary" />
-                  구독 정보
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+                  <span className="font-semibold">구독 정보</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6">
                 {userData.subscriptionPlan ? (
-                  <>
+                  <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
                         <Label className="text-muted-foreground text-sm">현재 플랜</Label>
@@ -220,7 +304,14 @@ const MyPage = () => {
                       <Label className="text-muted-foreground text-sm">구독 만료일</Label>
                       <p className="text-foreground font-medium">{userData.subscriptionExpiry}</p>
                     </div>
-                  </>
+                    <div className="p-4 bg-muted/30 rounded-xl">
+                      <p className="text-sm text-muted-foreground">
+                        {userData.subscriptionPlan === "light" 
+                          ? "월 50개의 웰컴록을 생성할 수 있습니다." 
+                          : "무제한으로 웰컴록을 생성할 수 있습니다."}
+                      </p>
+                    </div>
+                  </div>
                 ) : (
                   <div className="text-center py-6">
                     <p className="text-muted-foreground mb-4">현재 구독 중인 플랜이 없습니다.</p>
@@ -230,18 +321,18 @@ const MyPage = () => {
                     </Button>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </AccordionContent>
+            </AccordionItem>
 
             {/* 결제 내역 관리 */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <AccordionItem value="payment" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-2">
                   <Receipt className="h-5 w-5 text-primary" />
-                  결제 내역 관리
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
+                  <span className="font-semibold">결제 내역 관리</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6">
                 {paymentHistory.length > 0 ? (
                   <div className="space-y-4">
                     {paymentHistory.map((payment) => (
@@ -253,35 +344,52 @@ const MyPage = () => {
                           <p className="font-medium text-foreground">{payment.description}</p>
                           <p className="text-sm text-muted-foreground">{payment.date}</p>
                         </div>
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-3">
                           <div className="text-right">
                             <p className="font-semibold text-foreground">
                               ₩{payment.amount.toLocaleString()}
                             </p>
-                            <p className="text-xs text-primary">{payment.status}</p>
+                            <p className={`text-xs ${payment.status === "환불완료" ? "text-muted-foreground" : "text-primary"}`}>
+                              {payment.status}
+                            </p>
                           </div>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <Download className="h-4 w-4" />
-                          </Button>
+                          <div className="flex gap-1">
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <Download className="h-4 w-4" />
+                            </Button>
+                            {payment.canRefund && payment.status !== "환불완료" && (
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-8 w-8 text-destructive hover:text-destructive"
+                                onClick={() => handleRefundRequest(payment)}
+                              >
+                                <RotateCcw className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
+                    <p className="text-xs text-muted-foreground">
+                      * 기간이 지난 웰컴록은 환불이 불가합니다.
+                    </p>
                   </div>
                 ) : (
                   <p className="text-center text-muted-foreground py-6">결제 내역이 없습니다.</p>
                 )}
-              </CardContent>
-            </Card>
+              </AccordionContent>
+            </AccordionItem>
 
             {/* 쿠폰 관리 */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <AccordionItem value="coupon" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-2">
                   <Ticket className="h-5 w-5 text-primary" />
-                  쿠폰 관리
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
+                  <span className="font-semibold">쿠폰 관리</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6 space-y-6">
                 {/* 쿠폰 등록 */}
                 <div className="flex gap-2">
                   <Input
@@ -296,17 +404,14 @@ const MyPage = () => {
                 </div>
 
                 {/* 보유 쿠폰 목록 */}
-                <Separator />
                 <div>
-                  <h4 className="text-sm font-medium text-muted-foreground mb-3">보유 쿠폰</h4>
-                  {coupons.length > 0 ? (
+                  <h4 className="text-sm font-medium text-foreground mb-3">보유 쿠폰</h4>
+                  {coupons.filter(c => !c.used).length > 0 ? (
                     <div className="space-y-3">
-                      {coupons.map((coupon) => (
+                      {coupons.filter(c => !c.used).map((coupon) => (
                         <div
                           key={coupon.id}
-                          className={`p-4 rounded-xl border ${
-                            coupon.used ? "bg-muted/50 border-muted" : "bg-primary/5 border-primary/20"
-                          }`}
+                          className="p-4 rounded-xl bg-primary/5 border border-primary/20"
                         >
                           <div className="flex items-center justify-between">
                             <div>
@@ -315,12 +420,7 @@ const MyPage = () => {
                                 코드: {coupon.code} · 만료: {coupon.expiry}
                               </p>
                             </div>
-                            <div className="text-right">
-                              <p className="text-lg font-bold text-primary">{coupon.discount}</p>
-                              {coupon.used && (
-                                <p className="text-xs text-muted-foreground">사용완료</p>
-                              )}
-                            </div>
+                            <p className="text-lg font-bold text-primary">{coupon.discount}</p>
                           </div>
                         </div>
                       ))}
@@ -329,18 +429,64 @@ const MyPage = () => {
                     <p className="text-center text-muted-foreground py-4">보유한 쿠폰이 없습니다.</p>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+
+                <Separator />
+
+                {/* 쿠폰 사용 내역 */}
+                <div>
+                  <h4 className="text-sm font-medium text-foreground mb-3">쿠폰 사용 내역</h4>
+                  {couponUsageHistory.length > 0 ? (
+                    <div className="space-y-3">
+                      {couponUsageHistory.map((usage) => (
+                        <div
+                          key={usage.id}
+                          className="p-4 rounded-xl bg-muted/50 border border-muted"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="font-medium text-foreground">{usage.name}</p>
+                              <p className="text-sm text-muted-foreground">
+                                코드: {usage.code} · 사용일: {usage.usedDate}
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                사용처: {usage.usedFor}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-lg font-bold text-muted-foreground">{usage.discount}</p>
+                              <p className="text-xs text-muted-foreground">사용완료</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-center text-muted-foreground py-4">쿠폰 사용 내역이 없습니다.</p>
+                  )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
 
             {/* 보안 설정 */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <AccordionItem value="security" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger 
+                className="hover:no-underline"
+                onClick={(e) => {
+                  if (!securityUnlocked) {
+                    e.preventDefault();
+                    handleSecurityAccordionClick();
+                  }
+                }}
+              >
+                <div className="flex items-center gap-2">
                   <Shield className="h-5 w-5 text-primary" />
-                  보안 설정
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
+                  <span className="font-semibold">보안 설정</span>
+                  {!securityUnlocked && (
+                    <span className="text-xs text-muted-foreground ml-2">(비밀번호 확인 필요)</span>
+                  )}
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6 space-y-6">
                 {/* 비밀번호 변경 */}
                 <div className="space-y-4">
                   <h4 className="text-sm font-medium text-foreground">비밀번호 변경</h4>
@@ -426,6 +572,18 @@ const MyPage = () => {
                 <div className="space-y-4">
                   <h4 className="text-sm font-medium text-foreground">보안 질문 변경</h4>
                   
+                  {/* 현재 보안 질문 */}
+                  <div className="p-4 bg-muted/30 rounded-xl space-y-2">
+                    <div>
+                      <Label className="text-muted-foreground text-xs">현재 보안 질문</Label>
+                      <p className="text-sm text-foreground">{userData.currentSecurityQuestion}</p>
+                    </div>
+                    <div>
+                      <Label className="text-muted-foreground text-xs">현재 답변</Label>
+                      <p className="text-sm text-foreground">{userData.currentSecurityAnswer}</p>
+                    </div>
+                  </div>
+                  
                   <div className="space-y-3">
                     <Select value={securityQuestion} onValueChange={setSecurityQuestion}>
                       <SelectTrigger className="h-12 rounded-full px-5">
@@ -452,12 +610,18 @@ const MyPage = () => {
                     </Button>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </AccordionContent>
+            </AccordionItem>
 
             {/* 로그아웃 & 회원탈퇴 */}
-            <Card>
-              <CardContent className="py-6 space-y-4">
+            <AccordionItem value="account" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <LogOut className="h-5 w-5 text-primary" />
+                  <span className="font-semibold">계정 관리</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6 space-y-4">
                 <Button
                   variant="outline"
                   className="w-full h-12 rounded-full justify-start gap-3"
@@ -496,11 +660,65 @@ const MyPage = () => {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-              </CardContent>
-            </Card>
-          </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </main>
+
+      {/* 보안 설정 비밀번호 확인 모달 */}
+      <Dialog open={securityDialogOpen} onOpenChange={setSecurityDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>비밀번호 확인</DialogTitle>
+            <DialogDescription>
+              보안 설정을 변경하려면 현재 비밀번호를 입력해주세요.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Input
+              type="password"
+              placeholder="현재 비밀번호"
+              value={securityPasswordInput}
+              onChange={(e) => setSecurityPasswordInput(e.target.value)}
+              className="h-12 rounded-full px-5"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSecurityDialogOpen(false)} className="rounded-full">
+              취소
+            </Button>
+            <Button onClick={handleSecurityPasswordVerify} className="rounded-full">
+              확인
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* 환불 확인 다이얼로그 */}
+      <AlertDialog open={refundDialogOpen} onOpenChange={setRefundDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>환불을 요청하시겠습니까?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {selectedPaymentForRefund && (
+                <>
+                  <span className="block mb-2">{selectedPaymentForRefund.description}</span>
+                  <span className="block font-semibold">
+                    환불 금액: ₩{selectedPaymentForRefund.amount.toLocaleString()}
+                  </span>
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">취소</AlertDialogCancel>
+            <AlertDialogAction onClick={handleRefundConfirm} className="rounded-full">
+              환불 요청
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Footer />
     </div>
