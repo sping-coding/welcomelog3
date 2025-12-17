@@ -13,10 +13,10 @@ interface NavItem {
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const navItems = [
+  const navItems: NavItem[] = [
     { label: "웰컴록을 소개합니다", href: "#about" },
-    { label: "FAQ", href: "#faq" },
-    { label: "공지 및 이벤트", href: "#notice" },
+    { label: "FAQ", href: "/faq", isLink: true },
+    { label: "공지 및 이벤트", href: "/notice", isLink: true },
     { label: "웰컴록 구독하기", href: "/subscription", isLink: true },
   ];
 
@@ -32,14 +32,24 @@ const Header = () => {
         <nav className="hidden md:flex items-center gap-8">
           {navItems.map((item) => (
             item.isLink ? (
-              <Link
-                key={item.label}
-                to={item.href}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
-              >
-                <Crown className="h-4 w-4" />
-                {item.label}
-              </Link>
+              item.href === "/subscription" ? (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+                >
+                  <Crown className="h-4 w-4" />
+                  {item.label}
+                </Link>
+              ) : (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                >
+                  {item.label}
+                </Link>
+              )
             ) : (
               <a
                 key={item.label}
@@ -82,15 +92,26 @@ const Header = () => {
           <nav className="container py-4 flex flex-col gap-4">
             {navItems.map((item) => (
               item.isLink ? (
-                <Link
-                  key={item.label}
-                  to={item.href}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80 py-2"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <Crown className="h-4 w-4" />
-                  {item.label}
-                </Link>
+                item.href === "/subscription" ? (
+                  <Link
+                    key={item.label}
+                    to={item.href}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80 py-2"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <Crown className="h-4 w-4" />
+                    {item.label}
+                  </Link>
+                ) : (
+                  <Link
+                    key={item.label}
+                    to={item.href}
+                    className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary py-2"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                )
               ) : (
                 <a
                   key={item.label}

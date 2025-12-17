@@ -19,6 +19,7 @@ import WelcomeLogDetailPage from "./pages/WelcomeLogDetailPage";
 import SubscriptionPage from "./pages/SubscriptionPage";
 import MyPage from "./pages/MyPage";
 import FAQPage from "./pages/FAQPage";
+import NoticePage from "./pages/NoticePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ const App = () => (
           <Route path="/subscription" element={<SubscriptionPage />} />
           <Route path="/my-page" element={<MyPage />} />
           <Route path="/faq" element={<FAQPage />} />
+          <Route path="/notice" element={<NoticePage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
