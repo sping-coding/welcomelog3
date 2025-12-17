@@ -5,6 +5,7 @@ import { ko } from "date-fns/locale";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 import QRDetailModal from "@/components/QRDetailModal";
+import CustomizeModal from "@/components/CustomizeModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -266,6 +267,7 @@ const WelcomeLogDetailPage = () => {
   const [selectedDates, setSelectedDates] = useState<Date[]>([new Date("2025-01-15")]);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
+  const [isCustomizeModalOpen, setIsCustomizeModalOpen] = useState(false);
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -449,7 +451,7 @@ const WelcomeLogDetailPage = () => {
               <Download className="w-4 h-4 mr-2" />
               엑셀 다운로드
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => setIsCustomizeModalOpen(true)}>
               <Edit className="w-4 h-4 mr-2" />
               커스텀 수정
             </Button>
@@ -1199,6 +1201,12 @@ const WelcomeLogDetailPage = () => {
       <QRDetailModal
         open={isQRModalOpen}
         onOpenChange={setIsQRModalOpen}
+      />
+
+      {/* 커스텀 수정 모달 */}
+      <CustomizeModal
+        open={isCustomizeModalOpen}
+        onOpenChange={setIsCustomizeModalOpen}
       />
 
       <Footer />
