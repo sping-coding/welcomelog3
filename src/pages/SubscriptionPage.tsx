@@ -142,7 +142,7 @@ const SubscriptionPage = () => {
                     size="lg"
                     variant="outline"
                     className="w-full h-14 rounded-full text-lg font-semibold mb-6"
-                    onClick={() => navigate("/login")}
+                    onClick={() => navigate(`/subscription/payment?plan=light&billing=${isAnnual ? "annual" : "monthly"}`)}
                   >
                     라이트 구독하기
                   </Button>
@@ -199,7 +199,7 @@ const SubscriptionPage = () => {
                   <Button
                     size="lg"
                     className="w-full h-14 rounded-full text-lg font-semibold mb-6"
-                    onClick={() => navigate("/login")}
+                    onClick={() => navigate(`/subscription/payment?plan=premium&billing=${isAnnual ? "annual" : "monthly"}`)}
                   >
                     프리미엄 구독하기
                   </Button>
@@ -298,14 +298,14 @@ const SubscriptionPage = () => {
                 size="lg"
                 variant="outline"
                 className="h-14 px-10 rounded-full text-lg font-semibold"
-                onClick={() => navigate("/login")}
+                onClick={() => navigate(`/subscription/payment?plan=light&billing=${isAnnual ? "annual" : "monthly"}`)}
               >
                 라이트 구독하기
               </Button>
               <Button
                 size="lg"
                 className="h-14 px-10 rounded-full text-lg font-semibold"
-                onClick={() => navigate("/login")}
+                onClick={() => navigate(`/subscription/payment?plan=premium&billing=${isAnnual ? "annual" : "monthly"}`)}
               >
                 프리미엄 구독하기
               </Button>
