@@ -227,6 +227,36 @@ const FAQPage = () => {
 
             {/* 1:1 문의 탭 */}
             <TabsContent value="inquiry" className="space-y-6">
+              {/* 새 문의 작성 - 아코디언 */}
+              <Accordion type="single" collapsible className="space-y-3">
+                <AccordionItem
+                  value="new-inquiry"
+                  className="border rounded-xl px-6 bg-card"
+                >
+                  <AccordionTrigger className="hover:no-underline">
+                    <div className="flex items-center gap-2">
+                      <MessageSquare className="h-4 w-4 text-primary" />
+                      <span className="font-semibold">새 문의 작성</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pt-2 pb-4 space-y-4">
+                    <Input
+                      placeholder="제목을 입력하세요"
+                      className="h-12 rounded-full px-5"
+                    />
+                    <textarea
+                      placeholder="문의 내용을 입력하세요"
+                      className="w-full h-32 p-4 rounded-xl border border-input bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <div className="flex justify-end">
+                      <Button className="rounded-full px-6">
+                        문의하기
+                      </Button>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+
               {/* 문의 내역 */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -276,24 +306,6 @@ const FAQPage = () => {
                     문의 내역이 없습니다.
                   </div>
                 )}
-              </div>
-
-              {/* 새 문의 작성 */}
-              <div className="p-6 border rounded-xl bg-card space-y-4">
-                <h3 className="font-semibold text-foreground">새 문의 작성</h3>
-                <Input
-                  placeholder="제목을 입력하세요"
-                  className="h-12 rounded-full px-5"
-                />
-                <textarea
-                  placeholder="문의 내용을 입력하세요"
-                  className="w-full h-32 p-4 rounded-xl border border-input bg-background resize-none focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <div className="flex justify-end">
-                  <Button className="rounded-full px-6">
-                    문의하기
-                  </Button>
-                </div>
               </div>
             </TabsContent>
           </Tabs>
