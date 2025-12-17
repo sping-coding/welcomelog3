@@ -12,8 +12,7 @@ import {
   EyeOff,
   Download,
   AlertTriangle,
-  Crown,
-  RotateCcw
+  Crown
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -385,11 +384,11 @@ const MyPage = () => {
                             {payment.canRefund && payment.status !== "환불완료" && (
                               <Button 
                                 variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 text-destructive hover:text-destructive"
+                                size="sm"
+                                className="h-8 text-destructive hover:text-destructive hover:bg-destructive/10 text-xs px-2"
                                 onClick={() => handleRefundRequest(payment)}
                               >
-                                <RotateCcw className="h-4 w-4" />
+                                환불
                               </Button>
                             )}
                           </div>
