@@ -92,11 +92,12 @@ const sampleWelcomeLog = {
   eventName: "결혼식 방명록",
   eventDate: "2025-01-15",
   createdAt: "2024-12-01",
-  status: "진행중" as const,
+  status: "진행중" as "진행중" | "진행 준비중" | "진행 완료",
   dDay: 327,
   totalVisitors: 156,
   todayVisitors: 23,
   retentionPeriod: "무제한",
+  planType: "standard" as "standard" | "free" | "subscription",
 };
 
 const sampleVisitors = [
@@ -1177,7 +1178,9 @@ const WelcomeLogDetailPage = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>웰컴록 삭제</AlertDialogTitle>
             <AlertDialogDescription>
-              정말 삭제 하시겠습니까? 삭제를 클릭할 경우 환불이 되지 않습니다.
+              {sampleWelcomeLog.planType === "standard" && sampleWelcomeLog.status !== "진행 완료"
+                ? "정말 삭제 하시겠습니까? 행사 시작 전이므로 결제하신 5,900원이 자동 환불 처리됩니다."
+                : "정말 삭제 하시겠습니까?"}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

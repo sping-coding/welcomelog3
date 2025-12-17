@@ -28,6 +28,7 @@ const initialWelcomeLogs = [
     daysUntil: 13,
     visitorCount: 0,
     retentionDays: 30, // 보관 기간 (일수), null이면 무제한
+    planType: "standard" as const, // 플랜 타입: standard, free, subscription
   },
   {
     id: "2",
@@ -38,6 +39,7 @@ const initialWelcomeLogs = [
     daysUntil: 29,
     visitorCount: 0,
     retentionDays: null, // 무제한
+    planType: "subscription" as const,
   },
   {
     id: "3",
@@ -48,6 +50,7 @@ const initialWelcomeLogs = [
     daysUntil: 0,
     visitorCount: 42,
     retentionDays: 15,
+    planType: "free" as const,
   },
   {
     id: "4",
@@ -58,6 +61,7 @@ const initialWelcomeLogs = [
     daysUntil: -22,
     visitorCount: 156,
     retentionDays: 7,
+    planType: "standard" as const,
   },
 ];
 
@@ -229,7 +233,13 @@ const MyWelcomeLogPage = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>웰컴록 삭제</AlertDialogTitle>
             <AlertDialogDescription>
-              정말 삭제 하시겠습니까? 삭제를 클릭할 경우 환불이 되지 않습니다.
+              {(() => {
+                const selectedLog = welcomeLogs.find(log => log.id === selectedLogId);
+                if (selectedLog?.planType === "standard" && selectedLog.status === "upcoming") {
+                  return "정말 삭제 하시겠습니까? 행사 시작 전이므로 결제하신 5,900원이 자동 환불 처리됩니다.";
+                }
+                return "정말 삭제 하시겠습니까?";
+              })()}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

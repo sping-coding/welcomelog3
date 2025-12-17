@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Download, Lock } from "lucide-react";
+import { Download, Lock, Edit, Check } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 const FONT_OPTIONS = [
   { value: "Pretendard", label: "프리텐다드" },
@@ -59,6 +60,7 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false }: QRDetailModa
   const { toast } = useToast();
   const previewRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState("qr");
+  const [isEditMode, setIsEditMode] = useState(false);
 
   // QR 코드 설정
   const [qrSize, setQrSize] = useState(200);
@@ -181,25 +183,50 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false }: QRDetailModa
   );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+    <Dialog open={open} onOpenChange={(open) => {
+      if (!open) setIsEditMode(false);
+      onOpenChange(open);
+    }}>
+      <DialogContent className={cn("max-h-[90vh] overflow-y-auto", isEditMode ? "max-w-4xl" : "max-w-md")}>
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             <span>QR 코드 상세보기</span>
-            <Button 
-              onClick={handleDownload} 
-              disabled={isTrialMode}
-              className="flex items-center gap-2"
-            >
-              <Download className="w-4 h-4" />
-              QR 다운로드
-              {isTrialMode && <Lock className="w-3 h-3" />}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant={isEditMode ? "default" : "outline"}
+                size="sm"
+                onClick={() => setIsEditMode(!isEditMode)}
+                className="flex items-center gap-2"
+              >
+                {isEditMode ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    수정 완료
+                  </>
+                ) : (
+                  <>
+                    <Edit className="w-4 h-4" />
+                    커스텀 수정
+                  </>
+                )}
+              </Button>
+              <Button 
+                onClick={handleDownload} 
+                disabled={isTrialMode}
+                size="sm"
+                className="flex items-center gap-2"
+              >
+                <Download className="w-4 h-4" />
+                QR 다운로드
+                {isTrialMode && <Lock className="w-3 h-3" />}
+              </Button>
+            </div>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
-          {/* 왼쪽: 설정 패널 */}
+        <div className={cn("gap-6 mt-4", isEditMode ? "grid grid-cols-1 lg:grid-cols-2" : "")}>
+          {/* 왼쪽: 설정 패널 - 수정 모드에서만 표시 */}
+          {isEditMode && (
           <div className="border rounded-lg p-4 max-h-[500px] overflow-y-auto">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-2 mb-4">
@@ -468,6 +495,7 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false }: QRDetailModa
               </TabsContent>
             </Tabs>
           </div>
+          )}
 
           {/* 오른쪽: 미리보기 */}
           <div className="border rounded-lg p-4">
