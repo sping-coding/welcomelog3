@@ -14,8 +14,8 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
 
   const navItems = [
     { label: "나의 웰컴록", href: "/my-welcomelog", key: "my-welcomelog" },
-    { label: "FAQ", href: "#faq", key: "faq" },
-    { label: "공지 및 이벤트", href: "#notice", key: "notice" },
+    { label: "FAQ", href: "/faq", key: "faq" },
+    { label: "공지 및 이벤트", href: "/notice", key: "notice" },
     { label: "웰컴록 구독하기", href: "/subscription", key: "subscription", isSubscription: true },
   ];
 
@@ -39,18 +39,6 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
                 <Crown className="h-4 w-4" />
                 {item.label}
               </Link>
-            ) : item.href.startsWith("#") ? (
-              <a
-                key={item.key}
-                href={item.href}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  currentPage === item.key 
-                    ? "text-primary border-b-2 border-primary pb-1" 
-                    : "text-muted-foreground"
-                }`}
-              >
-                {item.label}
-              </a>
             ) : (
               <Link
                 key={item.key}
@@ -111,17 +99,6 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
                   <Crown className="h-4 w-4" />
                   {item.label}
                 </Link>
-              ) : item.href.startsWith("#") ? (
-                <a
-                  key={item.key}
-                  href={item.href}
-                  className={`text-sm font-medium transition-colors hover:text-primary py-2 ${
-                    currentPage === item.key ? "text-primary" : "text-muted-foreground"
-                  }`}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {item.label}
-                </a>
               ) : (
                 <Link
                   key={item.key}
