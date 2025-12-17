@@ -112,6 +112,43 @@ const EventInfoPage = () => {
   };
 
   const handleNext = () => {
+    // 유효성 검사
+    if (!eventName.trim()) {
+      toast({
+        title: "입력 오류",
+        description: "행사 이름을 입력해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isStandard && selectedDates.length === 0) {
+      toast({
+        title: "입력 오류",
+        description: "행사 일정을 선택해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (isStandard && selectedDates.length < eventDays) {
+      toast({
+        title: "입력 오류",
+        description: `${eventDays}일간의 행사 일정을 모두 선택해주세요. (${selectedDates.length}/${eventDays}일 선택됨)`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!isStandard && !freeDate) {
+      toast({
+        title: "입력 오류",
+        description: "행사 일정을 선택해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // 다음 단계 (커스텀 페이지)로 이동
     navigate(`/customize-welcomelog?plan=${plan}`);
   };
