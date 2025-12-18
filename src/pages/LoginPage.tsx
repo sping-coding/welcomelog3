@@ -415,11 +415,11 @@ const LoginPage = () => {
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold text-foreground">
-              계정 설정 완료
+              보안 설정
             </DialogTitle>
           </DialogHeader>
           <div className="text-sm text-muted-foreground mb-4">
-            웰컴록을 사용하시려면 비밀번호 변경과 보안 질문 설정이 필요합니다.
+            보안을 위해 비밀번호 변경과 보안 질문 설정을 해주세요.
           </div>
           <div className="space-y-4">
             {/* 새 비밀번호 */}
