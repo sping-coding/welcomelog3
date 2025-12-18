@@ -275,8 +275,12 @@ const WelcomeLogDetailPage = () => {
   
   // 보안 설정 관련 상태
   const [securityEnabled, setSecurityEnabled] = useState(false);
-  const [securityPassword, setSecurityPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [savedPassword, setSavedPassword] = useState<string | null>(null);
+  const [isEditingPassword, setIsEditingPassword] = useState(false);
+  const [oldPasswordInput, setOldPasswordInput] = useState("");
+  const [newPasswordInput, setNewPasswordInput] = useState("");
+  const [showOldPassword, setShowOldPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -900,7 +904,10 @@ const WelcomeLogDetailPage = () => {
                       onCheckedChange={(checked) => {
                         setSecurityEnabled(checked);
                         if (!checked) {
-                          setSecurityPassword("");
+                          setSavedPassword(null);
+                          setIsEditingPassword(false);
+                          setOldPasswordInput("");
+                          setNewPasswordInput("");
                         }
                       }}
                     />
@@ -908,49 +915,170 @@ const WelcomeLogDetailPage = () => {
 
                   {securityEnabled && (
                     <div className="space-y-3">
-                      <div className="space-y-2">
-                        <Label>비밀번호 (4자리 숫자)</Label>
-                        <div className="relative">
-                          <Input
-                            type={showPassword ? "text" : "password"}
-                            value={securityPassword}
-                            onChange={(e) => {
-                              const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
-                              setSecurityPassword(value);
+                      {/* 비밀번호가 설정되지 않은 경우: 초기 설정 */}
+                      {!savedPassword && !isEditingPassword && (
+                        <>
+                          <div className="space-y-2">
+                            <Label>비밀번호 (4자리 숫자)</Label>
+                            <div className="relative">
+                              <Input
+                                type={showNewPassword ? "text" : "password"}
+                                value={newPasswordInput}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                                  setNewPasswordInput(value);
+                                }}
+                                placeholder="4자리 숫자 입력"
+                                maxLength={4}
+                                className="pr-10"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowNewPassword(!showNewPassword)}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                              >
+                                {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              방문자가 웰컴록에 접근할 때 이 비밀번호를 입력해야 합니다.
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            disabled={newPasswordInput.length !== 4}
+                            className="bg-primary text-primary-foreground hover:bg-primary/90"
+                            onClick={() => {
+                              setSavedPassword(newPasswordInput);
+                              setNewPasswordInput("");
+                              setShowNewPassword(false);
+                              toast({
+                                title: "저장 완료",
+                                description: "보안 비밀번호가 설정되었습니다.",
+                              });
                             }}
-                            placeholder="4자리 숫자 입력"
-                            maxLength={4}
-                            className="pr-10"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                           >
-                            {showPassword ? (
-                              <EyeOff className="w-4 h-4" />
-                            ) : (
-                              <Eye className="w-4 h-4" />
-                            )}
-                          </button>
+                            비밀번호 저장
+                          </Button>
+                        </>
+                      )}
+
+                      {/* 비밀번호가 설정된 경우: 설정 완료 표시 */}
+                      {savedPassword && !isEditingPassword && (
+                        <div className="p-4 bg-muted rounded-lg space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Lock className="w-4 h-4 text-primary" />
+                              <span className="text-sm font-medium">비밀번호가 설정되어 있습니다</span>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setIsEditingPassword(true)}
+                            >
+                              <Edit className="w-4 h-4 mr-1" />
+                              수정
+                            </Button>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            비밀번호: ****
+                          </p>
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          방문자가 웰컴록에 접근할 때 이 비밀번호를 입력해야 합니다.
-                        </p>
-                      </div>
-                      <Button
-                        size="sm"
-                        disabled={securityPassword.length !== 4}
-                        className="bg-primary text-primary-foreground hover:bg-primary/90"
-                        onClick={() => {
-                          toast({
-                            title: "저장 완료",
-                            description: "보안 비밀번호가 설정되었습니다.",
-                          });
-                        }}
-                      >
-                        비밀번호 저장
-                      </Button>
+                      )}
+
+                      {/* 비밀번호 수정 모드 */}
+                      {savedPassword && isEditingPassword && (
+                        <div className="space-y-4 p-4 border rounded-lg">
+                          <div className="space-y-2">
+                            <Label>현재 비밀번호</Label>
+                            <div className="relative">
+                              <Input
+                                type={showOldPassword ? "text" : "password"}
+                                value={oldPasswordInput}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                                  setOldPasswordInput(value);
+                                }}
+                                placeholder="현재 비밀번호 입력"
+                                maxLength={4}
+                                className="pr-10"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowOldPassword(!showOldPassword)}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                              >
+                                {showOldPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>새 비밀번호 (4자리 숫자)</Label>
+                            <div className="relative">
+                              <Input
+                                type={showNewPassword ? "text" : "password"}
+                                value={newPasswordInput}
+                                onChange={(e) => {
+                                  const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                                  setNewPasswordInput(value);
+                                }}
+                                placeholder="새 비밀번호 입력"
+                                maxLength={4}
+                                className="pr-10"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowNewPassword(!showNewPassword)}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                              >
+                                {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setIsEditingPassword(false);
+                                setOldPasswordInput("");
+                                setNewPasswordInput("");
+                                setShowOldPassword(false);
+                                setShowNewPassword(false);
+                              }}
+                            >
+                              취소
+                            </Button>
+                            <Button
+                              size="sm"
+                              disabled={oldPasswordInput.length !== 4 || newPasswordInput.length !== 4}
+                              className="bg-primary text-primary-foreground hover:bg-primary/90"
+                              onClick={() => {
+                                if (oldPasswordInput !== savedPassword) {
+                                  toast({
+                                    title: "오류",
+                                    description: "현재 비밀번호가 일치하지 않습니다.",
+                                    variant: "destructive",
+                                  });
+                                  return;
+                                }
+                                setSavedPassword(newPasswordInput);
+                                setIsEditingPassword(false);
+                                setOldPasswordInput("");
+                                setNewPasswordInput("");
+                                setShowOldPassword(false);
+                                setShowNewPassword(false);
+                                toast({
+                                  title: "변경 완료",
+                                  description: "비밀번호가 변경되었습니다.",
+                                });
+                              }}
+                            >
+                              비밀번호 변경
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
