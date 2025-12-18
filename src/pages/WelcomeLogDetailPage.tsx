@@ -74,6 +74,8 @@ import {
   Lock,
   Eye,
   EyeOff,
+  UserPlus,
+  Send,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -286,6 +288,18 @@ const WelcomeLogDetailPage = () => {
   const [isDeletePasswordDialogOpen, setIsDeletePasswordDialogOpen] = useState(false);
   const [deletePasswordInput, setDeletePasswordInput] = useState("");
   const [showDeletePassword, setShowDeletePassword] = useState(false);
+
+  // 권한 양도 관련 상태
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [transferTab, setTransferTab] = useState<"member" | "nonmember">("member");
+  const [transferMemberEmail, setTransferMemberEmail] = useState("");
+  const [transferNonMemberEmail, setTransferNonMemberEmail] = useState("");
+  const [transferNonMemberPassword, setTransferNonMemberPassword] = useState("");
+  const [transferNonMemberPasswordConfirm, setTransferNonMemberPasswordConfirm] = useState("");
+  const [showTransferPassword, setShowTransferPassword] = useState(false);
+  const [showTransferPasswordConfirm, setShowTransferPasswordConfirm] = useState(false);
+  const [isTransferConfirmOpen, setIsTransferConfirmOpen] = useState(false);
+  const [isTransferSuccessOpen, setIsTransferSuccessOpen] = useState(false);
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -1112,6 +1126,24 @@ const WelcomeLogDetailPage = () => {
                     </div>
                   )}
                 </div>
+
+                {/* 권한 양도 */}
+                <div className="space-y-4 pt-4 border-t">
+                  <div className="flex items-center gap-2">
+                    <Send className="w-4 h-4 text-primary" />
+                    <Label className="text-base font-semibold">권한 양도</Label>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    이 웰컴록의 권한을 다른 사용자에게 양도할 수 있습니다.
+                  </p>
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsTransferModalOpen(true)}
+                  >
+                    <UserPlus className="w-4 h-4 mr-2" />
+                    권한 양도하기
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -1520,6 +1552,202 @@ const WelcomeLogDetailPage = () => {
         open={isCustomizeModalOpen}
         onOpenChange={setIsCustomizeModalOpen}
       />
+
+      {/* 권한 양도 모달 */}
+      <Dialog 
+        open={isTransferModalOpen} 
+        onOpenChange={(open) => {
+          setIsTransferModalOpen(open);
+          if (!open) {
+            setTransferMemberEmail("");
+            setTransferNonMemberEmail("");
+            setTransferNonMemberPassword("");
+            setTransferNonMemberPasswordConfirm("");
+            setShowTransferPassword(false);
+            setShowTransferPasswordConfirm(false);
+            setTransferTab("member");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Send className="w-5 h-5 text-primary" />
+              권한 양도
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6">
+            {/* 탭 선택 */}
+            <div className="flex gap-2">
+              <Button
+                variant={transferTab === "member" ? "default" : "outline"}
+                className={transferTab === "member" ? "flex-1 bg-primary text-primary-foreground" : "flex-1"}
+                onClick={() => setTransferTab("member")}
+              >
+                웰컴록 회원에게 양도
+              </Button>
+              <Button
+                variant={transferTab === "nonmember" ? "default" : "outline"}
+                className={transferTab === "nonmember" ? "flex-1 bg-primary text-primary-foreground" : "flex-1"}
+                onClick={() => setTransferTab("nonmember")}
+              >
+                웰컴록 비회원에게 양도
+              </Button>
+            </div>
+
+            {/* 회원에게 양도 */}
+            {transferTab === "member" && (
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  이미 웰컴록 계정이 있는 사용자에게 권한을 양도합니다. 
+                  양도 대상자가 로그인하면 권한 양도 확인 알림이 표시됩니다.
+                </p>
+                <div className="space-y-2">
+                  <Label>양도받을 회원 이메일</Label>
+                  <Input
+                    type="email"
+                    value={transferMemberEmail}
+                    onChange={(e) => setTransferMemberEmail(e.target.value)}
+                    placeholder="example@email.com"
+                  />
+                </div>
+                <Button
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                  disabled={!transferMemberEmail || !transferMemberEmail.includes("@")}
+                  onClick={() => setIsTransferConfirmOpen(true)}
+                >
+                  권한 양도하기
+                </Button>
+              </div>
+            )}
+
+            {/* 비회원에게 양도 */}
+            {transferTab === "nonmember" && (
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  웰컴록 계정이 없는 사용자에게 권한을 양도합니다. 
+                  양도받을 분이 입력하신 이메일과 임시 비밀번호로 로그인하여 권한을 수락할 수 있습니다.
+                </p>
+                <div className="space-y-2">
+                  <Label>양도받을 분의 이메일</Label>
+                  <Input
+                    type="email"
+                    value={transferNonMemberEmail}
+                    onChange={(e) => setTransferNonMemberEmail(e.target.value)}
+                    placeholder="example@email.com"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>임시 비밀번호</Label>
+                  <div className="relative">
+                    <Input
+                      type={showTransferPassword ? "text" : "password"}
+                      value={transferNonMemberPassword}
+                      onChange={(e) => setTransferNonMemberPassword(e.target.value)}
+                      placeholder="임시 비밀번호를 입력하세요"
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowTransferPassword(!showTransferPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showTransferPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>임시 비밀번호 확인</Label>
+                  <div className="relative">
+                    <Input
+                      type={showTransferPasswordConfirm ? "text" : "password"}
+                      value={transferNonMemberPasswordConfirm}
+                      onChange={(e) => setTransferNonMemberPasswordConfirm(e.target.value)}
+                      placeholder="임시 비밀번호를 다시 입력하세요"
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowTransferPasswordConfirm(!showTransferPasswordConfirm)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showTransferPasswordConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {transferNonMemberPassword && transferNonMemberPasswordConfirm && 
+                   transferNonMemberPassword !== transferNonMemberPasswordConfirm && (
+                    <p className="text-xs text-destructive">비밀번호가 일치하지 않습니다.</p>
+                  )}
+                </div>
+                <Button
+                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                  disabled={
+                    !transferNonMemberEmail || 
+                    !transferNonMemberEmail.includes("@") ||
+                    !transferNonMemberPassword ||
+                    transferNonMemberPassword !== transferNonMemberPasswordConfirm
+                  }
+                  onClick={() => setIsTransferConfirmOpen(true)}
+                >
+                  권한 양도하기
+                </Button>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* 권한 양도 확인 Alert */}
+      <AlertDialog open={isTransferConfirmOpen} onOpenChange={setIsTransferConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>권한 양도 확인</AlertDialogTitle>
+            <AlertDialogDescription>
+              정말 권한을 양도할까요? 상대방이 권한 양도를 수락하면 해당 웰컴록에 접근하실 수 없습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setIsTransferConfirmOpen(false);
+                setIsTransferModalOpen(false);
+                setTransferMemberEmail("");
+                setTransferNonMemberEmail("");
+                setTransferNonMemberPassword("");
+                setTransferNonMemberPasswordConfirm("");
+                setShowTransferPassword(false);
+                setShowTransferPasswordConfirm(false);
+                setTransferTab("member");
+                setIsTransferSuccessOpen(true);
+              }}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              네
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 권한 양도 완료 Alert */}
+      <AlertDialog open={isTransferSuccessOpen} onOpenChange={setIsTransferSuccessOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>양도 완료</AlertDialogTitle>
+            <AlertDialogDescription>
+              권한이 양도 되었습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction
+              onClick={() => setIsTransferSuccessOpen(false)}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Footer />
     </div>
