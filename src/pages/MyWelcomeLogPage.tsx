@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock, Lock, Eye, EyeOff } from "lucide-react";
+import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock, Lock, Eye, EyeOff, Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 import { useToast } from "@/hooks/use-toast";
+import { useTransferMode } from "@/hooks/useTransferMode";
 
 // 예시 데이터
 const initialWelcomeLogs = [
@@ -108,6 +109,7 @@ const formatDateRange = (startDate: string, endDate: string) => {
 const MyWelcomeLogPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { transferredWelcomeLogs, receivedWelcomeLogs } = useTransferMode();
   const [searchQuery, setSearchQuery] = useState("");
   const [welcomeLogs, setWelcomeLogs] = useState(initialWelcomeLogs);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -120,11 +122,27 @@ const MyWelcomeLogPage = () => {
   const [targetLogId, setTargetLogId] = useState<string | null>(null);
   const [passwordPurpose, setPasswordPurpose] = useState<"access" | "delete">("access");
 
+  // 특정 웰컴록이 양도됨 (원래 소유자 입장)
+  const isTransferred = (logId: string) => transferredWelcomeLogs.includes(logId);
+  
+  // 특정 웰컴록이 양도받음 (새 소유자 입장 - 권한 양도 버튼 미노출용)
+  const isReceived = (logId: string) => receivedWelcomeLogs.includes(logId);
+
   const filteredLogs = welcomeLogs.filter(log => 
     log.eventName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleCardClick = (log: typeof initialWelcomeLogs[0]) => {
+    // 양도된 웰컴록은 클릭 불가
+    if (isTransferred(log.id)) {
+      toast({
+        title: "접근 불가",
+        description: "권한이 양도된 웰컴록입니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     if (log.hasPassword && log.password) {
       setTargetLogId(log.id);
       setPasswordPurpose("access");
@@ -239,53 +257,79 @@ const MyWelcomeLogPage = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* 웰컴록 카드들 */}
-            {filteredLogs.map((log) => (
-              <div 
-                key={log.id}
-                className="relative border border-border rounded-lg p-5 bg-card hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => handleCardClick(log)}
-              >
-                {/* 우측 상단 아이콘들 */}
-                <div className="absolute top-3 right-3 flex items-center gap-1">
-                  {/* 자물쇠 아이콘 */}
-                  {log.hasPassword && (
-                    <div className="p-1.5 text-primary">
-                      <Lock className="w-4 h-4" />
+            {filteredLogs.map((log) => {
+              const transferred = isTransferred(log.id);
+              
+              return (
+                <div 
+                  key={log.id}
+                  className={`relative border border-border rounded-lg p-5 bg-card transition-shadow ${
+                    transferred 
+                      ? "opacity-60 cursor-not-allowed" 
+                      : "hover:shadow-md cursor-pointer"
+                  }`}
+                  onClick={() => handleCardClick(log)}
+                >
+                  {/* 우측 상단 아이콘들 */}
+                  <div className="absolute top-3 right-3 flex items-center gap-1">
+                    {/* 양도됨 표시 */}
+                    {transferred && (
+                      <div className="p-1.5 text-muted-foreground">
+                        <Send className="w-4 h-4" />
+                      </div>
+                    )}
+                    {/* 자물쇠 아이콘 */}
+                    {!transferred && log.hasPassword && (
+                      <div className="p-1.5 text-primary">
+                        <Lock className="w-4 h-4" />
+                      </div>
+                    )}
+                    {/* 삭제 버튼 - 양도된 경우 미노출 */}
+                    {!transferred && (
+                      <button
+                        onClick={(e) => handleDeleteClick(e, log.id)}
+                        className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                        aria-label="삭제"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* 상태 배지 - 양도된 경우 "양도됨" 표시 */}
+                  <div className="flex items-start justify-between mb-3 pr-16">
+                    {transferred ? (
+                      <Badge className="bg-muted hover:bg-muted text-muted-foreground">양도됨</Badge>
+                    ) : (
+                      getStatusBadge(log.status, log.daysUntil)
+                    )}
+                  </div>
+                  
+                  <h3 className="font-semibold text-foreground text-lg mb-2">
+                    {log.eventName}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-3">
+                    {formatDateRange(log.startDate, log.endDate)}
+                  </p>
+                  
+                  {/* 양도된 경우 인원수, 남은 일수 미노출 */}
+                  {!transferred && (
+                    <div className="flex items-center justify-between text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Users className="w-4 h-4" />
+                        <span>{log.visitorCount}명</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        <span>
+                          {log.retentionDays === null ? "무제한" : `${log.retentionDays}일 남음`}
+                        </span>
+                      </div>
                     </div>
                   )}
-                  {/* 삭제 버튼 */}
-                  <button
-                    onClick={(e) => handleDeleteClick(e, log.id)}
-                    className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                    aria-label="삭제"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
-
-                <div className="flex items-start justify-between mb-3 pr-16">
-                  {getStatusBadge(log.status, log.daysUntil)}
-                </div>
-                <h3 className="font-semibold text-foreground text-lg mb-2">
-                  {log.eventName}
-                </h3>
-                <p className="text-sm text-muted-foreground mb-3">
-                  {formatDateRange(log.startDate, log.endDate)}
-                </p>
-                <div className="flex items-center justify-between text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <Users className="w-4 h-4" />
-                    <span>{log.visitorCount}명</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" />
-                    <span>
-                      {log.retentionDays === null ? "무제한" : `${log.retentionDays}일 남음`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
+              );
+            })}
 
             {/* 웰컴록 추가 버튼 */}
             <div 

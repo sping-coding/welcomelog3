@@ -54,6 +54,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useTransferMode } from "@/hooks/useTransferMode";
 import {
   ArrowLeft,
   Download,
@@ -253,6 +254,11 @@ const WelcomeLogDetailPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { toast } = useToast();
+  const { addTransfer, addTransferredWelcomeLog, receivedWelcomeLogs } = useTransferMode();
+  
+  // 양도받은 웰컴록인지 확인
+  const isReceivedWelcomeLog = id ? receivedWelcomeLogs.includes(id) : false;
+  
   const [activeTab, setActiveTab] = useState("visitors");
   const [searchQuery, setSearchQuery] = useState("");
   const [relationshipFilter, setRelationshipFilter] = useState("전체");
@@ -1127,23 +1133,25 @@ const WelcomeLogDetailPage = () => {
                   )}
                 </div>
 
-                {/* 권한 양도 */}
-                <div className="space-y-4 pt-4 border-t">
-                  <div className="flex items-center gap-2">
-                    <Send className="w-4 h-4 text-primary" />
-                    <Label className="text-base font-semibold">권한 양도</Label>
+                {/* 권한 양도 - 양도받은 웰컴록은 미노출 */}
+                {!isReceivedWelcomeLog && (
+                  <div className="space-y-4 pt-4 border-t">
+                    <div className="flex items-center gap-2">
+                      <Send className="w-4 h-4 text-primary" />
+                      <Label className="text-base font-semibold">권한 양도</Label>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      이 웰컴록의 권한을 다른 사용자에게 양도할 수 있습니다.
+                    </p>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsTransferModalOpen(true)}
+                    >
+                      <UserPlus className="w-4 h-4 mr-2" />
+                      권한 양도하기
+                    </Button>
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    이 웰컴록의 권한을 다른 사용자에게 양도할 수 있습니다.
-                  </p>
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsTransferModalOpen(true)}
-                  >
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    권한 양도하기
-                  </Button>
-                </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -1643,8 +1651,12 @@ const WelcomeLogDetailPage = () => {
                     <Input
                       type={showTransferPassword ? "text" : "password"}
                       value={transferNonMemberPassword}
-                      onChange={(e) => setTransferNonMemberPassword(e.target.value)}
-                      placeholder="임시 비밀번호를 입력하세요"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                        setTransferNonMemberPassword(value);
+                      }}
+                      placeholder="임시 비밀번호 4자리 숫자를 입력해주세요."
+                      maxLength={4}
                       className="pr-10"
                     />
                     <button
@@ -1662,8 +1674,12 @@ const WelcomeLogDetailPage = () => {
                     <Input
                       type={showTransferPasswordConfirm ? "text" : "password"}
                       value={transferNonMemberPasswordConfirm}
-                      onChange={(e) => setTransferNonMemberPasswordConfirm(e.target.value)}
-                      placeholder="임시 비밀번호를 다시 입력하세요"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                        setTransferNonMemberPasswordConfirm(value);
+                      }}
+                      placeholder="임시 비밀번호 4자리 숫자를 입력해주세요."
+                      maxLength={4}
                       className="pr-10"
                     />
                     <button
@@ -1710,6 +1726,18 @@ const WelcomeLogDetailPage = () => {
             <AlertDialogCancel>취소</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
+                // 양도 데이터 저장
+                const targetEmail = transferTab === "member" ? transferMemberEmail : transferNonMemberEmail;
+                addTransfer({
+                  welcomeLogId: id || "1",
+                  welcomeLogName: sampleWelcomeLog.eventName,
+                  fromUserName: "현재 사용자", // TODO: 실제 사용자명
+                  fromUserEmail: "user@example.com", // TODO: 실제 사용자 이메일
+                  toUserEmail: targetEmail,
+                  isNonMember: transferTab === "nonmember",
+                  tempPassword: transferTab === "nonmember" ? transferNonMemberPassword : undefined,
+                });
+                
                 setIsTransferConfirmOpen(false);
                 setIsTransferModalOpen(false);
                 setTransferMemberEmail("");
