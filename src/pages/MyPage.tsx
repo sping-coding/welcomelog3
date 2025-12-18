@@ -645,42 +645,6 @@ const MyPage = () => {
               </AccordionContent>
             </AccordionItem>
 
-            {/* 공지 및 이벤트 */}
-            <AccordionItem value="notice" className="border rounded-xl px-6 bg-card">
-              <AccordionTrigger className="hover:no-underline">
-                <div className="flex items-center gap-2">
-                  <Bell className="h-5 w-5 text-primary" />
-                  <span className="font-semibold">공지 및 이벤트</span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="pt-4 pb-6">
-                {mockNotices.length > 0 ? (
-                  <div className="space-y-3">
-                    {mockNotices.map((notice) => (
-                      <div
-                        key={notice.id}
-                        className="flex items-center justify-between p-4 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className={`text-xs px-2 py-1 rounded ${
-                            notice.type === "event" 
-                              ? "bg-primary/10 text-primary" 
-                              : "bg-muted text-muted-foreground"
-                          }`}>
-                            {notice.type === "event" ? "이벤트" : "공지"}
-                          </span>
-                          <p className="font-medium text-foreground">{notice.title}</p>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{notice.date}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-center text-muted-foreground py-6">공지사항이 없습니다.</p>
-                )}
-              </AccordionContent>
-            </AccordionItem>
-
             {/* 보안 설정 */}
             <AccordionItem value="security" className="border rounded-xl px-6 bg-card">
               <AccordionTrigger 
