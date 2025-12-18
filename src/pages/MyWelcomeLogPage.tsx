@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock } from "lucide-react";
+import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock, Lock, Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,8 +14,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
+import { useToast } from "@/hooks/use-toast";
 
 // 예시 데이터
 const initialWelcomeLogs = [
@@ -29,6 +38,8 @@ const initialWelcomeLogs = [
     visitorCount: 0,
     retentionDays: 30, // 보관 기간 (일수), null이면 무제한
     planType: "standard" as const, // 플랜 타입: standard, free, subscription
+    hasPassword: true,
+    password: "1234", // 실제로는 서버에서 관리
   },
   {
     id: "2",
@@ -40,6 +51,8 @@ const initialWelcomeLogs = [
     visitorCount: 0,
     retentionDays: null, // 무제한
     planType: "subscription" as const,
+    hasPassword: false,
+    password: null,
   },
   {
     id: "3",
@@ -51,6 +64,8 @@ const initialWelcomeLogs = [
     visitorCount: 42,
     retentionDays: 15,
     planType: "free" as const,
+    hasPassword: true,
+    password: "5678",
   },
   {
     id: "4",
@@ -62,6 +77,8 @@ const initialWelcomeLogs = [
     visitorCount: 156,
     retentionDays: 7,
     planType: "standard" as const,
+    hasPassword: false,
+    password: null,
   },
 ];
 
@@ -90,14 +107,46 @@ const formatDateRange = (startDate: string, endDate: string) => {
 
 const MyWelcomeLogPage = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [welcomeLogs, setWelcomeLogs] = useState(initialWelcomeLogs);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
+  
+  // 비밀번호 입력 모달 상태
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [targetLogId, setTargetLogId] = useState<string | null>(null);
 
   const filteredLogs = welcomeLogs.filter(log => 
     log.eventName.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const handleCardClick = (log: typeof initialWelcomeLogs[0]) => {
+    if (log.hasPassword && log.password) {
+      setTargetLogId(log.id);
+      setPasswordDialogOpen(true);
+    } else {
+      navigate(`/my-welcomelog/${log.id}`);
+    }
+  };
+
+  const handlePasswordSubmit = () => {
+    const targetLog = welcomeLogs.find(log => log.id === targetLogId);
+    if (targetLog && passwordInput === targetLog.password) {
+      setPasswordDialogOpen(false);
+      setPasswordInput("");
+      setShowPassword(false);
+      navigate(`/my-welcomelog/${targetLogId}`);
+    } else {
+      toast({
+        title: "오류",
+        description: "비밀번호가 일치하지 않습니다.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleDeleteClick = (e: React.MouseEvent, logId: string) => {
     e.stopPropagation(); // 카드 클릭 이벤트 전파 방지
@@ -176,18 +225,27 @@ const MyWelcomeLogPage = () => {
               <div 
                 key={log.id}
                 className="relative border border-border rounded-lg p-5 bg-card hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => navigate(`/my-welcomelog/${log.id}`)}
+                onClick={() => handleCardClick(log)}
               >
-                {/* 삭제 버튼 */}
-                <button
-                  onClick={(e) => handleDeleteClick(e, log.id)}
-                  className="absolute top-3 right-3 p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                  aria-label="삭제"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                {/* 우측 상단 아이콘들 */}
+                <div className="absolute top-3 right-3 flex items-center gap-1">
+                  {/* 자물쇠 아이콘 */}
+                  {log.hasPassword && (
+                    <div className="p-1.5 text-primary">
+                      <Lock className="w-4 h-4" />
+                    </div>
+                  )}
+                  {/* 삭제 버튼 */}
+                  <button
+                    onClick={(e) => handleDeleteClick(e, log.id)}
+                    className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                    aria-label="삭제"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
 
-                <div className="flex items-start justify-between mb-3 pr-8">
+                <div className="flex items-start justify-between mb-3 pr-16">
                   {getStatusBadge(log.status, log.daysUntil)}
                 </div>
                 <h3 className="font-semibold text-foreground text-lg mb-2">
@@ -253,6 +311,79 @@ const MyWelcomeLogPage = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* 비밀번호 입력 다이얼로그 */}
+      <Dialog 
+        open={passwordDialogOpen} 
+        onOpenChange={(open) => {
+          setPasswordDialogOpen(open);
+          if (!open) {
+            setPasswordInput("");
+            setShowPassword(false);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="w-5 h-5 text-primary" />
+              비밀번호 입력
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              이 웰컴록은 비밀번호로 보호되어 있습니다.
+            </p>
+            <div className="space-y-2">
+              <Label>비밀번호 (4자리 숫자)</Label>
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  value={passwordInput}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                    setPasswordInput(value);
+                  }}
+                  placeholder="비밀번호를 입력하세요"
+                  maxLength={4}
+                  className="pr-10"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && passwordInput.length === 4) {
+                      handlePasswordSubmit();
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setPasswordDialogOpen(false);
+                setPasswordInput("");
+                setShowPassword(false);
+              }}
+            >
+              취소
+            </Button>
+            <Button
+              disabled={passwordInput.length !== 4}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={handlePasswordSubmit}
+            >
+              확인
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
