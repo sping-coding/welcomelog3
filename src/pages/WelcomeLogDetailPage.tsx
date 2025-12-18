@@ -71,7 +71,11 @@ import {
   Calendar,
   Minus,
   Columns,
+  Lock,
+  Eye,
+  EyeOff,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import {
   LineChart,
   Line,
@@ -268,6 +272,11 @@ const WelcomeLogDetailPage = () => {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
   const [isCustomizeModalOpen, setIsCustomizeModalOpen] = useState(false);
+  
+  // 보안 설정 관련 상태
+  const [securityEnabled, setSecurityEnabled] = useState(false);
+  const [securityPassword, setSecurityPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -872,6 +881,78 @@ const WelcomeLogDetailPage = () => {
                   <p className="text-xs text-muted-foreground mt-2">
                     * 행사 일정 변경 과 환불 및 부분 환불은 1일차 웰컴록 시작 2일 전까지만 가능 합니다.
                   </p>
+                </div>
+
+                {/* 보안 설정 */}
+                <div className="space-y-4 pt-4 border-t">
+                  <div className="flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-primary" />
+                    <Label className="text-base font-semibold">보안 설정</Label>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    웰컴록 접근 시 비밀번호를 요청하여 보안을 강화합니다.
+                  </p>
+                  
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">비밀번호 보호 활성화</span>
+                    <Switch
+                      checked={securityEnabled}
+                      onCheckedChange={(checked) => {
+                        setSecurityEnabled(checked);
+                        if (!checked) {
+                          setSecurityPassword("");
+                        }
+                      }}
+                    />
+                  </div>
+
+                  {securityEnabled && (
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <Label>비밀번호 (4자리 숫자)</Label>
+                        <div className="relative">
+                          <Input
+                            type={showPassword ? "text" : "password"}
+                            value={securityPassword}
+                            onChange={(e) => {
+                              const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                              setSecurityPassword(value);
+                            }}
+                            placeholder="4자리 숫자 입력"
+                            maxLength={4}
+                            className="pr-10"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                          >
+                            {showPassword ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          방문자가 웰컴록에 접근할 때 이 비밀번호를 입력해야 합니다.
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        disabled={securityPassword.length !== 4}
+                        className="bg-primary text-primary-foreground hover:bg-primary/90"
+                        onClick={() => {
+                          toast({
+                            title: "저장 완료",
+                            description: "보안 비밀번호가 설정되었습니다.",
+                          });
+                        }}
+                      >
+                        비밀번호 저장
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
