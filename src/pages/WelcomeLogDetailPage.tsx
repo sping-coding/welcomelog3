@@ -306,6 +306,10 @@ const WelcomeLogDetailPage = () => {
   const [showTransferPasswordConfirm, setShowTransferPasswordConfirm] = useState(false);
   const [isTransferConfirmOpen, setIsTransferConfirmOpen] = useState(false);
   const [isTransferSuccessOpen, setIsTransferSuccessOpen] = useState(false);
+  const [isUnregisteredMemberAlertOpen, setIsUnregisteredMemberAlertOpen] = useState(false);
+
+  // Mock 등록된 회원 이메일 목록 (실제로는 백엔드에서 확인)
+  const registeredMembers = ["user@example.com", "member@welcomelog.com", "test@test.com"];
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -1622,7 +1626,14 @@ const WelcomeLogDetailPage = () => {
                 <Button
                   className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                   disabled={!transferMemberEmail || !transferMemberEmail.includes("@")}
-                  onClick={() => setIsTransferConfirmOpen(true)}
+                  onClick={() => {
+                    // 등록된 회원인지 확인
+                    if (!registeredMembers.includes(transferMemberEmail.toLowerCase())) {
+                      setIsUnregisteredMemberAlertOpen(true);
+                      return;
+                    }
+                    setIsTransferConfirmOpen(true);
+                  }}
                 >
                   권한 양도하기
                 </Button>
@@ -1769,6 +1780,26 @@ const WelcomeLogDetailPage = () => {
           <AlertDialogFooter>
             <AlertDialogAction
               onClick={() => setIsTransferSuccessOpen(false)}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 등록되지 않은 회원 Alert */}
+      <AlertDialog open={isUnregisteredMemberAlertOpen} onOpenChange={setIsUnregisteredMemberAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>알림</AlertDialogTitle>
+            <AlertDialogDescription>
+              등록되지 않은 회원입니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction
+              onClick={() => setIsUnregisteredMemberAlertOpen(false)}
               className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               확인
