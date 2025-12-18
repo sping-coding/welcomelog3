@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Gift } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,6 +12,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -19,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { useTransferMode } from "@/hooks/useTransferMode";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -32,7 +43,16 @@ const securityQuestions = [
 ];
 
 const LoginPage = () => {
+  const navigate = useNavigate();
   const { toast } = useToast();
+  const { 
+    getPendingTransferForUser, 
+    checkNonMemberLogin, 
+    acceptTransfer, 
+    addTransferredWelcomeLog,
+    setIsTemporaryMember 
+  } = useTransferMode();
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -42,10 +62,112 @@ const LoginPage = () => {
   const [resetSecurityQuestion, setResetSecurityQuestion] = useState("");
   const [resetSecurityAnswer, setResetSecurityAnswer] = useState("");
 
+  // 양도 수락 관련 상태
+  const [transferAlertOpen, setTransferAlertOpen] = useState(false);
+  const [currentTransfer, setCurrentTransfer] = useState<{
+    welcomeLogId: string;
+    welcomeLogName: string;
+    fromUserName: string;
+    isNonMember: boolean;
+  } | null>(null);
+
+  // 비회원 비밀번호 변경 관련 상태
+  const [passwordChangeModalOpen, setPasswordChangeModalOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showNewPasswordConfirm, setShowNewPasswordConfirm] = useState(false);
+  const [securityQuestion, setSecurityQuestion] = useState("");
+  const [securityAnswer, setSecurityAnswer] = useState("");
+  const [agreedTerms, setAgreedTerms] = useState(false);
+
+  // 비밀번호 유효성 검사
+  const hasLetter = /[a-zA-Z]/.test(newPassword);
+  const hasNumber = /[0-9]/.test(newPassword);
+  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
+  const isLengthValid = newPassword.length >= 8 && newPassword.length <= 16;
+  const isPasswordValid = hasLetter && hasNumber && hasSpecial && isLengthValid;
+  const passwordsMatch = newPassword === newPasswordConfirm;
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: 로그인 로직 구현
+    
+    // 비회원 양도 로그인 체크
+    const nonMemberTransfer = checkNonMemberLogin(email, password);
+    if (nonMemberTransfer) {
+      setCurrentTransfer({
+        welcomeLogId: nonMemberTransfer.welcomeLogId,
+        welcomeLogName: nonMemberTransfer.welcomeLogName,
+        fromUserName: nonMemberTransfer.fromUserName,
+        isNonMember: true,
+      });
+      setTransferAlertOpen(true);
+      return;
+    }
+    
+    // 기존 회원 양도 체크 (실제로는 로그인 성공 후 체크)
+    const pendingTransfer = getPendingTransferForUser(email);
+    if (pendingTransfer) {
+      setCurrentTransfer({
+        welcomeLogId: pendingTransfer.welcomeLogId,
+        welcomeLogName: pendingTransfer.welcomeLogName,
+        fromUserName: pendingTransfer.fromUserName,
+        isNonMember: false,
+      });
+      setTransferAlertOpen(true);
+      return;
+    }
+    
+    // 일반 로그인 처리 (TODO: 실제 로그인 로직)
     console.log("Login attempt:", { email, rememberEmail });
+    navigate("/my-welcomelog");
+  };
+
+  const handleTransferAccept = () => {
+    if (!currentTransfer) return;
+    
+    if (currentTransfer.isNonMember) {
+      // 비회원인 경우 비밀번호 변경 모달 표시
+      setTransferAlertOpen(false);
+      setPasswordChangeModalOpen(true);
+    } else {
+      // 기존 회원인 경우 바로 양도 수락
+      acceptTransfer(currentTransfer.welcomeLogId);
+      addTransferredWelcomeLog(currentTransfer.welcomeLogId);
+      setTransferAlertOpen(false);
+      toast({
+        title: "양도 수락 완료",
+        description: "웰컴록이 성공적으로 양도되었습니다.",
+      });
+      navigate(`/my-welcomelog/${currentTransfer.welcomeLogId}`);
+    }
+  };
+
+  const handlePasswordChangeComplete = () => {
+    if (!currentTransfer) return;
+    
+    if (!isPasswordValid || !passwordsMatch || !securityQuestion || !securityAnswer || !agreedTerms) {
+      toast({
+        title: "입력 확인",
+        description: "모든 필드를 올바르게 입력해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // 양도 수락 및 임시 회원 처리
+    acceptTransfer(currentTransfer.welcomeLogId);
+    addTransferredWelcomeLog(currentTransfer.welcomeLogId);
+    setIsTemporaryMember(true);
+    setPasswordChangeModalOpen(false);
+    
+    toast({
+      title: "양도 수락 완료",
+      description: "웰컴록이 성공적으로 양도되었습니다. 임시 회원으로 가입되었습니다.",
+    });
+    
+    // 해당 웰컴록으로 이동
+    navigate(`/my-welcomelog/${currentTransfer.welcomeLogId}`);
   };
 
   const handleResetPassword = (e: React.FormEvent) => {
@@ -252,6 +374,166 @@ const LoginPage = () => {
               링크 전송
             </Button>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* 양도 수락 Alert */}
+      <AlertDialog open={transferAlertOpen} onOpenChange={setTransferAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <div className="flex items-center gap-2 mb-2">
+              <Gift className="w-5 h-5 text-primary" />
+              <AlertDialogTitle>웰컴록 양도 알림</AlertDialogTitle>
+            </div>
+            <AlertDialogDescription className="space-y-2">
+              <p className="font-medium text-foreground">
+                {currentTransfer?.fromUserName}님께서 양도하신 웰컴록이 있습니다.
+              </p>
+              <p className="text-sm">
+                웰컴록명: <span className="font-medium">{currentTransfer?.welcomeLogName}</span>
+              </p>
+              <p className="mt-4">양도 수락하시겠습니까?</p>
+              <p className="text-sm text-muted-foreground">
+                양도 수락을 하시면 해당 웰컴록은 즉시 본인에게 권한이 귀속됩니다.
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleTransferAccept}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              수락
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 비회원 비밀번호 변경 모달 */}
+      <Dialog open={passwordChangeModalOpen} onOpenChange={setPasswordChangeModalOpen}>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold text-foreground">
+              계정 설정 완료
+            </DialogTitle>
+          </DialogHeader>
+          <div className="text-sm text-muted-foreground mb-4">
+            웰컴록을 사용하시려면 비밀번호 변경과 보안 질문 설정이 필요합니다.
+          </div>
+          <div className="space-y-4">
+            {/* 새 비밀번호 */}
+            <div className="space-y-2">
+              <Label className="text-foreground font-medium">새 비밀번호</Label>
+              <div className="relative">
+                <Input
+                  type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="새 비밀번호를 입력하세요"
+                  className="h-12 rounded-full border-border bg-background px-5 pr-12"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
+              <div className="text-xs space-y-1">
+                <p className={hasLetter ? "text-primary" : "text-destructive"}>
+                  • 영문자 포함
+                </p>
+                <p className={hasNumber ? "text-primary" : "text-destructive"}>
+                  • 숫자 포함
+                </p>
+                <p className={hasSpecial ? "text-primary" : "text-destructive"}>
+                  • 특수문자 포함
+                </p>
+                <p className={isLengthValid ? "text-primary" : "text-destructive"}>
+                  • 8~16자리
+                </p>
+              </div>
+            </div>
+
+            {/* 비밀번호 확인 */}
+            <div className="space-y-2">
+              <Label className="text-foreground font-medium">비밀번호 확인</Label>
+              <div className="relative">
+                <Input
+                  type={showNewPasswordConfirm ? "text" : "password"}
+                  value={newPasswordConfirm}
+                  onChange={(e) => setNewPasswordConfirm(e.target.value)}
+                  placeholder="비밀번호를 다시 입력하세요"
+                  className="h-12 rounded-full border-border bg-background px-5 pr-12"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPasswordConfirm(!showNewPasswordConfirm)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showNewPasswordConfirm ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
+              {newPasswordConfirm && !passwordsMatch && (
+                <p className="text-xs text-destructive">비밀번호가 일치하지 않습니다.</p>
+              )}
+            </div>
+
+            {/* 보안 질문 */}
+            <div className="space-y-2">
+              <Label className="text-foreground font-medium">보안 질문</Label>
+              <Select value={securityQuestion} onValueChange={setSecurityQuestion}>
+                <SelectTrigger className="h-12 rounded-full border-border bg-background px-5">
+                  <SelectValue placeholder="보안 질문을 선택해주세요" />
+                </SelectTrigger>
+                <SelectContent className="bg-background border-border z-50">
+                  {securityQuestions.map((question, index) => (
+                    <SelectItem key={index} value={question}>
+                      {question}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 보안 질문 답변 */}
+            <div className="space-y-2">
+              <Label className="text-foreground font-medium">보안 질문 답변</Label>
+              <Input
+                type="text"
+                value={securityAnswer}
+                onChange={(e) => setSecurityAnswer(e.target.value)}
+                placeholder="보안 질문의 답변을 입력하세요"
+                className="h-12 rounded-full border-border bg-background px-5"
+              />
+            </div>
+
+            {/* 약관 동의 */}
+            <div className="flex items-center gap-2 pt-2">
+              <Checkbox
+                id="terms"
+                checked={agreedTerms}
+                onCheckedChange={(checked) => setAgreedTerms(checked as boolean)}
+                className="border-border data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+              />
+              <Label
+                htmlFor="terms"
+                className="text-sm text-muted-foreground cursor-pointer"
+              >
+                이용약관 및 개인정보 처리방침에 동의합니다.
+              </Label>
+            </div>
+
+            <Button
+              onClick={handlePasswordChangeComplete}
+              disabled={!isPasswordValid || !passwordsMatch || !securityQuestion || !securityAnswer || !agreedTerms}
+              className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+            >
+              완료
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
