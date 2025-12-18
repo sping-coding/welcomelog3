@@ -281,6 +281,11 @@ const WelcomeLogDetailPage = () => {
   const [newPasswordInput, setNewPasswordInput] = useState("");
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  
+  // 삭제 비밀번호 확인 상태
+  const [isDeletePasswordDialogOpen, setIsDeletePasswordDialogOpen] = useState(false);
+  const [deletePasswordInput, setDeletePasswordInput] = useState("");
+  const [showDeletePassword, setShowDeletePassword] = useState(false);
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -426,6 +431,31 @@ const WelcomeLogDetailPage = () => {
     }
   };
 
+  const handleDeleteClick = () => {
+    if (savedPassword) {
+      // 비밀번호가 설정된 경우 비밀번호 확인 먼저
+      setIsDeletePasswordDialogOpen(true);
+    } else {
+      // 비밀번호가 없는 경우 바로 삭제 확인
+      setIsDeleteDialogOpen(true);
+    }
+  };
+
+  const handleDeletePasswordSubmit = () => {
+    if (deletePasswordInput === savedPassword) {
+      setIsDeletePasswordDialogOpen(false);
+      setDeletePasswordInput("");
+      setShowDeletePassword(false);
+      setIsDeleteDialogOpen(true);
+    } else {
+      toast({
+        title: "오류",
+        description: "비밀번호가 일치하지 않습니다.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleDeleteWelcomeLog = () => {
     navigate("/my-welcomelog");
   };
@@ -475,7 +505,7 @@ const WelcomeLogDetailPage = () => {
             <Button
               variant="destructive"
               size="sm"
-              onClick={() => setIsDeleteDialogOpen(true)}
+              onClick={handleDeleteClick}
             >
               <Trash2 className="w-4 h-4 mr-2" />
               삭제
@@ -1378,6 +1408,79 @@ const WelcomeLogDetailPage = () => {
               className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               결제
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* 삭제 비밀번호 확인 다이얼로그 */}
+      <Dialog 
+        open={isDeletePasswordDialogOpen} 
+        onOpenChange={(open) => {
+          setIsDeletePasswordDialogOpen(open);
+          if (!open) {
+            setDeletePasswordInput("");
+            setShowDeletePassword(false);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="w-5 h-5 text-primary" />
+              비밀번호 확인
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              삭제를 진행하려면 비밀번호를 입력해주세요.
+            </p>
+            <div className="space-y-2">
+              <Label>비밀번호 (4자리 숫자)</Label>
+              <div className="relative">
+                <Input
+                  type={showDeletePassword ? "text" : "password"}
+                  value={deletePasswordInput}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                    setDeletePasswordInput(value);
+                  }}
+                  placeholder="비밀번호를 입력하세요"
+                  maxLength={4}
+                  className="pr-10"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && deletePasswordInput.length === 4) {
+                      handleDeletePasswordSubmit();
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowDeletePassword(!showDeletePassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showDeletePassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsDeletePasswordDialogOpen(false);
+                setDeletePasswordInput("");
+                setShowDeletePassword(false);
+              }}
+            >
+              취소
+            </Button>
+            <Button
+              disabled={deletePasswordInput.length !== 4}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={handleDeletePasswordSubmit}
+            >
+              확인
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -118,6 +118,7 @@ const MyWelcomeLogPage = () => {
   const [passwordInput, setPasswordInput] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [targetLogId, setTargetLogId] = useState<string | null>(null);
+  const [passwordPurpose, setPasswordPurpose] = useState<"access" | "delete">("access");
 
   const filteredLogs = welcomeLogs.filter(log => 
     log.eventName.toLowerCase().includes(searchQuery.toLowerCase())
@@ -126,6 +127,7 @@ const MyWelcomeLogPage = () => {
   const handleCardClick = (log: typeof initialWelcomeLogs[0]) => {
     if (log.hasPassword && log.password) {
       setTargetLogId(log.id);
+      setPasswordPurpose("access");
       setPasswordDialogOpen(true);
     } else {
       navigate(`/my-welcomelog/${log.id}`);
@@ -138,7 +140,13 @@ const MyWelcomeLogPage = () => {
       setPasswordDialogOpen(false);
       setPasswordInput("");
       setShowPassword(false);
-      navigate(`/my-welcomelog/${targetLogId}`);
+      
+      if (passwordPurpose === "access") {
+        navigate(`/my-welcomelog/${targetLogId}`);
+      } else if (passwordPurpose === "delete") {
+        setSelectedLogId(targetLogId);
+        setDeleteDialogOpen(true);
+      }
     } else {
       toast({
         title: "오류",
@@ -150,8 +158,18 @@ const MyWelcomeLogPage = () => {
 
   const handleDeleteClick = (e: React.MouseEvent, logId: string) => {
     e.stopPropagation(); // 카드 클릭 이벤트 전파 방지
-    setSelectedLogId(logId);
-    setDeleteDialogOpen(true);
+    const targetLog = welcomeLogs.find(log => log.id === logId);
+    
+    if (targetLog?.hasPassword && targetLog.password) {
+      // 비밀번호가 설정된 경우 비밀번호 확인 먼저
+      setTargetLogId(logId);
+      setPasswordPurpose("delete");
+      setPasswordDialogOpen(true);
+    } else {
+      // 비밀번호가 없는 경우 바로 삭제 확인
+      setSelectedLogId(logId);
+      setDeleteDialogOpen(true);
+    }
   };
 
   const handleConfirmDelete = () => {
