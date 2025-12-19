@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { TrialModeProvider } from "@/hooks/useTrialMode";
 import { TransferModeProvider } from "@/hooks/useTransferMode";
+import { AdminAuthProvider } from "@/hooks/useAdminAuth";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
@@ -31,49 +32,65 @@ import TrialCustomizeWelcomeLogPage from "./pages/trial/TrialCustomizeWelcomeLog
 import TrialCustomizeGuestbookPage from "./pages/trial/TrialCustomizeGuestbookPage";
 import TrialCustomizeQRPage from "./pages/trial/TrialCustomizeQRPage";
 import TrialDetailPage from "./pages/trial/TrialDetailPage";
+// Back Office pages
+import BODashboard from "./pages/backoffice/BODashboard";
+import BOMemberList from "./pages/backoffice/BOMemberList";
+import BOWelcomeLogList from "./pages/backoffice/BOWelcomeLogList";
+import BOSubscriptionList from "./pages/backoffice/BOSubscriptionList";
+import BONoticeList from "./pages/backoffice/BONoticeList";
+import BOInquiryList from "./pages/backoffice/BOInquiryList";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <TransferModeProvider>
-        <TrialModeProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/signup" element={<SignupPage />} />
-              <Route path="/my-welcomelog" element={<MyWelcomeLogPage />} />
-              <Route path="/my-welcomelog/:id" element={<WelcomeLogDetailPage />} />
-              <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
-              <Route path="/event-info" element={<EventInfoPage />} />
-              <Route path="/customize-welcomelog" element={<CustomizeWelcomeLogPage />} />
-              <Route path="/customize-guestbook" element={<CustomizeGuestbookPage />} />
-              <Route path="/customize-qr" element={<CustomizeQRPage />} />
-              <Route path="/payment-confirm" element={<PaymentConfirmPage />} />
-              <Route path="/creation-complete" element={<CreationCompletePage />} />
-              <Route path="/subscription" element={<SubscriptionPage />} />
-              <Route path="/subscription/payment" element={<SubscriptionPaymentPage />} />
-              <Route path="/my-page" element={<MyPage />} />
-              <Route path="/faq" element={<FAQPage />} />
-              <Route path="/notice" element={<NoticePage />} />
-              <Route path="/about" element={<AboutPage />} />
-              {/* Trial Mode Routes */}
-              <Route path="/trial/event-info" element={<TrialEventInfoPage />} />
-              <Route path="/trial/customize-welcomelog" element={<TrialCustomizeWelcomeLogPage />} />
-              <Route path="/trial/customize-guestbook" element={<TrialCustomizeGuestbookPage />} />
-              <Route path="/trial/customize-qr" element={<TrialCustomizeQRPage />} />
-              <Route path="/trial/detail" element={<TrialDetailPage />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
-        </TrialModeProvider>
-      </TransferModeProvider>
+      <AdminAuthProvider>
+        <TransferModeProvider>
+          <TrialModeProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/my-welcomelog" element={<MyWelcomeLogPage />} />
+                <Route path="/my-welcomelog/:id" element={<WelcomeLogDetailPage />} />
+                <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
+                <Route path="/event-info" element={<EventInfoPage />} />
+                <Route path="/customize-welcomelog" element={<CustomizeWelcomeLogPage />} />
+                <Route path="/customize-guestbook" element={<CustomizeGuestbookPage />} />
+                <Route path="/customize-qr" element={<CustomizeQRPage />} />
+                <Route path="/payment-confirm" element={<PaymentConfirmPage />} />
+                <Route path="/creation-complete" element={<CreationCompletePage />} />
+                <Route path="/subscription" element={<SubscriptionPage />} />
+                <Route path="/subscription/payment" element={<SubscriptionPaymentPage />} />
+                <Route path="/my-page" element={<MyPage />} />
+                <Route path="/faq" element={<FAQPage />} />
+                <Route path="/notice" element={<NoticePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                {/* Trial Mode Routes */}
+                <Route path="/trial/event-info" element={<TrialEventInfoPage />} />
+                <Route path="/trial/customize-welcomelog" element={<TrialCustomizeWelcomeLogPage />} />
+                <Route path="/trial/customize-guestbook" element={<TrialCustomizeGuestbookPage />} />
+                <Route path="/trial/customize-qr" element={<TrialCustomizeQRPage />} />
+                <Route path="/trial/detail" element={<TrialDetailPage />} />
+                {/* Back Office Routes */}
+                <Route path="/backoffice" element={<BODashboard />} />
+                <Route path="/backoffice/members" element={<BOMemberList />} />
+                <Route path="/backoffice/welcomelogs" element={<BOWelcomeLogList />} />
+                <Route path="/backoffice/subscriptions" element={<BOSubscriptionList />} />
+                <Route path="/backoffice/notices" element={<BONoticeList />} />
+                <Route path="/backoffice/inquiries" element={<BOInquiryList />} />
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </BrowserRouter>
+          </TrialModeProvider>
+        </TransferModeProvider>
+      </AdminAuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
