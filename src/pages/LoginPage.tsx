@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Gift } from "lucide-react";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -89,8 +90,21 @@ const LoginPage = () => {
   const isPasswordValid = hasLetter && hasNumber && hasSpecial && isLengthValid;
   const passwordsMatch = newPassword === newPasswordConfirm;
 
+  const { login: adminLogin } = useAdminAuth();
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Admin 로그인 체크
+    const isAdminLogin = adminLogin(email, password);
+    if (isAdminLogin) {
+      toast({
+        title: "관리자 로그인 성공",
+        description: "Back Office로 이동합니다.",
+      });
+      navigate("/backoffice");
+      return;
+    }
     
     // 비회원 양도 로그인 체크
     const nonMemberTransfer = checkNonMemberLogin(email, password);
