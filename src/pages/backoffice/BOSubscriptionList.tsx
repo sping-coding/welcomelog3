@@ -3,6 +3,7 @@ import { Search, Eye, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -10,6 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import BOLayout from "@/components/backoffice/BOLayout";
 
 interface Subscription {
@@ -17,26 +24,68 @@ interface Subscription {
   memberNo: string;
   memberName: string;
   email: string;
+  phone: string;
   plan: "Basic" | "Premium" | "Enterprise";
   status: "활성" | "만료" | "취소";
   startDate: string;
   endDate: string;
   amount: number;
   autoRenewal: boolean;
+  paymentMethod: string;
+  paymentHistory: { date: string; amount: number; status: string }[];
 }
 
 const mockSubscriptions: Subscription[] = [
-  { id: 1, memberNo: "1037197650", memberName: "이 *우", email: "kim****@naver.com", plan: "Premium", status: "활성", startDate: "2025-12-01", endDate: "2026-12-01", amount: 99000, autoRenewal: true },
-  { id: 2, memberNo: "1057186098", memberName: "백 *훈", email: "baek****@daum.net", plan: "Basic", status: "활성", startDate: "2025-11-15", endDate: "2026-11-15", amount: 49000, autoRenewal: true },
-  { id: 3, memberNo: "1087654321", memberName: "김 *미", email: "kim2****@gmail.com", plan: "Enterprise", status: "활성", startDate: "2025-10-01", endDate: "2026-10-01", amount: 199000, autoRenewal: false },
-  { id: 4, memberNo: "1098765432", memberName: "정 *수", email: "jung****@naver.com", plan: "Premium", status: "만료", startDate: "2024-12-01", endDate: "2025-12-01", amount: 99000, autoRenewal: false },
-  { id: 5, memberNo: "1109876543", memberName: "최 *희", email: "choi****@daum.net", plan: "Basic", status: "취소", startDate: "2025-06-01", endDate: "2025-09-01", amount: 49000, autoRenewal: false },
+  { 
+    id: 1, memberNo: "1037197650", memberName: "이 *우", email: "kim****@naver.com", phone: "010-****-5131",
+    plan: "Premium", status: "활성", startDate: "2025-12-01", endDate: "2026-12-01", amount: 99000, autoRenewal: true,
+    paymentMethod: "신용카드 (****-1234)",
+    paymentHistory: [
+      { date: "2025-12-01", amount: 99000, status: "완료" },
+      { date: "2024-12-01", amount: 99000, status: "완료" },
+    ]
+  },
+  { 
+    id: 2, memberNo: "1057186098", memberName: "백 *훈", email: "baek****@daum.net", phone: "010-****-3456",
+    plan: "Basic", status: "활성", startDate: "2025-11-15", endDate: "2026-11-15", amount: 49000, autoRenewal: true,
+    paymentMethod: "카카오페이",
+    paymentHistory: [
+      { date: "2025-11-15", amount: 49000, status: "완료" },
+    ]
+  },
+  { 
+    id: 3, memberNo: "1087654321", memberName: "김 *미", email: "kim2****@gmail.com", phone: "010-****-7890",
+    plan: "Enterprise", status: "활성", startDate: "2025-10-01", endDate: "2026-10-01", amount: 199000, autoRenewal: false,
+    paymentMethod: "계좌이체",
+    paymentHistory: [
+      { date: "2025-10-01", amount: 199000, status: "완료" },
+    ]
+  },
+  { 
+    id: 4, memberNo: "1098765432", memberName: "정 *수", email: "jung****@naver.com", phone: "010-****-8901",
+    plan: "Premium", status: "만료", startDate: "2024-12-01", endDate: "2025-12-01", amount: 99000, autoRenewal: false,
+    paymentMethod: "신용카드 (****-5678)",
+    paymentHistory: [
+      { date: "2024-12-01", amount: 99000, status: "완료" },
+    ]
+  },
+  { 
+    id: 5, memberNo: "1109876543", memberName: "최 *희", email: "choi****@daum.net", phone: "010-****-9012",
+    plan: "Basic", status: "취소", startDate: "2025-06-01", endDate: "2025-09-01", amount: 49000, autoRenewal: false,
+    paymentMethod: "네이버페이",
+    paymentHistory: [
+      { date: "2025-06-01", amount: 49000, status: "완료" },
+      { date: "2025-09-01", amount: 49000, status: "환불" },
+    ]
+  },
 ];
 
 const BOSubscriptionList = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [planFilter, setPlanFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [selectedSubscription, setSelectedSubscription] = useState<Subscription | null>(null);
 
   const filteredSubscriptions = mockSubscriptions.filter((sub) => {
     const matchesSearch =
@@ -52,6 +101,11 @@ const BOSubscriptionList = () => {
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("ko-KR", { style: "currency", currency: "KRW" }).format(amount);
+  };
+
+  const handleViewDetail = (sub: Subscription) => {
+    setSelectedSubscription(sub);
+    setDetailModalOpen(true);
   };
 
   return (
@@ -192,7 +246,7 @@ const BOSubscriptionList = () => {
                       )}
                     </td>
                     <td className="py-3 px-4 text-center">
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" onClick={() => handleViewDetail(sub)}>
                         <Eye className="h-4 w-4" />
                       </Button>
                     </td>
@@ -202,6 +256,124 @@ const BOSubscriptionList = () => {
             </table>
           </div>
         </Card>
+
+        {/* Subscription Detail Modal */}
+        <Dialog open={detailModalOpen} onOpenChange={setDetailModalOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader className="border-b border-border pb-4">
+              <div className="flex items-center gap-4">
+                <DialogTitle className="text-lg">구독 상세</DialogTitle>
+                {selectedSubscription && (
+                  <div className="flex items-center gap-2">
+                    <Badge className={
+                      selectedSubscription.plan === "Enterprise"
+                        ? "bg-purple-500"
+                        : selectedSubscription.plan === "Premium"
+                        ? "bg-primary"
+                        : "bg-muted"
+                    }>
+                      {selectedSubscription.plan}
+                    </Badge>
+                    <Badge className={
+                      selectedSubscription.status === "활성"
+                        ? "bg-green-500"
+                        : selectedSubscription.status === "만료"
+                        ? "bg-orange-500"
+                        : "bg-red-500"
+                    }>
+                      {selectedSubscription.status}
+                    </Badge>
+                  </div>
+                )}
+              </div>
+            </DialogHeader>
+
+            {selectedSubscription && (
+              <div className="space-y-6 py-4">
+                <div className="grid grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="font-semibold mb-3">회원 정보</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">회원번호</span>
+                        <span>{selectedSubscription.memberNo}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">회원명</span>
+                        <span>{selectedSubscription.memberName}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">이메일</span>
+                        <span>{selectedSubscription.email}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">연락처</span>
+                        <span>{selectedSubscription.phone}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold mb-3">구독 정보</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">구독 플랜</span>
+                        <span className="font-medium">{selectedSubscription.plan}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">월 결제 금액</span>
+                        <span className="font-medium">{formatCurrency(selectedSubscription.amount)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">결제 수단</span>
+                        <span>{selectedSubscription.paymentMethod}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">자동 결제</span>
+                        <span>{selectedSubscription.autoRenewal ? "사용" : "미사용"}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-border pt-4">
+                  <h4 className="font-semibold mb-3">구독 기간</h4>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">시작일</span>
+                      <span>{selectedSubscription.startDate}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">만료일</span>
+                      <span>{selectedSubscription.endDate}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-border pt-4">
+                  <h4 className="font-semibold mb-3">결제 내역</h4>
+                  <div className="space-y-2">
+                    {selectedSubscription.paymentHistory.map((payment, index) => (
+                      <div key={index} className="flex justify-between items-center text-sm p-2 bg-muted/50 rounded">
+                        <span>{payment.date}</span>
+                        <span className="font-medium">{formatCurrency(payment.amount)}</span>
+                        <Badge className={payment.status === "완료" ? "bg-green-500" : "bg-orange-500"}>
+                          {payment.status}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {selectedSubscription.status === "활성" && (
+                  <div className="flex gap-2 pt-4">
+                    <Button variant="outline">요금제 변경</Button>
+                    <Button variant="outline" className="text-red-600 hover:text-red-700">구독 해지</Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </BOLayout>
   );

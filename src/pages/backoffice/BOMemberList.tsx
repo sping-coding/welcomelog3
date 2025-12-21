@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, RefreshCw, Filter, Eye, RotateCcw } from "lucide-react";
+import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 import BOLayout from "@/components/backoffice/BOLayout";
 
 interface Member {
@@ -106,6 +107,7 @@ const mockActivities: Activity[] = [
 
 const BOMemberList = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [searchType, setSearchType] = useState("name");
   const [searchQuery, setSearchQuery] = useState("");
   const [memberTypeFilter, setMemberTypeFilter] = useState("all");
@@ -115,6 +117,7 @@ const BOMemberList = () => {
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [passwordResetOpen, setPasswordResetOpen] = useState(false);
+  const [proxyLoginOpen, setProxyLoginOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
 
   const filteredMembers = mockMembers.filter((member) => {
@@ -159,6 +162,19 @@ const BOMemberList = () => {
     });
     setPasswordResetOpen(false);
     setNewPassword("");
+  };
+
+  const handleProxyLogin = () => {
+    if (selectedMember) {
+      toast({
+        title: "대리 로그인",
+        description: `${selectedMember.name} 회원으로 대리 로그인합니다.`,
+      });
+      setProxyLoginOpen(false);
+      setDetailModalOpen(false);
+      // 실제 구현에서는 여기서 세션을 설정하고 리다이렉트
+      navigate("/my-welcomelog");
+    }
   };
 
   const handleRefund = (welcomeLog: WelcomeLog) => {
@@ -435,10 +451,14 @@ const BOMemberList = () => {
                     </div>
                   </div>
 
-                  <div className="pt-4">
+                  <div className="pt-4 flex gap-2">
                     <Button variant="destructive" onClick={() => setPasswordResetOpen(true)} className="gap-2">
                       <RotateCcw className="h-4 w-4" />
                       비밀번호 초기화
+                    </Button>
+                    <Button variant="outline" onClick={() => setProxyLoginOpen(true)} className="gap-2">
+                      <LogIn className="h-4 w-4" />
+                      대리 로그인
                     </Button>
                   </div>
                 </TabsContent>
@@ -618,6 +638,29 @@ const BOMemberList = () => {
             <AlertDialogFooter>
               <AlertDialogCancel onClick={() => setNewPassword("")}>취소</AlertDialogCancel>
               <AlertDialogAction onClick={handlePasswordReset}>초기화</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Proxy Login Alert Dialog */}
+        <AlertDialog open={proxyLoginOpen} onOpenChange={setProxyLoginOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>대리 로그인</AlertDialogTitle>
+              <AlertDialogDescription>
+                {selectedMember?.name} 회원으로 대리 로그인하시겠습니까?
+                <br />
+                <br />
+                대리 로그인 시 해당 회원의 권한으로 서비스를 이용할 수 있습니다.
+                모든 활동은 감사 로그에 기록됩니다.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction onClick={handleProxyLogin} className="gap-2">
+                <LogIn className="h-4 w-4" />
+                대리 로그인
+              </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
