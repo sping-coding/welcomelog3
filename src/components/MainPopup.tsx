@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { X, ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 
 interface PopupItem {
@@ -24,10 +23,11 @@ const mockPopups: PopupItem[] = [
   {
     id: 2,
     type: "content",
-    content: `<div style="padding: 20px; text-align: center;">
-      <h2 style="font-size: 24px; font-weight: bold; margin-bottom: 16px;">신규 기능 안내</h2>
-      <p style="color: #666;">웰컴록에 새로운 기능이 추가되었습니다!</p>
-      <p style="margin-top: 12px;">지금 바로 확인해보세요.</p>
+    content: `<div style="padding: 40px 20px; text-align: center; background: linear-gradient(180deg, #f8f5f0 0%, #ebe5dc 100%); min-height: 400px;">
+      <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 16px; color: #333;">신규 기능 안내</h2>
+      <p style="color: #666; line-height: 1.6;">웰컴록에 새로운 기능이 추가되었습니다!</p>
+      <p style="margin-top: 12px; color: #666;">지금 바로 확인해보세요.</p>
+      <p style="margin-top: 24px; font-weight: 500; color: #333;">더보기+</p>
     </div>`,
     linkUrl: "/about",
     title: "신규 기능 안내",
@@ -37,6 +37,16 @@ const mockPopups: PopupItem[] = [
     type: "image",
     imageUrl: "/placeholder.svg",
     title: "서비스 점검 안내",
+  },
+  {
+    id: 4,
+    type: "content",
+    content: `<div style="padding: 40px 20px; text-align: center; background: linear-gradient(180deg, #e8f4f0 0%, #d4e8e2 100%); min-height: 400px;">
+      <p style="color: #2d8a6e; font-weight: 600; letter-spacing: 2px; margin-bottom: 16px;">WELCOMELOG UPDATE</p>
+      <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #333; line-height: 1.5;">웰컴록 서비스 업데이트 안내</h2>
+      <p style="color: #666; line-height: 1.8; font-size: 14px;">회원분들의 뜨거운 성원에 힘입어<br/>더 나은 서비스로 찾아뵙게 되었습니다.</p>
+    </div>`,
+    title: "서비스 업데이트",
   },
 ];
 
@@ -104,104 +114,89 @@ const MainPopup = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="relative bg-background rounded-lg shadow-2xl max-w-md w-full mx-4 overflow-hidden">
-        {/* Close button */}
-        <button
-          onClick={handleClose}
-          className="absolute top-3 right-3 z-10 p-1 rounded-full bg-background/80 hover:bg-background transition-colors"
-        >
-          <X className="h-5 w-5" />
-        </button>
+      <div className="relative max-w-[400px] w-full mx-4">
+        {/* Main popup content */}
+        <div className="relative bg-background rounded-lg shadow-2xl overflow-hidden">
+          {/* Counter badge - top right */}
+          <div className="absolute top-4 right-4 z-10 bg-black/40 text-white text-sm px-3 py-1 rounded-full">
+            {currentIndex + 1} | {mockPopups.length}
+          </div>
 
-        {/* Popup content */}
-        <div
-          className="cursor-pointer min-h-[300px] flex items-center justify-center"
-          onClick={handlePopupClick}
-        >
-          {currentPopup.type === "image" ? (
-            <img
-              src={currentPopup.imageUrl}
-              alt={currentPopup.title}
-              className="w-full h-auto max-h-[400px] object-contain"
-            />
-          ) : (
-            <div
-              className="w-full p-4"
-              dangerouslySetInnerHTML={{ __html: currentPopup.content || "" }}
-            />
+          {/* Play/Pause button - top left */}
+          <button
+            onClick={() => setIsPlaying(!isPlaying)}
+            className="absolute top-4 left-4 z-10 bg-black/40 text-white p-2 rounded-full hover:bg-black/60 transition-colors"
+          >
+            {isPlaying ? (
+              <Pause className="h-4 w-4" />
+            ) : (
+              <Play className="h-4 w-4" />
+            )}
+          </button>
+
+          {/* Navigation arrows */}
+          {mockPopups.length > 1 && (
+            <>
+              <button
+                onClick={handlePrev}
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-black/30 text-white p-2 rounded-full hover:bg-black/50 transition-colors"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                onClick={handleNext}
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-black/30 text-white p-2 rounded-full hover:bg-black/50 transition-colors"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
           )}
+
+          {/* Popup content */}
+          <div
+            className="cursor-pointer min-h-[400px] flex items-center justify-center bg-muted"
+            onClick={handlePopupClick}
+          >
+            {currentPopup.type === "image" ? (
+              <img
+                src={currentPopup.imageUrl}
+                alt={currentPopup.title}
+                className="w-full h-auto min-h-[400px] object-cover"
+              />
+            ) : (
+              <div
+                className="w-full"
+                dangerouslySetInnerHTML={{ __html: currentPopup.content || "" }}
+              />
+            )}
+          </div>
         </div>
 
-        {/* Controls */}
-        <div className="border-t border-border p-4 space-y-3">
-          {/* Navigation controls */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              {/* Play/Pause button */}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsPlaying(!isPlaying)}
-                className="h-8 w-8 p-0"
-              >
-                {isPlaying ? (
-                  <Pause className="h-4 w-4" />
-                ) : (
-                  <Play className="h-4 w-4" />
-                )}
-              </Button>
-
-              {/* Previous button */}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handlePrev}
-                disabled={mockPopups.length <= 1}
-                className="h-8 w-8 p-0"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-
-              {/* Popup counter */}
-              <span className="text-sm text-muted-foreground min-w-[60px] text-center">
-                {currentIndex + 1} / {mockPopups.length}
-              </span>
-
-              {/* Next button */}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleNext}
-                disabled={mockPopups.length <= 1}
-                className="h-8 w-8 p-0"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
+        {/* Bottom controls - outside the main popup box */}
+        <div className="flex items-center justify-between mt-3 px-1">
+          {/* Hide today checkbox */}
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="hide-today"
+              checked={hideToday}
+              onCheckedChange={(checked) => setHideToday(checked as boolean)}
+              className="border-white/70 data-[state=checked]:bg-white data-[state=checked]:text-black"
+            />
+            <label
+              htmlFor="hide-today"
+              className="text-sm text-white cursor-pointer"
+            >
+              오늘 하루 보지 않기
+            </label>
           </div>
 
-          {/* Bottom controls */}
-          <div className="flex items-center justify-between">
-            {/* Hide today checkbox */}
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="hide-today"
-                checked={hideToday}
-                onCheckedChange={(checked) => setHideToday(checked as boolean)}
-              />
-              <label
-                htmlFor="hide-today"
-                className="text-sm text-muted-foreground cursor-pointer"
-              >
-                오늘 하루 보지 않기
-              </label>
-            </div>
-
-            {/* Close button */}
-            <Button variant="outline" size="sm" onClick={handleClose}>
-              닫기
-            </Button>
-          </div>
+          {/* Close button */}
+          <button
+            onClick={handleClose}
+            className="text-white hover:text-white/80 transition-colors"
+          >
+            <X className="h-6 w-6" />
+          </button>
         </div>
       </div>
     </div>
