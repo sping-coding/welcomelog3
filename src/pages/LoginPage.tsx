@@ -82,6 +82,10 @@ const LoginPage = () => {
   const [securityAnswer, setSecurityAnswer] = useState("");
   const [agreedTerms, setAgreedTerms] = useState(false);
 
+  // 휴면 회원 관련 상태
+  const [dormantAlertOpen, setDormantAlertOpen] = useState(false);
+  const [welcomeModalOpen, setWelcomeModalOpen] = useState(false);
+
   // 비밀번호 유효성 검사
   const hasLetter = /[a-zA-Z]/.test(newPassword);
   const hasNumber = /[0-9]/.test(newPassword);
@@ -132,8 +136,28 @@ const LoginPage = () => {
       return;
     }
     
+    // 휴면 회원 체크 (테스트용: dormant@test.com으로 로그인 시 휴면 회원 처리)
+    if (email === "dormant@test.com") {
+      setDormantAlertOpen(true);
+      return;
+    }
+    
     // 일반 로그인 처리 (TODO: 실제 로그인 로직)
     console.log("Login attempt:", { email, rememberEmail });
+    navigate("/my-welcomelog");
+  };
+
+  const handleDormantRelease = () => {
+    setDormantAlertOpen(false);
+    setWelcomeModalOpen(true);
+  };
+
+  const handleWelcomeComplete = () => {
+    setWelcomeModalOpen(false);
+    toast({
+      title: "휴면 해제 완료",
+      description: "휴면 상태가 해제되었습니다.",
+    });
     navigate("/my-welcomelog");
   };
 
@@ -546,6 +570,62 @@ const LoginPage = () => {
               className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
             >
               완료
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* 휴면 회원 해제 모달 */}
+      <AlertDialog open={dormantAlertOpen} onOpenChange={setDormantAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-semibold">휴면 계정 알림</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2 pt-2">
+              <p>
+                안녕하세요, 고객님.
+              </p>
+              <p>
+                고객님의 계정은 장기간 미접속으로 인해 <span className="font-medium text-foreground">휴면 상태</span>로 전환되었습니다.
+              </p>
+              <p className="pt-2">
+                휴면 해제를 진행하시겠습니까?
+              </p>
+              <p className="text-xs text-muted-foreground pt-2">
+                휴면 해제 시 기존 데이터와 서비스를 다시 이용하실 수 있습니다.
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDormantRelease}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              휴면 해제
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 휴면 해제 완료 환영 모달 */}
+      <Dialog open={welcomeModalOpen} onOpenChange={setWelcomeModalOpen}>
+        <DialogContent className="sm:max-w-md text-center">
+          <div className="flex flex-col items-center py-6">
+            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <Gift className="w-8 h-8 text-primary" />
+            </div>
+            <DialogTitle className="text-2xl font-bold text-foreground mb-2">
+              웰컴록에 오신 것을 환영합니다!
+            </DialogTitle>
+            <p className="text-muted-foreground mb-6">
+              휴면 상태가 해제되었습니다.<br />
+              다시 만나 뵙게 되어 반갑습니다.
+            </p>
+            <Button
+              onClick={handleWelcomeComplete}
+              className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+            >
+              나의 웰컴록으로 이동
             </Button>
           </div>
         </DialogContent>
