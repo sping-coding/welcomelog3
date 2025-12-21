@@ -145,6 +145,21 @@ const initialWelcomeLogs = [
     password: "5678",
     isTransferred: false,
   },
+  // 무료 플랜 (양도 안 됨, 비밀번호 없음)
+  {
+    id: "9",
+    eventName: "무료 플랜 이벤트",
+    startDate: "2024-12-30",
+    endDate: "2024-12-30",
+    status: "upcoming" as const,
+    daysUntil: 9,
+    visitorCount: 12,
+    retentionDays: 7,
+    planType: "free" as const,
+    hasPassword: false,
+    password: null,
+    isTransferred: false,
+  },
 ];
 
 const getStatusBadge = (status: "upcoming" | "ongoing" | "completed", daysUntil: number) => {
