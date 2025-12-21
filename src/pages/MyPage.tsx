@@ -16,7 +16,8 @@ import {
   MessageSquare,
   Bell,
   ExternalLink,
-  Undo2
+  Undo2,
+  UserX
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -165,6 +166,13 @@ const MyPage = () => {
   // 쿠폰 사용 내역 모달
   const [couponUsageDialogOpen, setCouponUsageDialogOpen] = useState(false);
 
+  // 회원 탈퇴 모달
+  const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false);
+  const [withdrawPassword, setWithdrawPassword] = useState("");
+  const [withdrawReason, setWithdrawReason] = useState("");
+  const [withdrawConfirmText, setWithdrawConfirmText] = useState("");
+  const [showWithdrawPassword, setShowWithdrawPassword] = useState(false);
+
   // 1:1 문의
   const [inquiries] = useState(mockInquiries);
   const [inquiryTitle, setInquiryTitle] = useState("");
@@ -270,7 +278,19 @@ const MyPage = () => {
   };
 
   const handleDeleteAccount = () => {
+    if (!withdrawPassword) {
+      toast({ title: "비밀번호를 입력해주세요.", variant: "destructive" });
+      return;
+    }
+    if (withdrawConfirmText !== "탈퇴합니다") {
+      toast({ title: "확인 문구를 정확히 입력해주세요.", variant: "destructive" });
+      return;
+    }
     toast({ title: "회원 탈퇴가 완료되었습니다." });
+    setWithdrawDialogOpen(false);
+    setWithdrawPassword("");
+    setWithdrawReason("");
+    setWithdrawConfirmText("");
     navigate("/");
   };
 
@@ -806,35 +826,14 @@ const MyPage = () => {
                   로그아웃
                 </Button>
 
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className="w-full h-12 rounded-full justify-start gap-3 text-destructive hover:text-destructive hover:bg-destructive/10"
-                    >
-                      <AlertTriangle className="h-5 w-5" />
-                      회원 탈퇴
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>정말 탈퇴하시겠습니까?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        회원 탈퇴 시 모든 데이터가 삭제되며 복구할 수 없습니다.
-                        진행 중인 웰컴록과 구독 정보도 모두 삭제됩니다.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel className="rounded-full">취소</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={handleDeleteAccount}
-                        className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        탈퇴하기
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <Button
+                  variant="ghost"
+                  className="w-full h-12 rounded-full justify-start gap-3 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={() => setWithdrawDialogOpen(true)}
+                >
+                  <AlertTriangle className="h-5 w-5" />
+                  회원 탈퇴
+                </Button>
               </AccordionContent>
             </AccordionItem>
           </Accordion>
@@ -865,6 +864,114 @@ const MyPage = () => {
             </Button>
             <Button onClick={handleSecurityPasswordVerify} className="rounded-full">
               확인
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* 회원 탈퇴 모달 */}
+      <Dialog open={withdrawDialogOpen} onOpenChange={(open) => {
+        setWithdrawDialogOpen(open);
+        if (!open) {
+          setWithdrawPassword("");
+          setWithdrawReason("");
+          setWithdrawConfirmText("");
+        }
+      }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <UserX className="h-5 w-5" />
+              회원 탈퇴
+            </DialogTitle>
+            <DialogDescription>
+              탈퇴 시 모든 데이터가 영구 삭제되며 복구할 수 없습니다.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {/* 경고 안내 */}
+            <div className="p-4 bg-destructive/10 rounded-lg border border-destructive/20">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                <div className="space-y-1 text-sm">
+                  <p className="font-medium text-destructive">탈퇴 시 삭제되는 정보</p>
+                  <ul className="text-muted-foreground space-y-0.5 list-disc list-inside">
+                    <li>생성한 모든 웰컴록 및 방명록 데이터</li>
+                    <li>구독 정보 및 결제 내역</li>
+                    <li>보유 쿠폰 및 혜택</li>
+                    <li>1:1 문의 내역</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* 탈퇴 사유 */}
+            <div className="space-y-2">
+              <Label>탈퇴 사유 (선택)</Label>
+              <Select value={withdrawReason} onValueChange={setWithdrawReason}>
+                <SelectTrigger className="h-12 rounded-lg">
+                  <SelectValue placeholder="탈퇴 사유를 선택해주세요" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover">
+                  <SelectItem value="not-using">서비스를 잘 사용하지 않음</SelectItem>
+                  <SelectItem value="expensive">가격이 비쌈</SelectItem>
+                  <SelectItem value="hard-to-use">사용이 어려움</SelectItem>
+                  <SelectItem value="found-alternative">다른 서비스 이용</SelectItem>
+                  <SelectItem value="other">기타</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 비밀번호 확인 */}
+            <div className="space-y-2">
+              <Label>비밀번호 확인 <span className="text-destructive">*</span></Label>
+              <div className="relative">
+                <Input
+                  type={showWithdrawPassword ? "text" : "password"}
+                  placeholder="현재 비밀번호를 입력해주세요"
+                  value={withdrawPassword}
+                  onChange={(e) => setWithdrawPassword(e.target.value)}
+                  className="h-12 rounded-lg pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowWithdrawPassword(!showWithdrawPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showWithdrawPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* 확인 문구 입력 */}
+            <div className="space-y-2">
+              <Label>확인 문구 입력 <span className="text-destructive">*</span></Label>
+              <p className="text-xs text-muted-foreground">
+                탈퇴를 진행하려면 <span className="font-semibold text-foreground">"탈퇴합니다"</span>를 입력해주세요.
+              </p>
+              <Input
+                type="text"
+                placeholder="탈퇴합니다"
+                value={withdrawConfirmText}
+                onChange={(e) => setWithdrawConfirmText(e.target.value)}
+                className="h-12 rounded-lg"
+              />
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button 
+              variant="outline" 
+              onClick={() => setWithdrawDialogOpen(false)} 
+              className="rounded-full"
+            >
+              취소
+            </Button>
+            <Button 
+              onClick={handleDeleteAccount}
+              disabled={!withdrawPassword || withdrawConfirmText !== "탈퇴합니다"}
+              className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              탈퇴하기
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -29,7 +29,7 @@ import { useTransferMode } from "@/hooks/useTransferMode";
 
 // 예시 데이터
 const initialWelcomeLogs = [
-  // 스탠다드 플랜 2개
+  // 양도됨 2개
   {
     id: "1",
     eventName: "2025 신년 워크숍",
@@ -42,7 +42,7 @@ const initialWelcomeLogs = [
     planType: "standard" as const,
     hasPassword: false,
     password: null,
-    isTransferred: false,
+    isTransferred: true,
   },
   {
     id: "2",
@@ -56,9 +56,9 @@ const initialWelcomeLogs = [
     planType: "standard" as const,
     hasPassword: false,
     password: null,
-    isTransferred: false,
+    isTransferred: true,
   },
-  // 무료 플랜 2개
+  // 스탠다드 플랜 2개 (진행중 / 양도됨)
   {
     id: "3",
     eventName: "2024 크리스마스 파티",
@@ -68,7 +68,7 @@ const initialWelcomeLogs = [
     daysUntil: 0,
     visitorCount: 42,
     retentionDays: 15,
-    planType: "free" as const,
+    planType: "standard" as const,
     hasPassword: false,
     password: null,
     isTransferred: false,
@@ -82,12 +82,12 @@ const initialWelcomeLogs = [
     daysUntil: 7,
     visitorCount: 0,
     retentionDays: 7,
-    planType: "free" as const,
+    planType: "standard" as const,
     hasPassword: false,
     password: null,
-    isTransferred: false,
+    isTransferred: true,
   },
-  // 양도된 것 2개
+  // 무료 플랜 2개 (양도됨)
   {
     id: "5",
     eventName: "권한 양도된 이벤트 A",
@@ -97,7 +97,7 @@ const initialWelcomeLogs = [
     daysUntil: -6,
     visitorCount: 89,
     retentionDays: 30,
-    planType: "standard" as const,
+    planType: "free" as const,
     hasPassword: false,
     password: null,
     isTransferred: true,
@@ -116,7 +116,7 @@ const initialWelcomeLogs = [
     password: null,
     isTransferred: true,
   },
-  // 비밀번호 걸려있는 것 2개
+  // 비밀번호 걸려있는 것 2개 (무료 플랜)
   {
     id: "7",
     eventName: "비밀번호 보호 이벤트 A",
@@ -126,7 +126,7 @@ const initialWelcomeLogs = [
     daysUntil: 4,
     visitorCount: 0,
     retentionDays: null,
-    planType: "subscription" as const,
+    planType: "free" as const,
     hasPassword: true,
     password: "1234",
     isTransferred: false,
@@ -140,7 +140,7 @@ const initialWelcomeLogs = [
     daysUntil: 25,
     visitorCount: 0,
     retentionDays: 30,
-    planType: "standard" as const,
+    planType: "free" as const,
     hasPassword: true,
     password: "5678",
     isTransferred: false,
