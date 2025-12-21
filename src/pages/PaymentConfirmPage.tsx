@@ -13,7 +13,7 @@ const PaymentConfirmPage = () => {
     { id: 1, label: "플랜 선택", completed: true },
     { id: 2, label: "행사 정보 입력", completed: true },
     { id: 3, label: "웰컴록 커스텀", completed: true },
-    { id: 4, label: "결제", completed: false, active: true },
+    { id: 4, label: plan === "free" ? "최종 확인" : "결제", completed: false, active: true },
     { id: 5, label: "생성 완료", completed: false },
   ];
 
@@ -53,9 +53,9 @@ const PaymentConfirmPage = () => {
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8">
         {/* 페이지 제목 */}
         <div className="mb-6">
-          <h1 className="text-xl font-bold">결제 정보 확인</h1>
+          <h1 className="text-xl font-bold">{plan === "free" ? "최종 확인" : "결제 정보 확인"}</h1>
           <p className="text-muted-foreground text-sm">
-            결제하기 전 정보를 확인해주세요.
+            {plan === "free" ? "생성하기 전 정보를 확인해주세요." : "결제하기 전 정보를 확인해주세요."}
           </p>
         </div>
 
