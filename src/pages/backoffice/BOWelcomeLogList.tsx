@@ -19,17 +19,17 @@ interface WelcomeLog {
   ownerEmail: string;
   eventDate: string;
   createdAt: string;
-  status: "활성" | "종료" | "삭제됨";
+  status: "진행 예정" | "진행중" | "진행 완료";
   visitors: number;
   guestbookCount: number;
 }
 
 const mockWelcomeLogs: WelcomeLog[] = [
-  { id: 1, name: "김우진 ♥ 이수아 결혼식", owner: "김*우", ownerEmail: "kim****@naver.com", eventDate: "2025-12-28", createdAt: "2025-12-10", status: "활성", visitors: 234, guestbookCount: 156 },
-  { id: 2, name: "2025 신년 모임", owner: "이*진", ownerEmail: "lee****@gmail.com", eventDate: "2025-01-01", createdAt: "2025-12-15", status: "활성", visitors: 45, guestbookCount: 28 },
-  { id: 3, name: "박서준 돌잔치", owner: "박*현", ownerEmail: "park****@daum.net", eventDate: "2025-01-15", createdAt: "2025-12-01", status: "활성", visitors: 89, guestbookCount: 67 },
-  { id: 4, name: "최영희 칠순잔치", owner: "최*영", ownerEmail: "choi****@naver.com", eventDate: "2024-11-20", createdAt: "2024-11-01", status: "종료", visitors: 156, guestbookCount: 120 },
-  { id: 5, name: "정수민 생일파티", owner: "정*민", ownerEmail: "jung****@gmail.com", eventDate: "2024-10-15", createdAt: "2024-10-01", status: "삭제됨", visitors: 32, guestbookCount: 15 },
+  { id: 1, name: "김우진 ♥ 이수아 결혼식", owner: "김우진", ownerEmail: "kim@naver.com", eventDate: "2025-12-28", createdAt: "2025-12-10", status: "진행 예정", visitors: 234, guestbookCount: 156 },
+  { id: 2, name: "2025 신년 모임", owner: "이수진", ownerEmail: "lee@gmail.com", eventDate: "2025-01-01", createdAt: "2025-12-15", status: "진행 예정", visitors: 45, guestbookCount: 28 },
+  { id: 3, name: "박서준 돌잔치", owner: "박서현", ownerEmail: "park@daum.net", eventDate: "2025-01-15", createdAt: "2025-12-01", status: "진행중", visitors: 89, guestbookCount: 67 },
+  { id: 4, name: "최영희 칠순잔치", owner: "최영수", ownerEmail: "choi@naver.com", eventDate: "2024-11-20", createdAt: "2024-11-01", status: "진행 완료", visitors: 156, guestbookCount: 120 },
+  { id: 5, name: "정수민 생일파티", owner: "정수민", ownerEmail: "jung@gmail.com", eventDate: "2024-10-15", createdAt: "2024-10-01", status: "진행 완료", visitors: 32, guestbookCount: 15 },
 ];
 
 const BOWelcomeLogList = () => {
@@ -63,9 +63,9 @@ const BOWelcomeLogList = () => {
                 </SelectTrigger>
                 <SelectContent className="bg-popover">
                   <SelectItem value="all">전체</SelectItem>
-                  <SelectItem value="활성">활성</SelectItem>
-                  <SelectItem value="종료">종료</SelectItem>
-                  <SelectItem value="삭제됨">삭제됨</SelectItem>
+                  <SelectItem value="진행 예정">진행 예정</SelectItem>
+                  <SelectItem value="진행중">진행중</SelectItem>
+                  <SelectItem value="진행 완료">진행 완료</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -123,11 +123,11 @@ const BOWelcomeLogList = () => {
                     <td className="py-3 px-4 text-muted-foreground">{log.createdAt}</td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded text-xs ${
-                        log.status === "활성"
+                        log.status === "진행중"
                           ? "bg-green-100 text-green-700"
-                          : log.status === "종료"
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-red-100 text-red-700"
+                          : log.status === "진행 예정"
+                          ? "bg-blue-100 text-blue-700"
+                          : "bg-muted text-muted-foreground"
                       }`}>
                         {log.status}
                       </span>

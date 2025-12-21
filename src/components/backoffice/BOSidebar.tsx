@@ -6,12 +6,13 @@ import {
   FileText,
   CreditCard,
   Megaphone,
-  HelpCircle,
   MessageSquare,
   ChevronDown,
   ChevronRight,
-  Settings,
-  BarChart3,
+  Shield,
+  UserCog,
+  Activity,
+  ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/welcomelog-logo.png";
@@ -34,7 +35,6 @@ const menuItems: MenuItem[] = [
     icon: Users,
     children: [
       { label: "회원 통합 조회", href: "/backoffice/members" },
-      { label: "회원 현황", href: "/backoffice/members/status" },
     ],
   },
   {
@@ -42,7 +42,6 @@ const menuItems: MenuItem[] = [
     icon: FileText,
     children: [
       { label: "웰컴록 현황", href: "/backoffice/welcomelogs" },
-      { label: "방명록 관리", href: "/backoffice/guestbooks" },
     ],
   },
   {
@@ -69,14 +68,13 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "통계",
-    icon: BarChart3,
-    href: "/backoffice/statistics",
-  },
-  {
-    label: "설정",
-    icon: Settings,
-    href: "/backoffice/settings",
+    label: "보안 관리",
+    icon: Shield,
+    children: [
+      { label: "BO 사용자 관리", href: "/backoffice/security/users" },
+      { label: "행위로그", href: "/backoffice/security/activity-logs" },
+      { label: "감사로그", href: "/backoffice/security/audit-logs" },
+    ],
   },
 ];
 

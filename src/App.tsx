@@ -39,6 +39,9 @@ import BOWelcomeLogList from "./pages/backoffice/BOWelcomeLogList";
 import BOSubscriptionList from "./pages/backoffice/BOSubscriptionList";
 import BONoticeList from "./pages/backoffice/BONoticeList";
 import BOInquiryList from "./pages/backoffice/BOInquiryList";
+import BOSecurityUsers from "./pages/backoffice/BOSecurityUsers";
+import BOActivityLogs from "./pages/backoffice/BOActivityLogs";
+import BOAuditLogs from "./pages/backoffice/BOAuditLogs";
 
 const queryClient = new QueryClient();
 
@@ -84,6 +87,9 @@ const App = () => (
                 <Route path="/backoffice/subscriptions" element={<BOSubscriptionList />} />
                 <Route path="/backoffice/notices" element={<BONoticeList />} />
                 <Route path="/backoffice/inquiries" element={<BOInquiryList />} />
+                <Route path="/backoffice/security/users" element={<BOSecurityUsers />} />
+                <Route path="/backoffice/security/activity-logs" element={<BOActivityLogs />} />
+                <Route path="/backoffice/security/audit-logs" element={<BOAuditLogs />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
