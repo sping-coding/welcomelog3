@@ -161,8 +161,8 @@ const PaymentConfirmPage = () => {
             className="flex-1 h-12"
             onClick={handlePayment}
           >
-            <CreditCard className="w-4 h-4 mr-2" />
-            결제 진행
+            {plan !== "free" && <CreditCard className="w-4 h-4 mr-2" />}
+            {plan === "free" ? "웰컴록 생성" : "결제 진행"}
           </Button>
         </div>
       </main>
