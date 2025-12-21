@@ -23,7 +23,7 @@ const mockPopups: PopupItem[] = [
   {
     id: 2,
     type: "content",
-    content: `<div style="padding: 40px 20px; text-align: center; background: linear-gradient(180deg, #f8f5f0 0%, #ebe5dc 100%); min-height: 400px;">
+    content: `<div style="padding: 40px 20px; text-align: center; min-height: 400px; display: flex; flex-direction: column; justify-content: center;">
       <h2 style="font-size: 20px; font-weight: bold; margin-bottom: 16px; color: #333;">신규 기능 안내</h2>
       <p style="color: #666; line-height: 1.6;">웰컴록에 새로운 기능이 추가되었습니다!</p>
       <p style="margin-top: 12px; color: #666;">지금 바로 확인해보세요.</p>
@@ -41,7 +41,7 @@ const mockPopups: PopupItem[] = [
   {
     id: 4,
     type: "content",
-    content: `<div style="padding: 40px 20px; text-align: center; background: linear-gradient(180deg, #e8f4f0 0%, #d4e8e2 100%); min-height: 400px;">
+    content: `<div style="padding: 40px 20px; text-align: center; min-height: 400px; display: flex; flex-direction: column; justify-content: center;">
       <p style="color: #2d8a6e; font-weight: 600; letter-spacing: 2px; margin-bottom: 16px;">WELCOMELOG UPDATE</p>
       <h2 style="font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #333; line-height: 1.5;">웰컴록 서비스 업데이트 안내</h2>
       <p style="color: #666; line-height: 1.8; font-size: 14px;">회원분들의 뜨거운 성원에 힘입어<br/>더 나은 서비스로 찾아뵙게 되었습니다.</p>
@@ -154,7 +154,7 @@ const MainPopup = () => {
 
           {/* Popup content */}
           <div
-            className="cursor-pointer min-h-[400px] flex items-center justify-center bg-muted"
+            className="cursor-pointer min-h-[400px] flex items-center justify-center bg-white"
             onClick={handlePopupClick}
           >
             {currentPopup.type === "image" ? (
