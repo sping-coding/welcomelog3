@@ -74,11 +74,8 @@ const BONoticeList = () => {
     attachments: [] as { name: string; url: string }[],
   });
 
-  // File input refs
-  const imageInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Search filters
   const [searchType, setSearchType] = useState("전체");
   const [searchTitle, setSearchTitle] = useState("");
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -131,35 +128,6 @@ const BONoticeList = () => {
     );
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files) {
-      Array.from(files).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          if (event.target?.result) {
-            setFormData((prev) => ({
-              ...prev,
-              images: [...prev.images, event.target!.result as string],
-            }));
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-    // Reset input
-    if (imageInputRef.current) {
-      imageInputRef.current.value = "";
-    }
-  };
-
-  const handleRemoveImage = (index: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      images: prev.images.filter((_, i) => i !== index),
-    }));
-  };
-
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
@@ -176,7 +144,6 @@ const BONoticeList = () => {
         reader.readAsDataURL(file);
       });
     }
-    // Reset input
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -199,8 +166,8 @@ const BONoticeList = () => {
                 title: formData.title,
                 content: formData.content,
                 type: formData.type,
+                author: formData.author,
                 scheduledAt: formData.isScheduled ? formData.scheduledAt : undefined,
-                images: formData.images,
                 attachments: formData.attachments,
               }
             : n
@@ -212,11 +179,11 @@ const BONoticeList = () => {
         title: formData.title,
         content: formData.content,
         type: formData.type,
+        author: formData.author,
         isVisible: !formData.isScheduled,
         createdAt: new Date().toISOString().split("T")[0],
         views: 0,
         scheduledAt: formData.isScheduled ? formData.scheduledAt : undefined,
-        images: formData.images,
         attachments: formData.attachments,
       };
       setNotices((prev) => [newNotice, ...prev]);
@@ -385,15 +352,7 @@ const BONoticeList = () => {
           </div>
         </Card>
 
-        {/* Hidden file inputs */}
-        <input
-          ref={imageInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          onChange={handleImageUpload}
-        />
+        {/* Hidden file input */}
         <input
           ref={fileInputRef}
           type="file"
@@ -435,6 +394,15 @@ const BONoticeList = () => {
                 />
               </div>
               <div>
+                <label className="text-sm font-medium">작성자</label>
+                <Input
+                  value={formData.author}
+                  onChange={(e) => setFormData({ ...formData, author: e.target.value })}
+                  placeholder="작성자명"
+                  className="mt-1"
+                />
+              </div>
+              <div>
                 <label className="text-sm font-medium">내용</label>
                 <div className="mt-1">
                   <RichTextEditor
@@ -472,15 +440,6 @@ const BONoticeList = () => {
                 )}
               </div>
 
-              {/* Author */}
-              <div>
-                <label className="text-sm font-medium">작성자</label>
-                <Input
-                  value={formData.author}
-                  onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                  placeholder="작성자명"
-                  className="mt-1"
-                />
               {/* File Attachments */}
               <div className="border rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between">
