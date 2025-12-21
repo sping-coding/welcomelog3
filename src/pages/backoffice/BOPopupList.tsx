@@ -1,10 +1,12 @@
-import { useState } from "react";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Image, Calendar } from "lucide-react";
+import { useState, useRef } from "react";
+import { Plus, Pencil, Trash2, Calendar, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Dialog,
   DialogContent,
@@ -36,15 +38,16 @@ import {
 } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
-import { cn } from "@/lib/utils";
 import BOLayout from "@/components/backoffice/BOLayout";
+import RichTextEditor from "@/components/backoffice/RichTextEditor";
 
 interface Popup {
   id: number;
   title: string;
-  imageUrl: string;
+  type: "image" | "content";
+  imageFile?: string;
+  content?: string;
   linkUrl: string;
-  position: "center" | "left" | "right";
   startDate: string;
   endDate: string;
   isVisible: boolean;
@@ -56,9 +59,9 @@ const mockPopups: Popup[] = [
   {
     id: 1,
     title: "연말 할인 이벤트 팝업",
-    imageUrl: "/placeholder.svg",
+    type: "image",
+    imageFile: "/placeholder.svg",
     linkUrl: "/notice",
-    position: "center",
     startDate: "2025-12-01",
     endDate: "2025-12-31",
     isVisible: true,
@@ -68,9 +71,9 @@ const mockPopups: Popup[] = [
   {
     id: 2,
     title: "신규 기능 안내",
-    imageUrl: "/placeholder.svg",
+    type: "content",
+    content: "<h2>신규 기능 안내</h2><p>새로운 기능이 추가되었습니다!</p>",
     linkUrl: "/about",
-    position: "left",
     startDate: "2025-12-15",
     endDate: "2025-12-25",
     isVisible: true,
@@ -80,9 +83,9 @@ const mockPopups: Popup[] = [
   {
     id: 3,
     title: "서비스 점검 안내",
-    imageUrl: "/placeholder.svg",
+    type: "image",
+    imageFile: "/placeholder.svg",
     linkUrl: "",
-    position: "center",
     startDate: "2025-12-20",
     endDate: "2025-12-20",
     isVisible: false,
@@ -96,6 +99,7 @@ const BOPopupList = () => {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [selectedPopup, setSelectedPopup] = useState<Popup | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   // Search filters
   const [searchTitle, setSearchTitle] = useState("");
@@ -106,9 +110,10 @@ const BOPopupList = () => {
   // Form data
   const [formData, setFormData] = useState({
     title: "",
-    imageUrl: "",
+    type: "image" as "image" | "content",
+    imageFile: "",
+    content: "",
     linkUrl: "",
-    position: "center" as "center" | "left" | "right",
     startDate: "",
     endDate: "",
   });
@@ -128,9 +133,10 @@ const BOPopupList = () => {
     setSelectedPopup(null);
     setFormData({
       title: "",
-      imageUrl: "",
+      type: "image",
+      imageFile: "",
+      content: "",
       linkUrl: "",
-      position: "center",
       startDate: new Date().toISOString().split("T")[0],
       endDate: new Date().toISOString().split("T")[0],
     });
@@ -141,9 +147,10 @@ const BOPopupList = () => {
     setSelectedPopup(popup);
     setFormData({
       title: popup.title,
-      imageUrl: popup.imageUrl,
+      type: popup.type,
+      imageFile: popup.imageFile || "",
+      content: popup.content || "",
       linkUrl: popup.linkUrl,
-      position: popup.position,
       startDate: popup.startDate,
       endDate: popup.endDate,
     });
@@ -161,19 +168,58 @@ const BOPopupList = () => {
     );
   };
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (event.target?.result) {
+          setFormData((prev) => ({
+            ...prev,
+            imageFile: event.target!.result as string,
+          }));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+    // Reset input
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setFormData((prev) => ({ ...prev, imageFile: "" }));
+  };
+
   const handleSave = () => {
     if (selectedPopup) {
       setPopups((prev) =>
         prev.map((p) =>
           p.id === selectedPopup.id
-            ? { ...p, ...formData }
+            ? {
+                ...p,
+                title: formData.title,
+                type: formData.type,
+                imageFile: formData.type === "image" ? formData.imageFile : undefined,
+                content: formData.type === "content" ? formData.content : undefined,
+                linkUrl: formData.linkUrl,
+                startDate: formData.startDate,
+                endDate: formData.endDate,
+              }
             : p
         )
       );
     } else {
       const newPopup: Popup = {
         id: Date.now(),
-        ...formData,
+        title: formData.title,
+        type: formData.type,
+        imageFile: formData.type === "image" ? formData.imageFile : undefined,
+        content: formData.type === "content" ? formData.content : undefined,
+        linkUrl: formData.linkUrl,
+        startDate: formData.startDate,
+        endDate: formData.endDate,
         isVisible: true,
         createdAt: new Date().toISOString().split("T")[0],
         views: 0,
@@ -296,7 +342,7 @@ const BOPopupList = () => {
                 <tr className="border-b border-border">
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">ID</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">제목</th>
-                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">위치</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">유형</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">게시기간</th>
                   <th className="text-center py-3 px-4 font-medium text-muted-foreground">상태</th>
                   <th className="text-right py-3 px-4 font-medium text-muted-foreground">조회수</th>
@@ -311,7 +357,7 @@ const BOPopupList = () => {
                     <td className="py-3 px-4 font-medium max-w-[200px] truncate">{popup.title}</td>
                     <td className="py-3 px-4">
                       <Badge variant="outline">
-                        {popup.position === "center" ? "중앙" : popup.position === "left" ? "좌측" : "우측"}
+                        {popup.type === "image" ? "이미지" : "내용"}
                       </Badge>
                     </td>
                     <td className="py-3 px-4 text-muted-foreground">
@@ -342,9 +388,18 @@ const BOPopupList = () => {
           </div>
         </Card>
 
+        {/* Hidden file input */}
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleImageUpload}
+        />
+
         {/* Edit/Create Modal */}
         <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{selectedPopup ? "팝업 수정" : "새 팝업"}</DialogTitle>
             </DialogHeader>
@@ -358,15 +413,71 @@ const BOPopupList = () => {
                   className="mt-1"
                 />
               </div>
-              <div>
-                <label className="text-sm font-medium">이미지 URL</label>
-                <Input
-                  value={formData.imageUrl}
-                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  placeholder="이미지 URL"
-                  className="mt-1"
-                />
+
+              {/* Type Selection */}
+              <div className="border rounded-lg p-4 space-y-3">
+                <label className="text-sm font-medium">팝업 유형</label>
+                <RadioGroup
+                  value={formData.type}
+                  onValueChange={(value: "image" | "content") =>
+                    setFormData({ ...formData, type: value })
+                  }
+                  className="flex gap-6"
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="image" id="type-image" />
+                    <Label htmlFor="type-image">이미지 업로드</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="content" id="type-content" />
+                    <Label htmlFor="type-content">내용 등록</Label>
+                  </div>
+                </RadioGroup>
               </div>
+
+              {/* Conditional Content */}
+              {formData.type === "image" ? (
+                <div className="border rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-sm font-medium">이미지</label>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => imageInputRef.current?.click()}
+                    >
+                      <Upload className="h-4 w-4 mr-1" />
+                      이미지 선택
+                    </Button>
+                  </div>
+                  {formData.imageFile && (
+                    <div className="relative inline-block">
+                      <img
+                        src={formData.imageFile}
+                        alt="팝업 이미지"
+                        className="max-w-full max-h-[200px] object-contain rounded border"
+                      />
+                      <button
+                        onClick={handleRemoveImage}
+                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <label className="text-sm font-medium">내용</label>
+                  <div className="mt-1">
+                    <RichTextEditor
+                      value={formData.content}
+                      onChange={(value) => setFormData({ ...formData, content: value })}
+                      placeholder="팝업 내용을 입력하세요"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="text-sm font-medium">링크 URL</label>
                 <Input
@@ -375,24 +486,6 @@ const BOPopupList = () => {
                   placeholder="클릭 시 이동할 URL (선택)"
                   className="mt-1"
                 />
-              </div>
-              <div>
-                <label className="text-sm font-medium">위치</label>
-                <Select
-                  value={formData.position}
-                  onValueChange={(value: "center" | "left" | "right") =>
-                    setFormData({ ...formData, position: value })
-                  }
-                >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="center">중앙</SelectItem>
-                    <SelectItem value="left">좌측</SelectItem>
-                    <SelectItem value="right">우측</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
