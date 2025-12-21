@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
+import { Plus, Pencil, Trash2, Calendar, Upload, Paperclip, X, Image } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +23,21 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 import BOLayout from "@/components/backoffice/BOLayout";
 
 interface Notice {
@@ -32,6 +48,9 @@ interface Notice {
   isVisible: boolean;
   createdAt: string;
   views: number;
+  scheduledAt?: string;
+  images?: string[];
+  attachments?: { name: string; url: string }[];
 }
 
 const mockNotices: Notice[] = [
@@ -46,17 +65,55 @@ const BONoticeList = () => {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [selectedNotice, setSelectedNotice] = useState<Notice | null>(null);
-  const [formData, setFormData] = useState({ title: "", content: "", type: "공지" as "공지" | "이벤트" });
+  const [formData, setFormData] = useState({
+    title: "",
+    content: "",
+    type: "공지" as "공지" | "이벤트",
+    isScheduled: false,
+    scheduledAt: "",
+    images: [] as string[],
+    attachments: [] as { name: string; url: string }[],
+  });
+
+  // Search filters
+  const [searchType, setSearchType] = useState("전체");
+  const [searchTitle, setSearchTitle] = useState("");
+  const [startDate, setStartDate] = useState<Date | undefined>();
+  const [endDate, setEndDate] = useState<Date | undefined>();
+
+  const filteredNotices = notices.filter((notice) => {
+    const matchesType = searchType === "전체" || notice.type === searchType;
+    const matchesTitle = notice.title.toLowerCase().includes(searchTitle.toLowerCase());
+    const matchesStartDate = !startDate || notice.createdAt >= format(startDate, "yyyy-MM-dd");
+    const matchesEndDate = !endDate || notice.createdAt <= format(endDate, "yyyy-MM-dd");
+    return matchesType && matchesTitle && matchesStartDate && matchesEndDate;
+  });
 
   const handleCreate = () => {
     setSelectedNotice(null);
-    setFormData({ title: "", content: "", type: "공지" });
+    setFormData({
+      title: "",
+      content: "",
+      type: "공지",
+      isScheduled: false,
+      scheduledAt: "",
+      images: [],
+      attachments: [],
+    });
     setEditModalOpen(true);
   };
 
   const handleEdit = (notice: Notice) => {
     setSelectedNotice(notice);
-    setFormData({ title: notice.title, content: notice.content, type: notice.type });
+    setFormData({
+      title: notice.title,
+      content: notice.content,
+      type: notice.type,
+      isScheduled: !!notice.scheduledAt,
+      scheduledAt: notice.scheduledAt || "",
+      images: notice.images || [],
+      attachments: notice.attachments || [],
+    });
     setEditModalOpen(true);
   };
 
@@ -71,12 +128,46 @@ const BONoticeList = () => {
     );
   };
 
+  const handleAddImage = () => {
+    // Mock image upload
+    const mockImageUrl = `/placeholder.svg?${Date.now()}`;
+    setFormData((prev) => ({ ...prev, images: [...prev.images, mockImageUrl] }));
+  };
+
+  const handleRemoveImage = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleAddAttachment = () => {
+    // Mock file upload
+    const mockFile = { name: `첨부파일_${Date.now()}.pdf`, url: "#" };
+    setFormData((prev) => ({ ...prev, attachments: [...prev.attachments, mockFile] }));
+  };
+
+  const handleRemoveAttachment = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      attachments: prev.attachments.filter((_, i) => i !== index),
+    }));
+  };
+
   const handleSave = () => {
     if (selectedNotice) {
       setNotices((prev) =>
         prev.map((n) =>
           n.id === selectedNotice.id
-            ? { ...n, title: formData.title, content: formData.content, type: formData.type }
+            ? {
+                ...n,
+                title: formData.title,
+                content: formData.content,
+                type: formData.type,
+                scheduledAt: formData.isScheduled ? formData.scheduledAt : undefined,
+                images: formData.images,
+                attachments: formData.attachments,
+              }
             : n
         )
       );
@@ -86,9 +177,12 @@ const BONoticeList = () => {
         title: formData.title,
         content: formData.content,
         type: formData.type,
-        isVisible: true,
+        isVisible: !formData.isScheduled,
         createdAt: new Date().toISOString().split("T")[0],
         views: 0,
+        scheduledAt: formData.isScheduled ? formData.scheduledAt : undefined,
+        images: formData.images,
+        attachments: formData.attachments,
       };
       setNotices((prev) => [newNotice, ...prev]);
     }
@@ -113,8 +207,84 @@ const BONoticeList = () => {
           </Button>
         </div>
 
+        {/* Search Filters */}
+        <Card className="p-4">
+          <div className="flex flex-wrap gap-4 items-end">
+            <div className="w-[150px]">
+              <label className="text-sm font-medium text-muted-foreground mb-1 block">유형</label>
+              <Select value={searchType} onValueChange={setSearchType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="전체">전체</SelectItem>
+                  <SelectItem value="공지">공지</SelectItem>
+                  <SelectItem value="이벤트">이벤트</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-sm font-medium text-muted-foreground mb-1 block">제목</label>
+              <Input
+                placeholder="제목으로 검색"
+                value={searchTitle}
+                onChange={(e) => setSearchTitle(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-muted-foreground mb-1 block">작성일</label>
+              <div className="flex gap-2 items-center">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" className="w-[130px] justify-start text-left font-normal">
+                      <Calendar className="mr-2 h-4 w-4" />
+                      {startDate ? format(startDate, "yyyy-MM-dd") : "시작일"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={startDate}
+                      onSelect={setStartDate}
+                      className="pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
+                <span className="text-muted-foreground">~</span>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" className="w-[130px] justify-start text-left font-normal">
+                      <Calendar className="mr-2 h-4 w-4" />
+                      {endDate ? format(endDate, "yyyy-MM-dd") : "종료일"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      mode="single"
+                      selected={endDate}
+                      onSelect={setEndDate}
+                      className="pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSearchType("전체");
+                setSearchTitle("");
+                setStartDate(undefined);
+                setEndDate(undefined);
+              }}
+            >
+              초기화
+            </Button>
+          </div>
+        </Card>
+
         <div className="text-sm text-muted-foreground">
-          총 <strong className="text-foreground">{notices.length}</strong> 건
+          총 <strong className="text-foreground">{filteredNotices.length}</strong> 건
         </div>
 
         <Card className="bg-card overflow-hidden">
@@ -126,13 +296,14 @@ const BONoticeList = () => {
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">유형</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">제목</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">작성일</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">예약</th>
                   <th className="text-right py-3 px-4 font-medium text-muted-foreground">조회수</th>
                   <th className="text-center py-3 px-4 font-medium text-muted-foreground">노출</th>
                   <th className="text-center py-3 px-4 font-medium text-muted-foreground">관리</th>
                 </tr>
               </thead>
               <tbody>
-                {notices.map((notice) => (
+                {filteredNotices.map((notice) => (
                   <tr key={notice.id} className="border-b border-border/50 hover:bg-muted/30">
                     <td className="py-3 px-4">{notice.id}</td>
                     <td className="py-3 px-4">
@@ -146,6 +317,13 @@ const BONoticeList = () => {
                     </td>
                     <td className="py-3 px-4 font-medium max-w-[300px] truncate">{notice.title}</td>
                     <td className="py-3 px-4 text-muted-foreground">{notice.createdAt}</td>
+                    <td className="py-3 px-4 text-muted-foreground">
+                      {notice.scheduledAt ? (
+                        <span className="text-blue-500">{notice.scheduledAt}</span>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
                     <td className="py-3 px-4 text-right">{notice.views}</td>
                     <td className="py-3 px-4 text-center">
                       <Switch
@@ -172,7 +350,7 @@ const BONoticeList = () => {
 
         {/* Edit/Create Modal */}
         <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-          <DialogContent>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{selectedNotice ? "공지사항 수정" : "새 공지사항"}</DialogTitle>
             </DialogHeader>
@@ -210,6 +388,98 @@ const BONoticeList = () => {
                   placeholder="공지사항 내용"
                   className="mt-1 min-h-[200px]"
                 />
+              </div>
+
+              {/* Schedule Upload */}
+              <div className="border rounded-lg p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="schedule"
+                    checked={formData.isScheduled}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, isScheduled: checked as boolean })
+                    }
+                  />
+                  <label htmlFor="schedule" className="text-sm font-medium cursor-pointer">
+                    업로드 예약
+                  </label>
+                </div>
+                {formData.isScheduled && (
+                  <div>
+                    <label className="text-sm text-muted-foreground">예약 일시</label>
+                    <Input
+                      type="datetime-local"
+                      value={formData.scheduledAt}
+                      onChange={(e) => setFormData({ ...formData, scheduledAt: e.target.value })}
+                      className="mt-1 w-[250px]"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Image Upload */}
+              <div className="border rounded-lg p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium flex items-center gap-2">
+                    <Image className="h-4 w-4" />
+                    이미지 첨부
+                  </label>
+                  <Button variant="outline" size="sm" onClick={handleAddImage}>
+                    <Upload className="h-4 w-4 mr-1" />
+                    이미지 추가
+                  </Button>
+                </div>
+                {formData.images.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {formData.images.map((img, index) => (
+                      <div key={index} className="relative group">
+                        <img
+                          src={img}
+                          alt={`첨부 이미지 ${index + 1}`}
+                          className="w-20 h-20 object-cover rounded border"
+                        />
+                        <button
+                          onClick={() => handleRemoveImage(index)}
+                          className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* File Attachment */}
+              <div className="border rounded-lg p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium flex items-center gap-2">
+                    <Paperclip className="h-4 w-4" />
+                    첨부파일
+                  </label>
+                  <Button variant="outline" size="sm" onClick={handleAddAttachment}>
+                    <Upload className="h-4 w-4 mr-1" />
+                    파일 추가
+                  </Button>
+                </div>
+                {formData.attachments.length > 0 && (
+                  <div className="space-y-2">
+                    {formData.attachments.map((file, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between bg-muted/50 rounded px-3 py-2"
+                      >
+                        <span className="text-sm">{file.name}</span>
+                        <button
+                          onClick={() => handleRemoveAttachment(index)}
+                          className="text-destructive hover:text-destructive/80"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
             <DialogFooter>
