@@ -489,18 +489,18 @@ const BOPopupList = () => {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium">시작일</label>
+                  <label className="text-sm font-medium">시작일시</label>
                   <Input
-                    type="date"
+                    type="datetime-local"
                     value={formData.startDate}
                     onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                     className="mt-1"
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">종료일</label>
+                  <label className="text-sm font-medium">종료일시</label>
                   <Input
-                    type="date"
+                    type="datetime-local"
                     value={formData.endDate}
                     onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                     className="mt-1"

@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Plus, Pencil, Trash2, Calendar, Upload, Paperclip, X, Image } from "lucide-react";
+import { Plus, Pencil, Trash2, Calendar, Upload, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,19 +44,19 @@ interface Notice {
   title: string;
   content: string;
   type: "공지" | "이벤트";
+  author: string;
   isVisible: boolean;
   createdAt: string;
   views: number;
   scheduledAt?: string;
-  images?: string[];
   attachments?: { name: string; url: string }[];
 }
 
 const mockNotices: Notice[] = [
-  { id: 1, title: "웰컴록 서비스 업데이트 안내", content: "새로운 기능이 추가되었습니다...", type: "공지", isVisible: true, createdAt: "2025-12-15", views: 234 },
-  { id: 2, title: "연말 할인 이벤트", content: "12월 한달간 전 플랜 20% 할인...", type: "이벤트", isVisible: true, createdAt: "2025-12-10", views: 567 },
-  { id: 3, title: "서버 점검 안내", content: "12월 20일 새벽 2시-4시 서버 점검...", type: "공지", isVisible: true, createdAt: "2025-12-08", views: 123 },
-  { id: 4, title: "신규 회원 웰컴 쿠폰", content: "신규 가입 시 10,000원 할인 쿠폰 제공...", type: "이벤트", isVisible: false, createdAt: "2025-11-01", views: 890 },
+  { id: 1, title: "웰컴록 서비스 업데이트 안내", content: "새로운 기능이 추가되었습니다...", type: "공지", author: "관리자", isVisible: true, createdAt: "2025-12-15", views: 234 },
+  { id: 2, title: "연말 할인 이벤트", content: "12월 한달간 전 플랜 20% 할인...", type: "이벤트", author: "마케팅팀", isVisible: true, createdAt: "2025-12-10", views: 567 },
+  { id: 3, title: "서버 점검 안내", content: "12월 20일 새벽 2시-4시 서버 점검...", type: "공지", author: "기술팀", isVisible: true, createdAt: "2025-12-08", views: 123 },
+  { id: 4, title: "신규 회원 웰컴 쿠폰", content: "신규 가입 시 10,000원 할인 쿠폰 제공...", type: "이벤트", author: "마케팅팀", isVisible: false, createdAt: "2025-11-01", views: 890 },
 ];
 
 const BONoticeList = () => {
@@ -68,9 +68,9 @@ const BONoticeList = () => {
     title: "",
     content: "",
     type: "공지" as "공지" | "이벤트",
+    author: "",
     isScheduled: false,
     scheduledAt: "",
-    images: [] as string[],
     attachments: [] as { name: string; url: string }[],
   });
 
@@ -98,9 +98,9 @@ const BONoticeList = () => {
       title: "",
       content: "",
       type: "공지",
+      author: "",
       isScheduled: false,
       scheduledAt: "",
-      images: [],
       attachments: [],
     });
     setEditModalOpen(true);
@@ -112,9 +112,9 @@ const BONoticeList = () => {
       title: notice.title,
       content: notice.content,
       type: notice.type,
+      author: notice.author,
       isScheduled: !!notice.scheduledAt,
       scheduledAt: notice.scheduledAt || "",
-      images: notice.images || [],
       attachments: notice.attachments || [],
     });
     setEditModalOpen(true);
@@ -330,6 +330,7 @@ const BONoticeList = () => {
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">ID</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">유형</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">제목</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">작성자</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">작성일</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">예약</th>
                   <th className="text-right py-3 px-4 font-medium text-muted-foreground">조회수</th>
@@ -351,6 +352,7 @@ const BONoticeList = () => {
                       </span>
                     </td>
                     <td className="py-3 px-4 font-medium max-w-[300px] truncate">{notice.title}</td>
+                    <td className="py-3 px-4 text-muted-foreground">{notice.author}</td>
                     <td className="py-3 px-4 text-muted-foreground">{notice.createdAt}</td>
                     <td className="py-3 px-4 text-muted-foreground">
                       {notice.scheduledAt ? (
@@ -470,43 +472,15 @@ const BONoticeList = () => {
                 )}
               </div>
 
-              {/* Image Upload */}
-              <div className="border rounded-lg p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium flex items-center gap-2">
-                    <Image className="h-4 w-4" />
-                    이미지 첨부
-                  </label>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => imageInputRef.current?.click()}
-                  >
-                    <Upload className="h-4 w-4 mr-1" />
-                    이미지 추가
-                  </Button>
-                </div>
-                {formData.images.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {formData.images.map((img, index) => (
-                      <div key={index} className="relative group">
-                        <img
-                          src={img}
-                          alt={`첨부 이미지 ${index + 1}`}
-                          className="w-20 h-20 object-cover rounded border"
-                        />
-                        <button
-                          onClick={() => handleRemoveImage(index)}
-                          className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
+              {/* Author */}
+              <div>
+                <label className="text-sm font-medium">작성자</label>
+                <Input
+                  value={formData.author}
+                  onChange={(e) => setFormData({ ...formData, author: e.target.value })}
+                  placeholder="작성자명"
+                  className="mt-1"
+                />
               {/* File Attachments */}
               <div className="border rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between">

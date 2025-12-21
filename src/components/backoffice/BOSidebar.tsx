@@ -59,6 +59,7 @@ const menuItems: MenuItem[] = [
       { label: "공지사항 관리", href: "/backoffice/notices" },
       { label: "팝업 관리", href: "/backoffice/popups" },
       { label: "FAQ 관리", href: "/backoffice/faqs" },
+      { label: "쿠폰 관리", href: "/backoffice/coupons" },
     ],
   },
   {
