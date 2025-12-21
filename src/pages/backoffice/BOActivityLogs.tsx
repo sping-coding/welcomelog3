@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -11,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toast } from "@/hooks/use-toast";
 import BOLayout from "@/components/backoffice/BOLayout";
 
 interface ActivityLog {
@@ -18,9 +20,10 @@ interface ActivityLog {
   adminName: string;
   adminEmail: string;
   actionType: "로그인" | "회원정보조회" | "마스킹해제" | "로그아웃";
-  targetInfo: string;
+  menu: string;
+  targetMember: string;
+  personalInfoType: string;
   ipAddress: string;
-  userAgent: string;
   timestamp: string;
 }
 
@@ -30,9 +33,10 @@ const mockActivityLogs: ActivityLog[] = [
     adminName: "관리자",
     adminEmail: "admin@welcomelog.com",
     actionType: "로그인",
-    targetInfo: "-",
+    menu: "-",
+    targetMember: "-",
+    personalInfoType: "-",
     ipAddress: "192.168.1.100",
-    userAgent: "Chrome 120.0.0.0",
     timestamp: "2025-12-21 09:30:15",
   },
   {
@@ -40,9 +44,10 @@ const mockActivityLogs: ActivityLog[] = [
     adminName: "관리자",
     adminEmail: "admin@welcomelog.com",
     actionType: "회원정보조회",
-    targetInfo: "김철수 (user001)",
+    menu: "회원관리",
+    targetMember: "김철수 (user001)",
+    personalInfoType: "-",
     ipAddress: "192.168.1.100",
-    userAgent: "Chrome 120.0.0.0",
     timestamp: "2025-12-21 09:32:45",
   },
   {
@@ -50,9 +55,10 @@ const mockActivityLogs: ActivityLog[] = [
     adminName: "관리자",
     adminEmail: "admin@welcomelog.com",
     actionType: "마스킹해제",
-    targetInfo: "김철수 (user001) - 휴대폰번호",
+    menu: "회원관리",
+    targetMember: "김철수 (user001)",
+    personalInfoType: "휴대폰번호",
     ipAddress: "192.168.1.100",
-    userAgent: "Chrome 120.0.0.0",
     timestamp: "2025-12-21 09:33:02",
   },
   {
@@ -60,9 +66,10 @@ const mockActivityLogs: ActivityLog[] = [
     adminName: "김운영",
     adminEmail: "operator@welcomelog.com",
     actionType: "로그인",
-    targetInfo: "-",
+    menu: "-",
+    targetMember: "-",
+    personalInfoType: "-",
     ipAddress: "192.168.1.150",
-    userAgent: "Safari 17.2",
     timestamp: "2025-12-21 10:15:30",
   },
   {
@@ -70,39 +77,54 @@ const mockActivityLogs: ActivityLog[] = [
     adminName: "김운영",
     adminEmail: "operator@welcomelog.com",
     actionType: "회원정보조회",
-    targetInfo: "이영희 (user025)",
+    menu: "회원관리",
+    targetMember: "이영희 (user025)",
+    personalInfoType: "-",
     ipAddress: "192.168.1.150",
-    userAgent: "Safari 17.2",
     timestamp: "2025-12-21 10:18:22",
   },
   {
     id: 6,
     adminName: "관리자",
     adminEmail: "admin@welcomelog.com",
-    actionType: "회원정보조회",
-    targetInfo: "박지민 (user042)",
+    actionType: "마스킹해제",
+    menu: "회원관리",
+    targetMember: "이영희 (user025)",
+    personalInfoType: "이메일",
     ipAddress: "192.168.1.100",
-    userAgent: "Chrome 120.0.0.0",
-    timestamp: "2025-12-21 11:05:10",
+    timestamp: "2025-12-21 10:25:00",
   },
   {
     id: 7,
-    adminName: "이상담",
-    adminEmail: "cs@welcomelog.com",
-    actionType: "로그인",
-    targetInfo: "-",
-    ipAddress: "192.168.1.200",
-    userAgent: "Firefox 121.0",
-    timestamp: "2025-12-21 13:00:05",
+    adminName: "관리자",
+    adminEmail: "admin@welcomelog.com",
+    actionType: "회원정보조회",
+    menu: "회원관리",
+    targetMember: "박지민 (user042)",
+    personalInfoType: "-",
+    ipAddress: "192.168.1.100",
+    timestamp: "2025-12-21 11:05:10",
   },
   {
     id: 8,
+    adminName: "이상담",
+    adminEmail: "cs@welcomelog.com",
+    actionType: "로그인",
+    menu: "-",
+    targetMember: "-",
+    personalInfoType: "-",
+    ipAddress: "192.168.1.200",
+    timestamp: "2025-12-21 13:00:05",
+  },
+  {
+    id: 9,
     adminName: "관리자",
     adminEmail: "admin@welcomelog.com",
     actionType: "로그아웃",
-    targetInfo: "-",
+    menu: "-",
+    targetMember: "-",
+    personalInfoType: "-",
     ipAddress: "192.168.1.100",
-    userAgent: "Chrome 120.0.0.0",
     timestamp: "2025-12-21 18:30:00",
   },
 ];
@@ -111,18 +133,44 @@ const BOActivityLogs = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [actionFilter, setActionFilter] = useState("all");
   const [adminFilter, setAdminFilter] = useState("all");
+  const [selectedRows, setSelectedRows] = useState<number[]>([]);
 
   const filteredLogs = mockActivityLogs.filter((log) => {
     const matchesSearch =
       searchQuery === "" ||
       log.adminName.includes(searchQuery) ||
-      log.targetInfo.includes(searchQuery);
+      log.targetMember.includes(searchQuery);
 
     const matchesAction = actionFilter === "all" || log.actionType === actionFilter;
     const matchesAdmin = adminFilter === "all" || log.adminEmail === adminFilter;
 
     return matchesSearch && matchesAction && matchesAdmin;
   });
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedRows(filteredLogs.map((log) => log.id));
+    } else {
+      setSelectedRows([]);
+    }
+  };
+
+  const handleSelectRow = (id: number, checked: boolean) => {
+    if (checked) {
+      setSelectedRows([...selectedRows, id]);
+    } else {
+      setSelectedRows(selectedRows.filter((rowId) => rowId !== id));
+    }
+  };
+
+  const handleExcelDownload = () => {
+    if (selectedRows.length === 0) {
+      toast({ title: "다운로드할 항목을 선택해주세요.", variant: "destructive" });
+      return;
+    }
+    toast({ title: `${selectedRows.length}건의 로그를 엑셀로 다운로드합니다.` });
+    // Actual download logic here
+  };
 
   const getActionBadgeStyle = (actionType: string) => {
     switch (actionType) {
@@ -153,6 +201,7 @@ const BOActivityLogs = () => {
   };
 
   const uniqueAdmins = [...new Set(mockActivityLogs.map((log) => log.adminEmail))];
+  const isAllSelected = filteredLogs.length > 0 && selectedRows.length === filteredLogs.length;
 
   return (
     <BOLayout breadcrumb={["보안 관리", "행위로그"]}>
@@ -164,9 +213,9 @@ const BOActivityLogs = () => {
               관리자 접속 이력 및 회원 정보 조회 기록을 확인할 수 있습니다.
             </p>
           </div>
-          <Button variant="outline" className="gap-2">
+          <Button variant="outline" className="gap-2" onClick={handleExcelDownload}>
             <Download className="h-4 w-4" />
-            엑셀 다운로드
+            엑셀 다운로드 {selectedRows.length > 0 && `(${selectedRows.length})`}
           </Button>
         </div>
 
@@ -221,6 +270,11 @@ const BOActivityLogs = () => {
         {/* Results Count */}
         <div className="text-sm text-muted-foreground">
           총 <strong className="text-foreground">{filteredLogs.length}</strong> 건
+          {selectedRows.length > 0 && (
+            <span className="ml-2">
+              (<strong className="text-foreground">{selectedRows.length}</strong> 건 선택됨)
+            </span>
+          )}
         </div>
 
         {/* Table */}
@@ -229,19 +283,32 @@ const BOActivityLogs = () => {
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
                 <tr className="border-b border-border">
+                  <th className="py-3 px-4 w-12">
+                    <Checkbox
+                      checked={isAllSelected}
+                      onCheckedChange={handleSelectAll}
+                    />
+                  </th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">ID</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">관리자</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">이메일</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">행위 유형</th>
-                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">대상 정보</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">메뉴</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">대상 회원</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">개인정보</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">IP 주소</th>
-                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">브라우저</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">일시</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredLogs.map((log) => (
                   <tr key={log.id} className="border-b border-border/50 hover:bg-muted/30">
+                    <td className="py-3 px-4">
+                      <Checkbox
+                        checked={selectedRows.includes(log.id)}
+                        onCheckedChange={(checked) => handleSelectRow(log.id, checked as boolean)}
+                      />
+                    </td>
                     <td className="py-3 px-4">{log.id}</td>
                     <td className="py-3 px-4 font-medium">{log.adminName}</td>
                     <td className="py-3 px-4 text-muted-foreground">{log.adminEmail}</td>
@@ -251,11 +318,12 @@ const BOActivityLogs = () => {
                         {log.actionType}
                       </Badge>
                     </td>
-                    <td className="py-3 px-4">{log.targetInfo}</td>
+                    <td className="py-3 px-4">{log.menu}</td>
+                    <td className="py-3 px-4">{log.targetMember}</td>
+                    <td className="py-3 px-4">{log.personalInfoType}</td>
                     <td className="py-3 px-4 text-muted-foreground font-mono text-xs">
                       {log.ipAddress}
                     </td>
-                    <td className="py-3 px-4 text-muted-foreground text-xs">{log.userAgent}</td>
                     <td className="py-3 px-4 text-muted-foreground">{log.timestamp}</td>
                   </tr>
                 ))}

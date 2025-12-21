@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Search, Plus, Edit, Trash2, Eye } from "lucide-react";
+import { Search, Plus, Edit, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -14,15 +15,12 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import BOLayout from "@/components/backoffice/BOLayout";
@@ -47,6 +45,13 @@ const allMenus = [
   { id: "contents", label: "콘텐츠 관리" },
   { id: "support", label: "고객지원" },
   { id: "security", label: "보안 관리" },
+];
+
+const deleteReasons = [
+  { value: "test_account", label: "테스트 계정 삭제" },
+  { value: "resignation", label: "퇴사" },
+  { value: "re_register", label: "재등록 예정" },
+  { value: "other", label: "기타" },
 ];
 
 const mockUsers: BOUser[] = [
@@ -100,6 +105,10 @@ const BOSecurityUsers = () => {
   const [formRole, setFormRole] = useState("");
   const [formCanUnmask, setFormCanUnmask] = useState(false);
   const [formMenus, setFormMenus] = useState<string[]>([]);
+  
+  // Delete reason state
+  const [deleteReason, setDeleteReason] = useState("");
+  const [deleteReasonDetail, setDeleteReasonDetail] = useState("");
 
   const filteredUsers = users.filter((user) =>
     user.name.includes(searchQuery) || user.email.includes(searchQuery)
@@ -132,6 +141,8 @@ const BOSecurityUsers = () => {
 
   const handleDeleteUser = (user: BOUser) => {
     setSelectedUser(user);
+    setDeleteReason("");
+    setDeleteReasonDetail("");
     setIsDeleteDialogOpen(true);
   };
 
@@ -140,6 +151,16 @@ const BOSecurityUsers = () => {
       prev.includes(menuId) ? prev.filter((m) => m !== menuId) : [...prev, menuId]
     );
   };
+
+  const handleSelectAllMenus = (checked: boolean) => {
+    if (checked) {
+      setFormMenus(allMenus.map((m) => m.id));
+    } else {
+      setFormMenus([]);
+    }
+  };
+
+  const isAllMenusSelected = formMenus.length === allMenus.length;
 
   const handleSubmitAdd = () => {
     const newUser: BOUser = {
@@ -180,6 +201,14 @@ const BOSecurityUsers = () => {
 
   const handleConfirmDelete = () => {
     if (!selectedUser) return;
+    if (!deleteReason) {
+      toast({ title: "삭제 사유를 선택해주세요.", variant: "destructive" });
+      return;
+    }
+    if (deleteReason === "other" && !deleteReasonDetail.trim()) {
+      toast({ title: "기타 사유를 입력해주세요.", variant: "destructive" });
+      return;
+    }
     setUsers(users.filter((u) => u.id !== selectedUser.id));
     setIsDeleteDialogOpen(false);
     toast({ title: "사용자가 삭제되었습니다." });
@@ -225,7 +254,19 @@ const BOSecurityUsers = () => {
       </div>
       
       <div className="space-y-3 pt-4 border-t">
-        <Label className="text-base font-medium">접근 가능 메뉴</Label>
+        <div className="flex items-center justify-between">
+          <Label className="text-base font-medium">접근 가능 메뉴</Label>
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="select-all-menus"
+              checked={isAllMenusSelected}
+              onCheckedChange={handleSelectAllMenus}
+            />
+            <Label htmlFor="select-all-menus" className="font-normal cursor-pointer text-sm">
+              전체 선택
+            </Label>
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           {allMenus.map((menu) => (
             <div key={menu.id} className="flex items-center space-x-2">
@@ -392,21 +433,53 @@ const BOSecurityUsers = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>사용자 삭제</AlertDialogTitle>
-            <AlertDialogDescription>
-              '{selectedUser?.name}' 사용자를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>취소</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmDelete}>삭제</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Delete Confirmation with Reason */}
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>사용자 삭제</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className="text-sm text-muted-foreground">
+              '{selectedUser?.name}' 사용자를 삭제하시겠습니까?
+            </p>
+            <div className="space-y-2">
+              <Label>삭제 사유 <span className="text-destructive">*</span></Label>
+              <Select value={deleteReason} onValueChange={setDeleteReason}>
+                <SelectTrigger>
+                  <SelectValue placeholder="삭제 사유 선택" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover">
+                  {deleteReasons.map((reason) => (
+                    <SelectItem key={reason.value} value={reason.value}>
+                      {reason.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {deleteReason === "other" && (
+              <div className="space-y-2">
+                <Label>상세 사유 <span className="text-destructive">*</span></Label>
+                <Textarea
+                  value={deleteReasonDetail}
+                  onChange={(e) => setDeleteReasonDetail(e.target.value)}
+                  placeholder="삭제 사유를 입력해주세요."
+                  rows={3}
+                />
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
+              취소
+            </Button>
+            <Button variant="destructive" onClick={handleConfirmDelete}>
+              삭제
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </BOLayout>
   );
 };

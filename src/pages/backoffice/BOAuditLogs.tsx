@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -11,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toast } from "@/hooks/use-toast";
 import BOLayout from "@/components/backoffice/BOLayout";
 
 interface AuditLog {
@@ -110,6 +112,7 @@ const mockAuditLogs: AuditLog[] = [
 const BOAuditLogs = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [actionFilter, setActionFilter] = useState("all");
+  const [selectedRows, setSelectedRows] = useState<number[]>([]);
 
   const filteredLogs = mockAuditLogs.filter((log) => {
     const matchesSearch =
@@ -122,6 +125,31 @@ const BOAuditLogs = () => {
 
     return matchesSearch && matchesAction;
   });
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedRows(filteredLogs.map((log) => log.id));
+    } else {
+      setSelectedRows([]);
+    }
+  };
+
+  const handleSelectRow = (id: number, checked: boolean) => {
+    if (checked) {
+      setSelectedRows([...selectedRows, id]);
+    } else {
+      setSelectedRows(selectedRows.filter((rowId) => rowId !== id));
+    }
+  };
+
+  const handleExcelDownload = () => {
+    if (selectedRows.length === 0) {
+      toast({ title: "다운로드할 항목을 선택해주세요.", variant: "destructive" });
+      return;
+    }
+    toast({ title: `${selectedRows.length}건의 로그를 엑셀로 다운로드합니다.` });
+    // Actual download logic here
+  };
 
   const getActionBadgeStyle = (actionType: string) => {
     switch (actionType) {
@@ -156,6 +184,8 @@ const BOAuditLogs = () => {
     }
   };
 
+  const isAllSelected = filteredLogs.length > 0 && selectedRows.length === filteredLogs.length;
+
   return (
     <BOLayout breadcrumb={["보안 관리", "감사로그"]}>
       <div className="space-y-6">
@@ -166,9 +196,9 @@ const BOAuditLogs = () => {
               BO 사용자 관리에서 수행된 모든 변경 사항을 기록합니다.
             </p>
           </div>
-          <Button variant="outline" className="gap-2">
+          <Button variant="outline" className="gap-2" onClick={handleExcelDownload}>
             <Download className="h-4 w-4" />
-            엑셀 다운로드
+            엑셀 다운로드 {selectedRows.length > 0 && `(${selectedRows.length})`}
           </Button>
         </div>
 
@@ -209,6 +239,11 @@ const BOAuditLogs = () => {
         {/* Results Count */}
         <div className="text-sm text-muted-foreground">
           총 <strong className="text-foreground">{filteredLogs.length}</strong> 건
+          {selectedRows.length > 0 && (
+            <span className="ml-2">
+              (<strong className="text-foreground">{selectedRows.length}</strong> 건 선택됨)
+            </span>
+          )}
         </div>
 
         {/* Table */}
@@ -217,6 +252,12 @@ const BOAuditLogs = () => {
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
                 <tr className="border-b border-border">
+                  <th className="py-3 px-4 w-12">
+                    <Checkbox
+                      checked={isAllSelected}
+                      onCheckedChange={handleSelectAll}
+                    />
+                  </th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">ID</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">수행자</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">행위 유형</th>
@@ -229,6 +270,12 @@ const BOAuditLogs = () => {
               <tbody>
                 {filteredLogs.map((log) => (
                   <tr key={log.id} className="border-b border-border/50 hover:bg-muted/30">
+                    <td className="py-3 px-4">
+                      <Checkbox
+                        checked={selectedRows.includes(log.id)}
+                        onCheckedChange={(checked) => handleSelectRow(log.id, checked as boolean)}
+                      />
+                    </td>
                     <td className="py-3 px-4">{log.id}</td>
                     <td className="py-3 px-4">
                       <div>
