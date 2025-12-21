@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Plus, Pencil, Trash2, Calendar, Upload, Paperclip, X, Image } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -37,8 +36,8 @@ import {
 } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
-import { cn } from "@/lib/utils";
 import BOLayout from "@/components/backoffice/BOLayout";
+import RichTextEditor from "@/components/backoffice/RichTextEditor";
 
 interface Notice {
   id: number;
@@ -74,6 +73,10 @@ const BONoticeList = () => {
     images: [] as string[],
     attachments: [] as { name: string; url: string }[],
   });
+
+  // File input refs
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Search filters
   const [searchType, setSearchType] = useState("전체");
@@ -128,10 +131,26 @@ const BONoticeList = () => {
     );
   };
 
-  const handleAddImage = () => {
-    // Mock image upload
-    const mockImageUrl = `/placeholder.svg?${Date.now()}`;
-    setFormData((prev) => ({ ...prev, images: [...prev.images, mockImageUrl] }));
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files) {
+      Array.from(files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          if (event.target?.result) {
+            setFormData((prev) => ({
+              ...prev,
+              images: [...prev.images, event.target!.result as string],
+            }));
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    // Reset input
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
   };
 
   const handleRemoveImage = (index: number) => {
@@ -141,10 +160,26 @@ const BONoticeList = () => {
     }));
   };
 
-  const handleAddAttachment = () => {
-    // Mock file upload
-    const mockFile = { name: `첨부파일_${Date.now()}.pdf`, url: "#" };
-    setFormData((prev) => ({ ...prev, attachments: [...prev.attachments, mockFile] }));
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files) {
+      Array.from(files).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          if (event.target?.result) {
+            setFormData((prev) => ({
+              ...prev,
+              attachments: [...prev.attachments, { name: file.name, url: event.target!.result as string }],
+            }));
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   const handleRemoveAttachment = (index: number) => {
@@ -348,9 +383,26 @@ const BONoticeList = () => {
           </div>
         </Card>
 
+        {/* Hidden file inputs */}
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={handleImageUpload}
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          className="hidden"
+          onChange={handleFileUpload}
+        />
+
         {/* Edit/Create Modal */}
         <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{selectedNotice ? "공지사항 수정" : "새 공지사항"}</DialogTitle>
             </DialogHeader>
@@ -382,12 +434,13 @@ const BONoticeList = () => {
               </div>
               <div>
                 <label className="text-sm font-medium">내용</label>
-                <Textarea
-                  value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  placeholder="공지사항 내용"
-                  className="mt-1 min-h-[200px]"
-                />
+                <div className="mt-1">
+                  <RichTextEditor
+                    value={formData.content}
+                    onChange={(value) => setFormData({ ...formData, content: value })}
+                    placeholder="공지사항 내용을 입력하세요"
+                  />
+                </div>
               </div>
 
               {/* Schedule Upload */}
@@ -424,7 +477,11 @@ const BONoticeList = () => {
                     <Image className="h-4 w-4" />
                     이미지 첨부
                   </label>
-                  <Button variant="outline" size="sm" onClick={handleAddImage}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => imageInputRef.current?.click()}
+                  >
                     <Upload className="h-4 w-4 mr-1" />
                     이미지 추가
                   </Button>
@@ -440,7 +497,7 @@ const BONoticeList = () => {
                         />
                         <button
                           onClick={() => handleRemoveImage(index)}
-                          className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -450,14 +507,18 @@ const BONoticeList = () => {
                 )}
               </div>
 
-              {/* File Attachment */}
+              {/* File Attachments */}
               <div className="border rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-sm font-medium flex items-center gap-2">
                     <Paperclip className="h-4 w-4" />
                     첨부파일
                   </label>
-                  <Button variant="outline" size="sm" onClick={handleAddAttachment}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
                     <Upload className="h-4 w-4 mr-1" />
                     파일 추가
                   </Button>
@@ -467,9 +528,9 @@ const BONoticeList = () => {
                     {formData.attachments.map((file, index) => (
                       <div
                         key={index}
-                        className="flex items-center justify-between bg-muted/50 rounded px-3 py-2"
+                        className="flex items-center justify-between p-2 bg-muted rounded"
                       >
-                        <span className="text-sm">{file.name}</span>
+                        <span className="text-sm truncate max-w-[300px]">{file.name}</span>
                         <button
                           onClick={() => handleRemoveAttachment(index)}
                           className="text-destructive hover:text-destructive/80"
