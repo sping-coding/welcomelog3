@@ -551,6 +551,19 @@ const WelcomeLogDetailPage = () => {
                     {getStatusBadge(sampleWelcomeLog.status)}
                   </div>
                   <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
+                    <Badge 
+                      variant="outline" 
+                      className={cn(
+                        "mr-1",
+                        sampleWelcomeLog.planType === "free" && "bg-gray-100 text-gray-700 border-gray-300",
+                        sampleWelcomeLog.planType === "standard" && "bg-blue-100 text-blue-700 border-blue-300",
+                        sampleWelcomeLog.planType === "subscription" && "bg-purple-100 text-purple-700 border-purple-300"
+                      )}
+                    >
+                      {sampleWelcomeLog.planType === "free" && "무료 플랜"}
+                      {sampleWelcomeLog.planType === "standard" && "스탠다드 플랜"}
+                      {sampleWelcomeLog.planType === "subscription" && "구독 요금제"}
+                    </Badge>
                     <span className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
                       행사 시작일: {sampleWelcomeLog.eventDate}
