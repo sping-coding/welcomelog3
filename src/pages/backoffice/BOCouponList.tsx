@@ -260,7 +260,7 @@ const BOCouponList = () => {
   };
 
   return (
-    <BOLayout breadcrumb={["콘텐츠 관리", "쿠폰 관리"]}>
+    <BOLayout breadcrumb={["쿠폰 관리", "쿠폰 목록"]}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-foreground">쿠폰 관리</h1>

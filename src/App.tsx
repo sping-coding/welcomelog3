@@ -42,6 +42,7 @@ import BONoticeList from "./pages/backoffice/BONoticeList";
 import BOPopupList from "./pages/backoffice/BOPopupList";
 import BOFAQList from "./pages/backoffice/BOFAQList";
 import BOCouponList from "./pages/backoffice/BOCouponList";
+import BOCouponDistribution from "./pages/backoffice/BOCouponDistribution";
 import BOInquiryList from "./pages/backoffice/BOInquiryList";
 import BOSecurityUsers from "./pages/backoffice/BOSecurityUsers";
 import BOActivityLogs from "./pages/backoffice/BOActivityLogs";
@@ -94,6 +95,7 @@ const App = () => (
                 <Route path="/backoffice/popups" element={<BOPopupList />} />
                 <Route path="/backoffice/faqs" element={<BOFAQList />} />
                 <Route path="/backoffice/coupons" element={<BOCouponList />} />
+                <Route path="/backoffice/coupon-distribution" element={<BOCouponDistribution />} />
                 <Route path="/backoffice/inquiries" element={<BOInquiryList />} />
                 <Route path="/backoffice/security/users" element={<BOSecurityUsers />} />
                 <Route path="/backoffice/security/activity-logs" element={<BOActivityLogs />} />
