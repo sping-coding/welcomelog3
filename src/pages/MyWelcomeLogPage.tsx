@@ -99,6 +99,20 @@ const initialWelcomeLogs = [
     password: null,
     isTransferred: false,
   },
+  {
+    id: "6",
+    eventName: "2025 송년회",
+    startDate: "2025-01-15",
+    endDate: "2025-01-15",
+    status: "upcoming" as const, // 진행 예정
+    daysUntil: 25,
+    visitorCount: 0,
+    retentionDays: 30,
+    planType: "subscription" as const,
+    hasPassword: false,
+    password: null,
+    isTransferred: false,
+  },
 ];
 
 const getStatusBadge = (status: "upcoming" | "ongoing" | "completed", daysUntil: number) => {
