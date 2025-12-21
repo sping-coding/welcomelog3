@@ -31,55 +31,73 @@ import { useTransferMode } from "@/hooks/useTransferMode";
 const initialWelcomeLogs = [
   {
     id: "1",
-    eventName: "2024 송년회",
-    startDate: "2024-12-20",
-    endDate: "2024-12-20",
-    status: "upcoming" as const, // 진행 준비중
-    daysUntil: 13,
-    visitorCount: 0,
-    retentionDays: 30, // 보관 기간 (일수), null이면 무제한
-    planType: "standard" as const, // 플랜 타입: standard, free, subscription
-    hasPassword: true,
-    password: "1234", // 실제로는 서버에서 관리
+    eventName: "권한 양도된 이벤트",
+    startDate: "2024-12-15",
+    endDate: "2024-12-15",
+    status: "completed" as const,
+    daysUntil: -6,
+    visitorCount: 89,
+    retentionDays: 30,
+    planType: "standard" as const,
+    hasPassword: false,
+    password: null,
+    isTransferred: true, // 권한 양도됨
   },
   {
     id: "2",
-    eventName: "신년 워크숍",
-    startDate: "2025-01-05",
-    endDate: "2025-01-07",
+    eventName: "비밀번호 보호 이벤트",
+    startDate: "2024-12-25",
+    endDate: "2024-12-25",
     status: "upcoming" as const,
-    daysUntil: 29,
+    daysUntil: 4,
     visitorCount: 0,
-    retentionDays: null, // 무제한
+    retentionDays: null,
     planType: "subscription" as const,
-    hasPassword: false,
-    password: null,
+    hasPassword: true,
+    password: "1234",
+    isTransferred: false,
   },
   {
     id: "3",
-    eventName: "팀 빌딩 데이",
-    startDate: "2024-12-07",
-    endDate: "2024-12-07",
+    eventName: "2024 크리스마스 파티",
+    startDate: "2024-12-21",
+    endDate: "2024-12-21",
     status: "ongoing" as const, // 진행중
     daysUntil: 0,
     visitorCount: 42,
     retentionDays: 15,
     planType: "free" as const,
-    hasPassword: true,
-    password: "5678",
+    hasPassword: false,
+    password: null,
+    isTransferred: false,
   },
   {
     id: "4",
+    eventName: "2025 신년 워크숍",
+    startDate: "2025-01-01",
+    endDate: "2025-01-02",
+    status: "upcoming" as const, // D-day (진행 예정)
+    daysUntil: 11,
+    visitorCount: 0,
+    retentionDays: 30,
+    planType: "standard" as const,
+    hasPassword: false,
+    password: null,
+    isTransferred: false,
+  },
+  {
+    id: "5",
     eventName: "가을 페스티벌",
     startDate: "2024-11-15",
     endDate: "2024-11-17",
     status: "completed" as const, // 진행 완료
-    daysUntil: -22,
+    daysUntil: -36,
     visitorCount: 156,
     retentionDays: 7,
     planType: "standard" as const,
     hasPassword: false,
     password: null,
+    isTransferred: false,
   },
 ];
 
@@ -123,7 +141,10 @@ const MyWelcomeLogPage = () => {
   const [passwordPurpose, setPasswordPurpose] = useState<"access" | "delete">("access");
 
   // 특정 웰컴록이 양도됨 (원래 소유자 입장)
-  const isTransferred = (logId: string) => transferredWelcomeLogs.includes(logId);
+  const isTransferred = (logId: string) => {
+    const log = welcomeLogs.find(l => l.id === logId);
+    return log?.isTransferred || transferredWelcomeLogs.includes(logId);
+  };
   
   // 특정 웰컴록이 양도받음 (새 소유자 입장 - 권한 양도 버튼 미노출용)
   const isReceived = (logId: string) => receivedWelcomeLogs.includes(logId);
