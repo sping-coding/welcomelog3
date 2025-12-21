@@ -1,65 +1,154 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, FileText, CreditCard, MessageSquare, TrendingUp, TrendingDown } from "lucide-react";
+import { Users, FileText, CreditCard, MessageSquare, TrendingUp, TrendingDown, Crown } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import BOLayout from "@/components/backoffice/BOLayout";
 
-const mockStats = [
-  {
-    title: "전체 회원",
-    value: "1,234",
-    change: "+12%",
-    trend: "up",
-    icon: Users,
-    description: "지난 달 대비",
-  },
-  {
-    title: "활성 웰컴록",
-    value: "567",
-    change: "+8%",
-    trend: "up",
-    icon: FileText,
-    description: "지난 달 대비",
-  },
-  {
-    title: "이번 달 매출",
-    value: "₩12,450,000",
-    change: "+23%",
-    trend: "up",
-    icon: CreditCard,
-    description: "지난 달 대비",
-  },
-  {
-    title: "미처리 문의",
-    value: "8",
-    change: "-3",
-    trend: "down",
-    icon: MessageSquare,
-    description: "어제 대비",
-  },
-];
-
-const recentMembers = [
-  { id: 1, name: "김*우", email: "kim****@naver.com", type: "일반", date: "2025-12-19 14:30" },
-  { id: 2, name: "이*진", email: "lee****@gmail.com", type: "구독", date: "2025-12-19 13:22" },
-  { id: 3, name: "박*현", email: "park****@daum.net", type: "일반", date: "2025-12-19 11:45" },
-  { id: 4, name: "최*영", email: "choi****@naver.com", type: "체험", date: "2025-12-19 10:15" },
-  { id: 5, name: "정*민", email: "jung****@gmail.com", type: "구독", date: "2025-12-19 09:30" },
-];
-
-const recentWelcomeLogs = [
-  { id: 1, name: "김우진 ♥ 이수아 결혼식", owner: "김*우", visitors: 234, date: "2025-12-28" },
-  { id: 2, name: "2025 신년 모임", owner: "이*진", visitors: 45, date: "2025-01-01" },
-  { id: 3, name: "박서준 돌잔치", owner: "박*현", visitors: 89, date: "2025-01-15" },
-  { id: 4, name: "최영희 칠순잔치", owner: "최*영", visitors: 156, date: "2025-02-10" },
-];
-
 const BODashboard = () => {
+  const [memberStatType, setMemberStatType] = useState<"total" | "thisMonth">("total");
+  const [subscriberStatType, setSubscriberStatType] = useState<"all" | "light" | "premium">("all");
+
+  const memberStats = {
+    total: { value: "1,234", change: "+12%", trend: "up" as const },
+    thisMonth: { value: "89", change: "+15%", trend: "up" as const },
+  };
+
+  const subscriberStats = {
+    all: { value: "456", change: "+18%", trend: "up" as const },
+    light: { value: "312", change: "+10%", trend: "up" as const },
+    premium: { value: "144", change: "+25%", trend: "up" as const },
+  };
+
+  const mockStats = [
+    {
+      title: "활성 웰컴록",
+      value: "567",
+      change: "+8%",
+      trend: "up" as const,
+      icon: FileText,
+      description: "지난 달 대비",
+    },
+    {
+      title: "이번 달 매출",
+      value: "₩12,450,000",
+      change: "+23%",
+      trend: "up" as const,
+      icon: CreditCard,
+      description: "지난 달 대비",
+    },
+    {
+      title: "미처리 문의",
+      value: "8",
+      change: "-3",
+      trend: "down" as const,
+      icon: MessageSquare,
+      description: "어제 대비",
+    },
+  ];
+
+  const recentMembers = [
+    { id: 1, name: "김우진", email: "kimwj@naver.com", type: "개인", date: "2025-12-19 14:30" },
+    { id: 2, name: "(주)이벤트플래닝", email: "contact@eventplanning.co.kr", type: "기업", date: "2025-12-19 13:22" },
+    { id: 3, name: "박서현", email: "parksh@daum.net", type: "개인", date: "2025-12-19 11:45" },
+    { id: 4, name: "웨딩홀마스터", email: "info@weddinghall.kr", type: "기업", date: "2025-12-19 10:15" },
+    { id: 5, name: "정민수", email: "jungms@gmail.com", type: "개인", date: "2025-12-19 09:30" },
+  ];
+
+  const recentWelcomeLogs = [
+    { id: 1, name: "김우진 ♥ 이수아 결혼식", owner: "김우진", visitors: 234, date: "2025-12-28" },
+    { id: 2, name: "2025 신년 모임", owner: "이진수", visitors: 45, date: "2025-01-01" },
+    { id: 3, name: "박서준 돌잔치", owner: "박서현", visitors: 89, date: "2025-01-15" },
+    { id: 4, name: "최영희 칠순잔치", owner: "최영수", visitors: 156, date: "2025-02-10" },
+  ];
+
+  const currentMemberStat = memberStats[memberStatType];
+  const currentSubscriberStat = subscriberStats[subscriberStatType];
+
   return (
     <BOLayout breadcrumb={["대시보드"]}>
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-foreground">대시보드</h1>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          {/* 회원 현황 Card */}
+          <Card className="bg-card">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <div className="flex items-center gap-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  회원 현황
+                </CardTitle>
+                <Select value={memberStatType} onValueChange={(v) => setMemberStatType(v as "total" | "thisMonth")}>
+                  <SelectTrigger className="h-6 w-auto px-2 text-xs border-none bg-muted/50">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover">
+                    <SelectItem value="total">전체</SelectItem>
+                    <SelectItem value="thisMonth">이번 달</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{currentMemberStat.value}</div>
+              <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                {currentMemberStat.trend === "up" ? (
+                  <TrendingUp className="h-3 w-3 text-green-500" />
+                ) : (
+                  <TrendingDown className="h-3 w-3 text-red-500" />
+                )}
+                <span className={currentMemberStat.trend === "up" ? "text-green-500" : "text-red-500"}>
+                  {currentMemberStat.change}
+                </span>
+                <span>지난 달 대비</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* 구독자 수 Card */}
+          <Card className="bg-card">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <div className="flex items-center gap-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">
+                  구독자 수
+                </CardTitle>
+                <Select value={subscriberStatType} onValueChange={(v) => setSubscriberStatType(v as "all" | "light" | "premium")}>
+                  <SelectTrigger className="h-6 w-auto px-2 text-xs border-none bg-muted/50">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover">
+                    <SelectItem value="all">전체</SelectItem>
+                    <SelectItem value="light">라이트</SelectItem>
+                    <SelectItem value="premium">프리미엄</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Crown className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{currentSubscriberStat.value}</div>
+              <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                {currentSubscriberStat.trend === "up" ? (
+                  <TrendingUp className="h-3 w-3 text-green-500" />
+                ) : (
+                  <TrendingDown className="h-3 w-3 text-red-500" />
+                )}
+                <span className={currentSubscriberStat.trend === "up" ? "text-green-500" : "text-red-500"}>
+                  {currentSubscriberStat.change}
+                </span>
+                <span>지난 달 대비</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Other Stats */}
           {mockStats.map((stat, index) => (
             <Card key={index} className="bg-card">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -111,10 +200,8 @@ const BODashboard = () => {
                         <td className="py-2 text-muted-foreground">{member.email}</td>
                         <td className="py-2">
                           <span className={`px-2 py-0.5 rounded text-xs ${
-                            member.type === "구독" 
-                              ? "bg-primary/10 text-primary" 
-                              : member.type === "체험"
-                              ? "bg-yellow-100 text-yellow-700"
+                            member.type === "기업" 
+                              ? "bg-blue-100 text-blue-700" 
                               : "bg-muted text-muted-foreground"
                           }`}>
                             {member.type}

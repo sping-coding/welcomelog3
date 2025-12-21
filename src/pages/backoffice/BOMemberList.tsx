@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, RefreshCw, Filter, Eye } from "lucide-react";
+import { Search, RefreshCw, Filter, Eye, RotateCcw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,7 +16,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
 import BOLayout from "@/components/backoffice/BOLayout";
 
 interface Member {
@@ -24,28 +35,87 @@ interface Member {
   memberNo: string;
   name: string;
   email: string;
-  memberType: "일반" | "구독" | "체험" | "비회원";
+  memberType: "개인" | "기업";
+  subscriptionStatus: "일반" | "구독";
+  subscriptionPlan: "없음" | "라이트" | "프리미엄";
   status: "활성" | "휴면" | "탈퇴";
   phone: string;
   joinDate: string;
   welcomeLogCount: number;
 }
 
+interface WelcomeLog {
+  id: number;
+  name: string;
+  eventDate: string;
+  status: "활성" | "종료" | "임시저장";
+  visitors: number;
+  createdAt: string;
+  price: number;
+}
+
+interface Subscription {
+  id: number;
+  plan: string;
+  startDate: string;
+  endDate: string;
+  status: "활성" | "해지예정" | "만료";
+  paymentMethod: string;
+  monthlyPrice: number;
+}
+
+interface Activity {
+  id: number;
+  type: string;
+  description: string;
+  date: string;
+  ip: string;
+}
+
 const mockMembers: Member[] = [
-  { id: 1, memberNo: "1037197650", name: "이 *우", email: "kim****@naver.com", memberType: "구독", status: "활성", phone: "010****5131", joinDate: "2025-12-11 13:07", welcomeLogCount: 3 },
-  { id: 2, memberNo: "1047191874", name: "이 **소비자", email: "lee****@gmail.com", memberType: "일반", status: "활성", phone: "010****2345", joinDate: "2025-12-02 14:22", welcomeLogCount: 1 },
-  { id: 3, memberNo: "1057186098", name: "백 *훈", email: "baek****@daum.net", memberType: "구독", status: "활성", phone: "010****3456", joinDate: "2025-12-02 12:35", welcomeLogCount: 5 },
-  { id: 4, memberNo: "1067180322", name: "이 **소비자사업자", email: "park****@naver.com", memberType: "일반", status: "휴면", phone: "010****4567", joinDate: "2025-11-28 11:20", welcomeLogCount: 0 },
-  { id: 5, memberNo: "1077174546", name: "백 *훈", email: "jung****@gmail.com", memberType: "체험", status: "활성", phone: "010****5678", joinDate: "2025-12-01 15:55", welcomeLogCount: 1 },
+  { id: 1, memberNo: "1037197650", name: "이성우", email: "leesung@naver.com", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "01012345131", joinDate: "2025-12-11 13:07", welcomeLogCount: 3 },
+  { id: 2, memberNo: "1047191874", name: "(주)이벤트플래닝", email: "contact@eventplanning.co.kr", memberType: "기업", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "0215552345", joinDate: "2025-12-02 14:22", welcomeLogCount: 12 },
+  { id: 3, memberNo: "1057186098", name: "백승훈", email: "baeksh@daum.net", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "라이트", status: "활성", phone: "01098763456", joinDate: "2025-12-02 12:35", welcomeLogCount: 5 },
+  { id: 4, memberNo: "1067180322", name: "웨딩마스터", email: "info@weddingmaster.kr", memberType: "기업", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "휴면", phone: "0313334567", joinDate: "2025-11-28 11:20", welcomeLogCount: 0 },
+  { id: 5, memberNo: "1077174546", name: "백민지", email: "baekmj@gmail.com", memberType: "개인", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "활성", phone: "01055675678", joinDate: "2025-12-01 15:55", welcomeLogCount: 1 },
+];
+
+const mockWelcomeLogs: WelcomeLog[] = [
+  { id: 1, name: "김우진 ♥ 이수아 결혼식", eventDate: "2025-12-28", status: "활성", visitors: 234, createdAt: "2025-12-10", price: 29000 },
+  { id: 2, name: "2025 신년 모임", eventDate: "2025-01-01", status: "활성", visitors: 45, createdAt: "2025-12-15", price: 19000 },
+  { id: 3, name: "박서준 돌잔치", eventDate: "2024-11-15", status: "종료", visitors: 89, createdAt: "2024-11-01", price: 29000 },
+];
+
+const mockSubscription: Subscription = {
+  id: 1,
+  plan: "프리미엄",
+  startDate: "2025-11-01",
+  endDate: "2026-10-31",
+  status: "활성",
+  paymentMethod: "신용카드 (****-1234)",
+  monthlyPrice: 29000,
+};
+
+const mockActivities: Activity[] = [
+  { id: 1, type: "로그인", description: "웹사이트 로그인", date: "2025-12-19 14:30:22", ip: "192.168.1.100" },
+  { id: 2, type: "웰컴록 생성", description: "김우진 ♥ 이수아 결혼식 웰컴록 생성", date: "2025-12-19 14:25:10", ip: "192.168.1.100" },
+  { id: 3, type: "결제", description: "프리미엄 요금제 결제 완료 (₩29,000)", date: "2025-12-18 10:15:33", ip: "192.168.1.100" },
+  { id: 4, type: "정보 수정", description: "연락처 정보 수정", date: "2025-12-17 09:22:45", ip: "192.168.1.101" },
+  { id: 5, type: "로그인", description: "모바일 앱 로그인", date: "2025-12-16 18:05:12", ip: "10.0.0.55" },
 ];
 
 const BOMemberList = () => {
+  const { toast } = useToast();
   const [searchType, setSearchType] = useState("name");
   const [searchQuery, setSearchQuery] = useState("");
   const [memberTypeFilter, setMemberTypeFilter] = useState("all");
+  const [subscriptionStatusFilter, setSubscriptionStatusFilter] = useState("all");
+  const [subscriptionPlanFilter, setSubscriptionPlanFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [passwordResetOpen, setPasswordResetOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
 
   const filteredMembers = mockMembers.filter((member) => {
     const matchesSearch =
@@ -57,15 +127,45 @@ const BOMemberList = () => {
     const matchesMemberType =
       memberTypeFilter === "all" || member.memberType === memberTypeFilter;
 
+    const matchesSubscriptionStatus =
+      subscriptionStatusFilter === "all" || member.subscriptionStatus === subscriptionStatusFilter;
+
+    const matchesSubscriptionPlan =
+      subscriptionPlanFilter === "all" || member.subscriptionPlan === subscriptionPlanFilter;
+
     const matchesStatus =
       statusFilter === "all" || member.status === statusFilter;
 
-    return matchesSearch && matchesMemberType && matchesStatus;
+    return matchesSearch && matchesMemberType && matchesSubscriptionStatus && matchesSubscriptionPlan && matchesStatus;
   });
 
   const handleViewDetail = (member: Member) => {
     setSelectedMember(member);
     setDetailModalOpen(true);
+  };
+
+  const handlePasswordReset = () => {
+    if (!newPassword) {
+      toast({
+        title: "오류",
+        description: "새 비밀번호를 입력해주세요.",
+        variant: "destructive",
+      });
+      return;
+    }
+    toast({
+      title: "비밀번호 초기화 완료",
+      description: "회원의 비밀번호가 성공적으로 초기화되었습니다.",
+    });
+    setPasswordResetOpen(false);
+    setNewPassword("");
+  };
+
+  const handleRefund = (welcomeLog: WelcomeLog) => {
+    toast({
+      title: "환불 처리",
+      description: `${welcomeLog.name} 웰컴록 환불이 요청되었습니다.`,
+    });
   };
 
   return (
@@ -75,7 +175,7 @@ const BOMemberList = () => {
 
         {/* Filters */}
         <Card className="p-4 bg-card">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
             <div>
               <label className="text-xs text-muted-foreground mb-1 block">회원구분</label>
               <Select value={memberTypeFilter} onValueChange={setMemberTypeFilter}>
@@ -84,10 +184,34 @@ const BOMemberList = () => {
                 </SelectTrigger>
                 <SelectContent className="bg-popover">
                   <SelectItem value="all">전체</SelectItem>
+                  <SelectItem value="개인">개인</SelectItem>
+                  <SelectItem value="기업">기업</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">구독 여부</label>
+              <Select value={subscriptionStatusFilter} onValueChange={setSubscriptionStatusFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="전체" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover">
+                  <SelectItem value="all">전체</SelectItem>
                   <SelectItem value="일반">일반</SelectItem>
                   <SelectItem value="구독">구독</SelectItem>
-                  <SelectItem value="체험">체험</SelectItem>
-                  <SelectItem value="비회원">비회원</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">구독 유형</label>
+              <Select value={subscriptionPlanFilter} onValueChange={setSubscriptionPlanFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="전체" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover">
+                  <SelectItem value="all">전체</SelectItem>
+                  <SelectItem value="라이트">라이트</SelectItem>
+                  <SelectItem value="프리미엄">프리미엄</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -160,6 +284,8 @@ const BOMemberList = () => {
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원명</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">이메일</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원구분</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">구독 여부</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">구독 유형</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원상태</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">연락처</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">웰컴록 수</th>
@@ -175,13 +301,31 @@ const BOMemberList = () => {
                     <td className="py-3 px-4 text-muted-foreground">{member.email}</td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded text-xs ${
-                        member.memberType === "구독"
-                          ? "bg-primary/10 text-primary"
-                          : member.memberType === "체험"
-                          ? "bg-yellow-100 text-yellow-700"
+                        member.memberType === "기업"
+                          ? "bg-blue-100 text-blue-700"
                           : "bg-muted text-muted-foreground"
                       }`}>
                         {member.memberType}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className={`px-2 py-0.5 rounded text-xs ${
+                        member.subscriptionStatus === "구독"
+                          ? "bg-primary/10 text-primary"
+                          : "bg-muted text-muted-foreground"
+                      }`}>
+                        {member.subscriptionStatus}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className={`px-2 py-0.5 rounded text-xs ${
+                        member.subscriptionPlan === "프리미엄"
+                          ? "bg-purple-100 text-purple-700"
+                          : member.subscriptionPlan === "라이트"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-muted text-muted-foreground"
+                      }`}>
+                        {member.subscriptionPlan}
                       </span>
                     </td>
                     <td className="py-3 px-4">
@@ -216,13 +360,15 @@ const BOMemberList = () => {
 
         {/* Member Detail Modal */}
         <Dialog open={detailModalOpen} onOpenChange={setDetailModalOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
             <DialogHeader className="border-b border-border pb-4">
               <div className="flex items-center gap-4">
                 <DialogTitle className="text-lg">회원 상세</DialogTitle>
                 {selectedMember && (
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">{selectedMember.memberType}</span>
+                    <span className={`px-2 py-0.5 rounded text-xs ${
+                      selectedMember.memberType === "기업" ? "bg-blue-100 text-blue-700" : "bg-muted text-muted-foreground"
+                    }`}>{selectedMember.memberType}</span>
                     <span className="font-medium">{selectedMember.name}</span>
                     <span className="text-muted-foreground">{selectedMember.memberNo}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
@@ -278,24 +424,168 @@ const BOMemberList = () => {
                         <p className="text-muted-foreground mb-1">가입일</p>
                         <p className="font-medium">{selectedMember.joinDate}</p>
                       </div>
+                      <div>
+                        <p className="text-muted-foreground mb-1">구독 여부</p>
+                        <p className="font-medium">{selectedMember.subscriptionStatus}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground mb-1">구독 유형</p>
+                        <p className="font-medium">{selectedMember.subscriptionPlan}</p>
+                      </div>
                     </div>
                   </div>
 
                   <div className="pt-4">
-                    <Button variant="destructive">비밀번호 초기화</Button>
+                    <Button variant="destructive" onClick={() => setPasswordResetOpen(true)} className="gap-2">
+                      <RotateCcw className="h-4 w-4" />
+                      비밀번호 초기화
+                    </Button>
                   </div>
                 </TabsContent>
 
                 <TabsContent value="welcomelogs" className="mt-6">
-                  <p className="text-muted-foreground">웰컴록 목록이 여기에 표시됩니다.</p>
+                  <div className="space-y-4">
+                    <h3 className="font-semibold">웰컴록 목록 ({mockWelcomeLogs.length}개)</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead className="bg-muted/50">
+                          <tr className="border-b border-border">
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">웰컴록명</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">행사일</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">상태</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">방문자</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">생성일</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제금액</th>
+                            <th className="text-center py-3 px-4 font-medium text-muted-foreground">관리</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {mockWelcomeLogs.map((log) => (
+                            <tr key={log.id} className="border-b border-border/50 hover:bg-muted/30">
+                              <td className="py-3 px-4 font-medium">{log.name}</td>
+                              <td className="py-3 px-4 text-muted-foreground">{log.eventDate}</td>
+                              <td className="py-3 px-4">
+                                <span className={`px-2 py-0.5 rounded text-xs ${
+                                  log.status === "활성"
+                                    ? "bg-green-100 text-green-700"
+                                    : log.status === "종료"
+                                    ? "bg-muted text-muted-foreground"
+                                    : "bg-yellow-100 text-yellow-700"
+                                }`}>
+                                  {log.status}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4">{log.visitors}명</td>
+                              <td className="py-3 px-4 text-muted-foreground">{log.createdAt}</td>
+                              <td className="py-3 px-4">₩{log.price.toLocaleString()}</td>
+                              <td className="py-3 px-4 text-center">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleRefund(log)}
+                                  className="text-red-600 hover:text-red-700"
+                                >
+                                  환불
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </TabsContent>
 
                 <TabsContent value="subscription" className="mt-6">
-                  <p className="text-muted-foreground">구독 정보가 여기에 표시됩니다.</p>
+                  <div className="space-y-6">
+                    <h3 className="font-semibold">현재 구독 정보</h3>
+                    {selectedMember.subscriptionStatus === "구독" ? (
+                      <Card className="p-6">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">구독 요금제</p>
+                            <p className="font-semibold text-lg">{mockSubscription.plan}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">구독 상태</p>
+                            <span className={`px-2 py-0.5 rounded text-xs ${
+                              mockSubscription.status === "활성"
+                                ? "bg-green-100 text-green-700"
+                                : mockSubscription.status === "해지예정"
+                                ? "bg-orange-100 text-orange-700"
+                                : "bg-muted text-muted-foreground"
+                            }`}>
+                              {mockSubscription.status}
+                            </span>
+                          </div>
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">월 결제 금액</p>
+                            <p className="font-semibold">₩{mockSubscription.monthlyPrice.toLocaleString()}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">구독 시작일</p>
+                            <p className="font-medium">{mockSubscription.startDate}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">구독 종료일</p>
+                            <p className="font-medium">{mockSubscription.endDate}</p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">결제 수단</p>
+                            <p className="font-medium">{mockSubscription.paymentMethod}</p>
+                          </div>
+                        </div>
+                        <div className="mt-6 pt-4 border-t border-border flex gap-2">
+                          <Button variant="outline" size="sm">요금제 변경</Button>
+                          <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">구독 해지</Button>
+                        </div>
+                      </Card>
+                    ) : (
+                      <Card className="p-6 text-center text-muted-foreground">
+                        <p>현재 구독 중인 요금제가 없습니다.</p>
+                      </Card>
+                    )}
+                  </div>
                 </TabsContent>
 
                 <TabsContent value="activity" className="mt-6">
-                  <p className="text-muted-foreground">활동 기록이 여기에 표시됩니다.</p>
+                  <div className="space-y-4">
+                    <h3 className="font-semibold">최근 활동 기록</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead className="bg-muted/50">
+                          <tr className="border-b border-border">
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">유형</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">내용</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">일시</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">IP 주소</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {mockActivities.map((activity) => (
+                            <tr key={activity.id} className="border-b border-border/50 hover:bg-muted/30">
+                              <td className="py-3 px-4">
+                                <span className={`px-2 py-0.5 rounded text-xs ${
+                                  activity.type === "로그인"
+                                    ? "bg-blue-100 text-blue-700"
+                                    : activity.type === "결제"
+                                    ? "bg-green-100 text-green-700"
+                                    : activity.type === "웰컴록 생성"
+                                    ? "bg-purple-100 text-purple-700"
+                                    : "bg-muted text-muted-foreground"
+                                }`}>
+                                  {activity.type}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4">{activity.description}</td>
+                              <td className="py-3 px-4 text-muted-foreground">{activity.date}</td>
+                              <td className="py-3 px-4 text-muted-foreground font-mono text-xs">{activity.ip}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </TabsContent>
               </Tabs>
             )}
@@ -307,6 +597,30 @@ const BOMemberList = () => {
             </div>
           </DialogContent>
         </Dialog>
+
+        {/* Password Reset Alert Dialog */}
+        <AlertDialog open={passwordResetOpen} onOpenChange={setPasswordResetOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>비밀번호 초기화</AlertDialogTitle>
+              <AlertDialogDescription>
+                {selectedMember?.name} 회원의 비밀번호를 초기화합니다. 새 비밀번호를 입력해주세요.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="py-4">
+              <Input
+                type="password"
+                placeholder="새 비밀번호 입력"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setNewPassword("")}>취소</AlertDialogCancel>
+              <AlertDialogAction onClick={handlePasswordReset}>초기화</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </BOLayout>
   );
