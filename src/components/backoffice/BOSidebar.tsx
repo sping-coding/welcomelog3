@@ -13,6 +13,7 @@ import {
   UserCog,
   Activity,
   ClipboardList,
+  Ticket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/welcomelog-logo.png";
@@ -53,13 +54,20 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
+    label: "쿠폰 관리",
+    icon: Ticket,
+    children: [
+      { label: "쿠폰 목록", href: "/backoffice/coupons" },
+      { label: "쿠폰 배부", href: "/backoffice/coupon-distribution" },
+    ],
+  },
+  {
     label: "콘텐츠 관리",
     icon: Megaphone,
     children: [
       { label: "공지사항 관리", href: "/backoffice/notices" },
       { label: "팝업 관리", href: "/backoffice/popups" },
       { label: "FAQ 관리", href: "/backoffice/faqs" },
-      { label: "쿠폰 관리", href: "/backoffice/coupons" },
     ],
   },
   {

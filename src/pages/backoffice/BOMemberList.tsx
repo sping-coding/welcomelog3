@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn } from "lucide-react";
+import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn, UserX } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -118,6 +118,7 @@ const BOMemberList = () => {
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [passwordResetOpen, setPasswordResetOpen] = useState(false);
   const [proxyLoginOpen, setProxyLoginOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
 
   const filteredMembers = mockMembers.filter((member) => {
@@ -174,6 +175,17 @@ const BOMemberList = () => {
       setDetailModalOpen(false);
       // 실제 구현에서는 여기서 세션을 설정하고 리다이렉트
       navigate("/my-welcomelog");
+    }
+  };
+
+  const handleWithdraw = () => {
+    if (selectedMember) {
+      toast({
+        title: "회원 탈퇴 처리 완료",
+        description: `${selectedMember.name} 회원이 탈퇴 처리되었습니다.`,
+      });
+      setWithdrawOpen(false);
+      setDetailModalOpen(false);
     }
   };
 
@@ -460,6 +472,15 @@ const BOMemberList = () => {
                       <LogIn className="h-4 w-4" />
                       대리 로그인
                     </Button>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setWithdrawOpen(true)} 
+                      className="gap-2 text-destructive border-destructive hover:bg-destructive/10"
+                      disabled={selectedMember?.status === "탈퇴"}
+                    >
+                      <UserX className="h-4 w-4" />
+                      회원 탈퇴
+                    </Button>
                   </div>
                 </TabsContent>
 
@@ -660,6 +681,29 @@ const BOMemberList = () => {
               <AlertDialogAction onClick={handleProxyLogin} className="gap-2">
                 <LogIn className="h-4 w-4" />
                 대리 로그인
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Withdraw Alert Dialog */}
+        <AlertDialog open={withdrawOpen} onOpenChange={setWithdrawOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>회원 탈퇴</AlertDialogTitle>
+              <AlertDialogDescription>
+                정말로 <strong>{selectedMember?.name}</strong> 회원을 탈퇴 처리하시겠습니까?
+                <br />
+                <br />
+                탈퇴 처리된 회원의 모든 데이터는 일정 기간 후 삭제되며, 
+                이 작업은 되돌릴 수 없습니다.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction onClick={handleWithdraw} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-2">
+                <UserX className="h-4 w-4" />
+                탈퇴 처리
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
