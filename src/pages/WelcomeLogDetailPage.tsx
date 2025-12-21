@@ -77,6 +77,8 @@ import {
   EyeOff,
   UserPlus,
   Send,
+  Crown,
+  PlayCircle,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -105,7 +107,7 @@ const sampleWelcomeLog = {
   totalVisitors: 156,
   todayVisitors: 23,
   retentionPeriod: "무제한",
-  planType: "standard" as "standard" | "free" | "subscription",
+  planType: "free" as "standard" | "free" | "subscription", // 무료 플랜으로 변경
 };
 
 const sampleVisitors = [
@@ -308,8 +310,17 @@ const WelcomeLogDetailPage = () => {
   const [isTransferSuccessOpen, setIsTransferSuccessOpen] = useState(false);
   const [isUnregisteredMemberAlertOpen, setIsUnregisteredMemberAlertOpen] = useState(false);
 
+  // 무료 플랜 제한 Alert 상태
+  const [isFreePlanAlertOpen, setIsFreePlanAlertOpen] = useState(false);
+  const [freePlanAlertMessage, setFreePlanAlertMessage] = useState("");
+  const [isAdWatchAlertOpen, setIsAdWatchAlertOpen] = useState(false);
+  const [hasDownloadedExcel, setHasDownloadedExcel] = useState(false);
+
   // Mock 등록된 회원 이메일 목록 (실제로는 백엔드에서 확인)
   const registeredMembers = ["user@example.com", "member@welcomelog.com", "test@test.com"];
+  
+  // 무료 플랜인지 확인
+  const isFreePlan = sampleWelcomeLog.planType === "free";
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -502,6 +513,26 @@ const WelcomeLogDetailPage = () => {
       <AuthHeader currentPage="my-welcomelog" />
 
       <main className="flex-1 container mx-auto px-4 py-8 max-w-6xl">
+        {/* 무료 플랜 업그레이드 배너 */}
+        {isFreePlan && (
+          <div className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-lg flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Crown className="w-5 h-5 text-primary" />
+              <div>
+                <p className="font-medium text-foreground">스탠다드 플랜으로 업그레이드</p>
+                <p className="text-sm text-muted-foreground">통계, 컬럼 추가, 일정 관리 등 모든 기능을 사용해보세요</p>
+              </div>
+            </div>
+            <Button 
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={() => navigate("/subscription")}
+            >
+              <Crown className="w-4 h-4 mr-2" />
+              업그레이드
+            </Button>
+          </div>
+        )}
+
         {/* Header Actions */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <Button
@@ -514,11 +545,43 @@ const WelcomeLogDetailPage = () => {
           </Button>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm">
+            {/* 엑셀 다운로드 - 무료는 광고 시청 후 1회만 */}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => {
+                if (isFreePlan) {
+                  if (hasDownloadedExcel) {
+                    toast({
+                      title: "다운로드 제한",
+                      description: "무료 플랜은 엑셀 다운로드가 1회만 가능합니다.",
+                      variant: "destructive",
+                    });
+                  } else {
+                    setIsAdWatchAlertOpen(true);
+                  }
+                } else {
+                  // 스탠다드/구독은 바로 다운로드
+                  toast({
+                    title: "다운로드 시작",
+                    description: "엑셀 파일이 다운로드됩니다.",
+                  });
+                }
+              }}
+            >
               <Download className="w-4 h-4 mr-2" />
               엑셀 다운로드
+              {isFreePlan && (
+                <Badge variant="outline" className="ml-2 text-xs bg-yellow-50 text-yellow-700 border-yellow-300">
+                  {hasDownloadedExcel ? "완료" : "광고"}
+                </Badge>
+              )}
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setIsCustomizeModalOpen(true)}>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => setIsCustomizeModalOpen(true)}
+            >
               <Edit className="w-4 h-4 mr-2" />
               커스텀 수정
             </Button>
@@ -628,6 +691,11 @@ const WelcomeLogDetailPage = () => {
                       variant="outline" 
                       size="sm"
                       onClick={() => {
+                        if (isFreePlan) {
+                          setFreePlanAlertMessage("컬럼 추가 기능은 스탠다드 플랜만 사용 가능합니다.");
+                          setIsFreePlanAlertOpen(true);
+                          return;
+                        }
                         if (customColumns.length >= MAX_CUSTOM_COLUMNS) {
                           toast({
                             title: "컬럼 추가 제한",
@@ -750,128 +818,155 @@ const WelcomeLogDetailPage = () => {
 
           {/* Statistics Tab */}
           <TabsContent value="statistics">
-            {/* Summary Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            {isFreePlan ? (
               <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-2xl font-bold">156</div>
-                      <div className="text-sm text-muted-foreground">총 방문자</div>
+                <CardContent className="py-16 text-center">
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+                      <TrendingUp className="w-8 h-8 text-primary" />
                     </div>
-                    <Users className="w-8 h-8 text-primary/30" />
+                    <div className="space-y-2">
+                      <h3 className="text-lg font-semibold">통계 기능은 스탠다드 플랜 전용입니다</h3>
+                      <p className="text-muted-foreground max-w-md">
+                        일별 방문자 추이, 관계별 분포, 시간대별 방문자 분포 등 상세한 통계를 확인하려면 스탠다드 플랜으로 업그레이드하세요.
+                      </p>
+                    </div>
+                    <Button 
+                      className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
+                      onClick={() => navigate("/subscription")}
+                    >
+                      <Crown className="w-4 h-4 mr-2" />
+                      스탠다드로 업그레이드
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-2xl font-bold">26</div>
-                      <div className="text-sm text-muted-foreground">일평균 방문</div>
-                    </div>
-                    <TrendingUp className="w-8 h-8 text-primary/30" />
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-2xl font-bold">14시</div>
-                      <div className="text-sm text-muted-foreground">피크 시간대</div>
-                    </div>
-                    <Clock className="w-8 h-8 text-primary/30" />
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-2xl font-bold">89%</div>
-                      <div className="text-sm text-muted-foreground">메시지 작성률</div>
-                    </div>
-                    <MessageSquare className="w-8 h-8 text-primary/30" />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            ) : (
+              <>
+                {/* Summary Cards */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-2xl font-bold">156</div>
+                          <div className="text-sm text-muted-foreground">총 방문자</div>
+                        </div>
+                        <Users className="w-8 h-8 text-primary/30" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-2xl font-bold">26</div>
+                          <div className="text-sm text-muted-foreground">일평균 방문</div>
+                        </div>
+                        <TrendingUp className="w-8 h-8 text-primary/30" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-2xl font-bold">14시</div>
+                          <div className="text-sm text-muted-foreground">피크 시간대</div>
+                        </div>
+                        <Clock className="w-8 h-8 text-primary/30" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-2xl font-bold">89%</div>
+                          <div className="text-sm text-muted-foreground">메시지 작성률</div>
+                        </div>
+                        <MessageSquare className="w-8 h-8 text-primary/30" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
 
-            {/* Charts */}
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">일별 방문자 추이</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={dailyVisitorData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                        <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-                        <YAxis tick={{ fontSize: 12 }} />
-                        <Tooltip />
-                        <Line
-                          type="monotone"
-                          dataKey="visitors"
-                          stroke="#1b7f8d"
-                          strokeWidth={2}
-                          dot={{ fill: "#1b7f8d", r: 4 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
-                </CardContent>
-              </Card>
+                {/* Charts */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">일별 방문자 추이</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-64">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={dailyVisitorData}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                            <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                            <YAxis tick={{ fontSize: 12 }} />
+                            <Tooltip />
+                            <Line
+                              type="monotone"
+                              dataKey="visitors"
+                              stroke="#1b7f8d"
+                              strokeWidth={2}
+                              dot={{ fill: "#1b7f8d", r: 4 }}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">관계별 분포</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={relationshipData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={60}
-                          outerRadius={80}
-                          dataKey="value"
-                          label={({ name, value }) => `${name} ${value}%`}
-                        >
-                          {relationshipData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                </CardContent>
-              </Card>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">관계별 분포</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-64">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie
+                              data={relationshipData}
+                              cx="50%"
+                              cy="50%"
+                              innerRadius={60}
+                              outerRadius={80}
+                              dataKey="value"
+                              label={({ name, value }) => `${name} ${value}%`}
+                            >
+                              {relationshipData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={entry.color} />
+                              ))}
+                            </Pie>
+                            <Tooltip />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
 
-              <Card className="md:col-span-2">
-                <CardHeader>
-                  <CardTitle className="text-base">시간대별 방문자 분포</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={hourlyData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                        <XAxis dataKey="hour" tick={{ fontSize: 12 }} />
-                        <YAxis tick={{ fontSize: 12 }} />
-                        <Tooltip />
-                        <Bar dataKey="visitors" fill="#1b7f8d" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                  <Card className="md:col-span-2">
+                    <CardHeader>
+                      <CardTitle className="text-base">시간대별 방문자 분포</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-64">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={hourlyData}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                            <XAxis dataKey="hour" tick={{ fontSize: 12 }} />
+                            <YAxis tick={{ fontSize: 12 }} />
+                            <Tooltip />
+                            <Bar dataKey="visitors" fill="#1b7f8d" radius={[4, 4, 0, 0]} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </>
+            )}
           </TabsContent>
 
           {/* Settings Tab */}
@@ -911,7 +1006,14 @@ const WelcomeLogDetailPage = () => {
                     <Button 
                       variant="outline" 
                       size="sm"
-                      onClick={() => setIsAddDateModalOpen(true)}
+                      onClick={() => {
+                        if (isFreePlan) {
+                          setFreePlanAlertMessage("일정 수정 및 추가 기능은 스탠다드 플랜만 사용 가능합니다.");
+                          setIsFreePlanAlertOpen(true);
+                          return;
+                        }
+                        setIsAddDateModalOpen(true);
+                      }}
                     >
                       <Edit className="w-4 h-4 mr-2" />
                       일정 수정 및 추가
@@ -926,7 +1028,7 @@ const WelcomeLogDetailPage = () => {
                           <span>{format(date, "yyyy-MM-dd")}</span>
                         </div>
                         <span className="text-sm text-muted-foreground">{format(date, "yyyy.MM.dd (EEE)", { locale: ko })}</span>
-                        {sortedDates.length >= 2 && (
+                        {!isFreePlan && sortedDates.length >= 2 && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -1162,7 +1264,14 @@ const WelcomeLogDetailPage = () => {
                     </p>
                     <Button
                       variant="outline"
-                      onClick={() => setIsTransferModalOpen(true)}
+                      onClick={() => {
+                        if (isFreePlan) {
+                          setFreePlanAlertMessage("권한 양도 기능은 스탠다드 플랜만 사용 가능합니다.");
+                          setIsFreePlanAlertOpen(true);
+                          return;
+                        }
+                        setIsTransferModalOpen(true);
+                      }}
                     >
                       <UserPlus className="w-4 h-4 mr-2" />
                       권한 양도하기
@@ -1576,6 +1685,7 @@ const WelcomeLogDetailPage = () => {
       <CustomizeModal
         open={isCustomizeModalOpen}
         onOpenChange={setIsCustomizeModalOpen}
+        isFreePlan={isFreePlan}
       />
 
       {/* 권한 양도 모달 */}
@@ -1816,6 +1926,66 @@ const WelcomeLogDetailPage = () => {
               className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 무료 플랜 제한 Alert */}
+      <AlertDialog open={isFreePlanAlertOpen} onOpenChange={setIsFreePlanAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Crown className="w-5 h-5 text-primary" />
+              스탠다드 플랜 전용 기능
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {freePlanAlertMessage}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>닫기</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setIsFreePlanAlertOpen(false);
+                navigate("/subscription");
+              }}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              <Crown className="w-4 h-4 mr-2" />
+              업그레이드
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 광고 시청 후 다운로드 Alert */}
+      <AlertDialog open={isAdWatchAlertOpen} onOpenChange={setIsAdWatchAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <PlayCircle className="w-5 h-5 text-primary" />
+              광고 시청 후 다운로드
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              무료 플랜은 광고를 시청한 후 엑셀 다운로드가 가능합니다. (1회만 가능)
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>취소</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setIsAdWatchAlertOpen(false);
+                setHasDownloadedExcel(true);
+                toast({
+                  title: "광고 시청 완료",
+                  description: "엑셀 파일이 다운로드됩니다.",
+                });
+              }}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              <PlayCircle className="w-4 h-4 mr-2" />
+              광고 보기
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

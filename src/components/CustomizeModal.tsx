@@ -70,11 +70,15 @@ interface ScreenSettings {
 interface CustomizeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  isFreePlan?: boolean;
 }
 
-const CustomizeModal = ({ open, onOpenChange }: CustomizeModalProps) => {
+const CustomizeModal = ({ open, onOpenChange, isFreePlan = false }: CustomizeModalProps) => {
   const [activeTab, setActiveTab] = useState("loading");
   const [activeScreen, setActiveScreen] = useState<"loading" | "ending">("loading");
+  
+  // 무료 플랜 제한 상태
+  const isLimitedFeature = isFreePlan;
 
   // 로딩 화면 설정
   const [loadingScreen, setLoadingScreen] = useState<ScreenSettings>({
@@ -248,6 +252,11 @@ const CustomizeModal = ({ open, onOpenChange }: CustomizeModalProps) => {
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>웰컴록 커스텀 수정</DialogTitle>
+          {isLimitedFeature && (
+            <p className="text-sm text-muted-foreground">
+              무료 플랜은 기본 설정만 변경할 수 있습니다. 폰트, 색상, 이모티콘 등 고급 커스텀은 스탠다드 플랜에서 사용 가능합니다.
+            </p>
+          )}
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
