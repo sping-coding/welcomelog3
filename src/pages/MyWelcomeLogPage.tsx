@@ -220,24 +220,16 @@ const MyWelcomeLogPage = () => {
   };
 
   const handlePasswordSubmit = () => {
-    const targetLog = welcomeLogs.find(log => log.id === targetLogId);
-    if (targetLog && passwordInput === targetLog.password) {
-      setPasswordDialogOpen(false);
-      setPasswordInput("");
-      setShowPassword(false);
-      
-      if (passwordPurpose === "access") {
-        navigate(`/my-welcomelog/${targetLogId}`);
-      } else if (passwordPurpose === "delete") {
-        setSelectedLogId(targetLogId);
-        setDeleteDialogOpen(true);
-      }
-    } else {
-      toast({
-        title: "오류",
-        description: "비밀번호가 일치하지 않습니다.",
-        variant: "destructive",
-      });
+    // 임시: 비밀번호 검증 없이 바로 진입
+    setPasswordDialogOpen(false);
+    setPasswordInput("");
+    setShowPassword(false);
+    
+    if (passwordPurpose === "access") {
+      navigate(`/my-welcomelog/${targetLogId}`);
+    } else if (passwordPurpose === "delete") {
+      setSelectedLogId(targetLogId);
+      setDeleteDialogOpen(true);
     }
   };
 
