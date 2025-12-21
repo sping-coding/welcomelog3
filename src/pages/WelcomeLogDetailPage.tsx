@@ -107,7 +107,7 @@ const sampleWelcomeLog = {
   totalVisitors: 156,
   todayVisitors: 23,
   retentionPeriod: "무제한",
-  planType: "free" as "standard" | "free" | "subscription", // 무료 플랜으로 변경
+  planType: "standard" as "standard" | "free" | "subscription",
 };
 
 const sampleVisitors = [
