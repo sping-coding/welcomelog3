@@ -97,17 +97,36 @@ import {
 } from "recharts";
 
 // Sample data
-const sampleWelcomeLog = {
-  id: "1",
-  eventName: "결혼식 방명록",
-  eventDate: "2025-01-15",
-  createdAt: "2024-12-01",
-  status: "진행중" as "진행중" | "진행 준비중" | "진행 완료",
-  dDay: 327,
-  totalVisitors: 156,
-  todayVisitors: 23,
-  retentionPeriod: "무제한",
-  planType: "standard" as "standard" | "free" | "subscription",
+const getWelcomeLogData = (id: string | undefined) => {
+  // 무료 플랜 웰컴록 (id: 9)
+  if (id === "9") {
+    return {
+      id: "9",
+      eventName: "무료 플랜 이벤트",
+      eventDate: "2024-12-30",
+      createdAt: "2024-12-15",
+      status: "진행 준비중" as "진행중" | "진행 준비중" | "진행 완료",
+      dDay: 9,
+      totalVisitors: 12,
+      todayVisitors: 0,
+      retentionPeriod: "7일",
+      planType: "free" as "standard" | "free" | "subscription",
+    };
+  }
+  
+  // 기본 스탠다드 플랜
+  return {
+    id: "1",
+    eventName: "결혼식 방명록",
+    eventDate: "2025-01-15",
+    createdAt: "2024-12-01",
+    status: "진행중" as "진행중" | "진행 준비중" | "진행 완료",
+    dDay: 327,
+    totalVisitors: 156,
+    todayVisitors: 23,
+    retentionPeriod: "무제한",
+    planType: "standard" as "standard" | "free" | "subscription",
+  };
 };
 
 const sampleVisitors = [
@@ -258,6 +277,9 @@ const WelcomeLogDetailPage = () => {
   const { toast } = useToast();
   const { addTransfer, addTransferredWelcomeLog, receivedWelcomeLogs } = useTransferMode();
   
+  // id에 따른 웰컴록 데이터 가져오기
+  const welcomeLog = getWelcomeLogData(id);
+  
   // 양도받은 웰컴록인지 확인
   const isReceivedWelcomeLog = id ? receivedWelcomeLogs.includes(id) : false;
   
@@ -272,7 +294,7 @@ const WelcomeLogDetailPage = () => {
   const [isAddDateModalOpen, setIsAddDateModalOpen] = useState(false);
   const [selectedVisitor, setSelectedVisitor] = useState<typeof sampleVisitors[0] | null>(null);
   const [editForm, setEditForm] = useState({ name: "", relationship: "", message: "" });
-  const [eventName, setEventName] = useState(sampleWelcomeLog.eventName);
+  const [eventName, setEventName] = useState(welcomeLog.eventName);
   const [customColumns, setCustomColumns] = useState<CustomColumn[]>([]);
   const [newColumnName, setNewColumnName] = useState("");
   
@@ -320,7 +342,7 @@ const WelcomeLogDetailPage = () => {
   const registeredMembers = ["user@example.com", "member@welcomelog.com", "test@test.com"];
   
   // 무료 플랜인지 확인
-  const isFreePlan = sampleWelcomeLog.planType === "free";
+  const isFreePlan = welcomeLog.planType === "free";
 
   const MAX_EVENT_DAYS = 30;
   const MAX_CUSTOM_COLUMNS = 2;
@@ -609,31 +631,31 @@ const WelcomeLogDetailPage = () => {
                   <QrCode className="w-6 h-6 text-primary" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-bold">{sampleWelcomeLog.eventName}</h1>
-                    {getStatusBadge(sampleWelcomeLog.status)}
+<div className="flex items-center gap-2">
+                    <h1 className="text-xl font-bold">{welcomeLog.eventName}</h1>
+                    {getStatusBadge(welcomeLog.status)}
                   </div>
                   <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
                     <Badge 
                       variant="outline" 
                       className={cn(
                         "mr-1",
-                        sampleWelcomeLog.planType === "free" && "bg-gray-100 text-gray-700 border-gray-300",
-                        sampleWelcomeLog.planType === "standard" && "bg-blue-100 text-blue-700 border-blue-300",
-                        sampleWelcomeLog.planType === "subscription" && "bg-purple-100 text-purple-700 border-purple-300"
+                        welcomeLog.planType === "free" && "bg-gray-100 text-gray-700 border-gray-300",
+                        welcomeLog.planType === "standard" && "bg-blue-100 text-blue-700 border-blue-300",
+                        welcomeLog.planType === "subscription" && "bg-purple-100 text-purple-700 border-purple-300"
                       )}
                     >
-                      {sampleWelcomeLog.planType === "free" && "무료 플랜"}
-                      {sampleWelcomeLog.planType === "standard" && "스탠다드 플랜"}
-                      {sampleWelcomeLog.planType === "subscription" && "구독 요금제"}
+                      {welcomeLog.planType === "free" && "무료 플랜"}
+                      {welcomeLog.planType === "standard" && "스탠다드 플랜"}
+                      {welcomeLog.planType === "subscription" && "구독 요금제"}
                     </Badge>
                     <span className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
-                      행사 시작일: {sampleWelcomeLog.eventDate}
+                      행사 시작일: {welcomeLog.eventDate}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
-                      생성일: {sampleWelcomeLog.createdAt}
+                      생성일: {welcomeLog.createdAt}
                     </span>
                   </div>
                 </div>
@@ -641,15 +663,15 @@ const WelcomeLogDetailPage = () => {
 
               <div className="flex items-center gap-6">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-primary">D+{sampleWelcomeLog.dDay}</div>
+                  <div className="text-2xl font-bold text-primary">D+{welcomeLog.dDay}</div>
                   <div className="text-xs text-muted-foreground">행사까지</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold">{sampleWelcomeLog.totalVisitors}</div>
+                  <div className="text-2xl font-bold">{welcomeLog.totalVisitors}</div>
                   <div className="text-xs text-muted-foreground">총 방문자</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-green-500">+{sampleWelcomeLog.todayVisitors}</div>
+                  <div className="text-2xl font-bold text-green-500">+{welcomeLog.todayVisitors}</div>
                   <div className="text-xs text-muted-foreground">오늘 방문</div>
                 </div>
               </div>
@@ -1658,7 +1680,7 @@ const WelcomeLogDetailPage = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>웰컴록 삭제</AlertDialogTitle>
             <AlertDialogDescription>
-              {sampleWelcomeLog.planType === "standard" && sampleWelcomeLog.status !== "진행 완료"
+              {welcomeLog.planType === "standard" && welcomeLog.status !== "진행 완료"
                 ? "정말 삭제 하시겠습니까? 행사 시작 전이므로 결제하신 5,900원이 자동 환불 처리됩니다."
                 : "정말 삭제 하시겠습니까?"}
             </AlertDialogDescription>
@@ -1864,7 +1886,7 @@ const WelcomeLogDetailPage = () => {
                 const targetEmail = transferTab === "member" ? transferMemberEmail : transferNonMemberEmail;
                 addTransfer({
                   welcomeLogId: id || "1",
-                  welcomeLogName: sampleWelcomeLog.eventName,
+                  welcomeLogName: welcomeLog.eventName,
                   fromUserName: "현재 사용자", // TODO: 실제 사용자명
                   fromUserEmail: "user@example.com", // TODO: 실제 사용자 이메일
                   toUserEmail: targetEmail,
