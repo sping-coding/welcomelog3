@@ -33,7 +33,6 @@ import BOLayout from "@/components/backoffice/BOLayout";
 
 interface Member {
   id: number;
-  memberNo: string;
   name: string;
   email: string;
   memberType: "개인" | "기업";
@@ -74,11 +73,11 @@ interface Activity {
 }
 
 const mockMembers: Member[] = [
-  { id: 1, memberNo: "1037197650", name: "이성우", email: "leesung@naver.com", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "01012345131", joinDate: "2025-12-11 13:07", welcomeLogCount: 3 },
-  { id: 2, memberNo: "1047191874", name: "(주)이벤트플래닝", email: "contact@eventplanning.co.kr", memberType: "기업", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "0215552345", joinDate: "2025-12-02 14:22", welcomeLogCount: 12 },
-  { id: 3, memberNo: "1057186098", name: "백승훈", email: "baeksh@daum.net", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "라이트", status: "활성", phone: "01098763456", joinDate: "2025-12-02 12:35", welcomeLogCount: 5 },
-  { id: 4, memberNo: "1067180322", name: "웨딩마스터", email: "info@weddingmaster.kr", memberType: "기업", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "휴면", phone: "0313334567", joinDate: "2025-11-28 11:20", welcomeLogCount: 0 },
-  { id: 5, memberNo: "1077174546", name: "백민지", email: "baekmj@gmail.com", memberType: "개인", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "활성", phone: "01055675678", joinDate: "2025-12-01 15:55", welcomeLogCount: 1 },
+  { id: 1, name: "이성우", email: "leesung@naver.com", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "01012345131", joinDate: "2025-12-11 13:07", welcomeLogCount: 3 },
+  { id: 2, name: "(주)이벤트플래닝", email: "contact@eventplanning.co.kr", memberType: "기업", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "0215552345", joinDate: "2025-12-02 14:22", welcomeLogCount: 12 },
+  { id: 3, name: "백승훈", email: "baeksh@daum.net", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "라이트", status: "활성", phone: "01098763456", joinDate: "2025-12-02 12:35", welcomeLogCount: 5 },
+  { id: 4, name: "웨딩마스터", email: "info@weddingmaster.kr", memberType: "기업", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "휴면", phone: "0313334567", joinDate: "2025-11-28 11:20", welcomeLogCount: 0 },
+  { id: 5, name: "백민지", email: "baekmj@gmail.com", memberType: "개인", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "활성", phone: "01055675678", joinDate: "2025-12-01 15:55", welcomeLogCount: 1 },
 ];
 
 const mockWelcomeLogs: WelcomeLog[] = [
@@ -125,9 +124,7 @@ const BOMemberList = () => {
     const matchesSearch =
       searchQuery === "" ||
       (searchType === "name" && member.name.includes(searchQuery)) ||
-      (searchType === "email" && member.email.includes(searchQuery)) ||
-      (searchType === "memberNo" && member.memberNo.includes(searchQuery));
-
+      (searchType === "email" && member.email.includes(searchQuery));
     const matchesMemberType =
       memberTypeFilter === "all" || member.memberType === memberTypeFilter;
 
@@ -267,7 +264,6 @@ const BOMemberList = () => {
                   <SelectContent className="bg-popover">
                     <SelectItem value="name">이름</SelectItem>
                     <SelectItem value="email">이메일</SelectItem>
-                    <SelectItem value="memberNo">회원번호</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="flex-1 relative">
@@ -308,7 +304,6 @@ const BOMemberList = () => {
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
                 <tr className="border-b border-border">
-                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원번호</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원명</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">이메일</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원구분</th>
@@ -324,7 +319,6 @@ const BOMemberList = () => {
               <tbody>
                 {filteredMembers.map((member) => (
                   <tr key={member.id} className="border-b border-border/50 hover:bg-muted/30">
-                    <td className="py-3 px-4">{member.memberNo}</td>
                     <td className="py-3 px-4 font-medium">{member.name}</td>
                     <td className="py-3 px-4 text-muted-foreground">{member.email}</td>
                     <td className="py-3 px-4">
@@ -398,7 +392,6 @@ const BOMemberList = () => {
                       selectedMember.memberType === "기업" ? "bg-blue-100 text-blue-700" : "bg-muted text-muted-foreground"
                     }`}>{selectedMember.memberType}</span>
                     <span className="font-medium">{selectedMember.name}</span>
-                    <span className="text-muted-foreground">{selectedMember.memberNo}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
                       selectedMember.status === "활성"
                         ? "bg-green-100 text-green-700"
@@ -424,10 +417,6 @@ const BOMemberList = () => {
                   <div>
                     <h3 className="font-semibold mb-4">기본정보</h3>
                     <div className="grid grid-cols-3 gap-4 text-sm">
-                      <div>
-                        <p className="text-muted-foreground mb-1">회원번호</p>
-                        <p className="font-medium">{selectedMember.memberNo}</p>
-                      </div>
                       <div>
                         <p className="text-muted-foreground mb-1">회원명</p>
                         <p className="font-medium">{selectedMember.name}</p>
