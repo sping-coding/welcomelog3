@@ -44,7 +44,9 @@ const SignupPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [userType, setUserType] = useState("");
   const [userName, setUserName] = useState("");
-  // 기업 사용자 관련 state 제거 - 기업명만 userName으로 처리
+  const [managerName, setManagerName] = useState(""); // 기업 담당자명
+  const [phone, setPhone] = useState(""); // 휴대전화
+  const [phoneVerified, setPhoneVerified] = useState(false); // 휴대전화 인증 여부
   const [securityQuestion, setSecurityQuestion] = useState("");
   const [securityAnswer, setSecurityAnswer] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -127,7 +129,22 @@ const SignupPage = () => {
       return;
     }
 
-    // 기업 사용자 검증 제거 - 기업명만 확인 (userName으로 처리)
+    // 기업 사용자일 경우 담당자명 검증
+    if (userType === "business" && !managerName) {
+      toast({ title: "담당자명을 입력해주세요.", variant: "destructive" });
+      return;
+    }
+
+    // 휴대전화 검증
+    if (!phone) {
+      toast({ title: "휴대전화 번호를 입력해주세요.", variant: "destructive" });
+      return;
+    }
+
+    if (!phoneVerified) {
+      toast({ title: "휴대전화 인증을 완료해주세요.", variant: "destructive" });
+      return;
+    }
 
     if (!agreeTerms) {
       toast({ title: "개인정보취급방침에 동의해주세요.", variant: "destructive" });
@@ -318,7 +335,62 @@ const SignupPage = () => {
               />
             </div>
 
-            {/* 기업 사용자의 경우 기업명만 userName으로 입력받음 - 사업자 번호/등록증 불필요 */}
+            {/* 기업 사용자의 경우 담당자명 입력 */}
+            {userType === "business" && (
+              <div className="space-y-2">
+                <Label htmlFor="managerName" className="text-foreground font-medium">
+                  담당자명
+                </Label>
+                <Input
+                  id="managerName"
+                  type="text"
+                  value={managerName}
+                  onChange={(e) => setManagerName(e.target.value)}
+                  placeholder="담당자명을 입력하세요"
+                  className="h-12 rounded-full border-border bg-background px-5"
+                />
+              </div>
+            )}
+
+            {/* 휴대전화 입력 */}
+            <div className="space-y-2">
+              <Label htmlFor="phone" className="text-foreground font-medium">
+                휴대전화
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    setPhoneVerified(false);
+                  }}
+                  placeholder="010-1234-5678"
+                  className="h-12 rounded-full border-border bg-background px-5 flex-1"
+                />
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (!phone) {
+                      toast({ title: "휴대전화 번호를 입력해주세요.", variant: "destructive" });
+                      return;
+                    }
+                    toast({ title: "인증번호가 발송되었습니다." });
+                    // 실제로는 인증번호 발송 로직 필요
+                    setPhoneVerified(true);
+                  }}
+                  variant={phoneVerified ? "outline" : "default"}
+                  className="h-12 rounded-full px-6"
+                  disabled={phoneVerified}
+                >
+                  {phoneVerified ? "인증완료" : "인증"}
+                </Button>
+              </div>
+              {phoneVerified && (
+                <p className="text-xs text-primary pl-2">휴대전화 인증이 완료되었습니다.</p>
+              )}
+            </div>
 
             {/* 약관 동의 */}
             <div className="flex items-center justify-between">

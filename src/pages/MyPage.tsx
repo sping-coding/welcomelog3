@@ -73,6 +73,7 @@ const mockUserData = {
   email: "user@example.com",
   userName: "홍길동",
   userType: "personal" as "personal" | "business",
+  phone: "010-1234-5678",
   subscriptionPlan: "light" as "light" | "premium" | null,
   subscriptionExpiry: "2024-12-31",
   welcomeLogUsed: 12,
@@ -128,7 +129,12 @@ const MyPage = () => {
   const { toast } = useToast();
 
   // 내 정보
-  const [userData] = useState(mockUserData);
+  const [userData, setUserData] = useState(mockUserData);
+  
+  // 휴대전화 변경
+  const [isEditingPhone, setIsEditingPhone] = useState(false);
+  const [newPhone, setNewPhone] = useState("");
+  const [newPhoneVerified, setNewPhoneVerified] = useState(false);
 
   // 아코디언 상태
   const [openAccordions, setOpenAccordions] = useState<string[]>([]);
@@ -342,6 +348,89 @@ const MyPage = () => {
                     <p className="text-foreground font-medium">
                       {userData.userType === "personal" ? "개인" : "기업"}
                     </p>
+                  </div>
+                  
+                  {/* 휴대전화 정보 */}
+                  <div>
+                    <Label className="text-muted-foreground text-sm">휴대전화</Label>
+                    {isEditingPhone ? (
+                      <div className="flex gap-2 mt-1">
+                        <Input
+                          type="tel"
+                          value={newPhone}
+                          onChange={(e) => {
+                            setNewPhone(e.target.value);
+                            setNewPhoneVerified(false);
+                          }}
+                          placeholder="010-1234-5678"
+                          className="h-10 rounded-full border-border bg-background px-4 flex-1"
+                        />
+                        <Button
+                          type="button"
+                          onClick={() => {
+                            if (!newPhone) {
+                              toast({ title: "휴대전화 번호를 입력해주세요.", variant: "destructive" });
+                              return;
+                            }
+                            toast({ title: "인증번호가 발송되었습니다." });
+                            setNewPhoneVerified(true);
+                          }}
+                          variant={newPhoneVerified ? "outline" : "default"}
+                          size="sm"
+                          className="h-10 rounded-full px-4"
+                          disabled={newPhoneVerified}
+                        >
+                          {newPhoneVerified ? "인증완료" : "인증"}
+                        </Button>
+                        <Button
+                          type="button"
+                          onClick={() => {
+                            if (!newPhoneVerified) {
+                              toast({ title: "휴대전화 인증을 완료해주세요.", variant: "destructive" });
+                              return;
+                            }
+                            setUserData(prev => ({ ...prev, phone: newPhone }));
+                            setIsEditingPhone(false);
+                            setNewPhone("");
+                            setNewPhoneVerified(false);
+                            toast({ title: "휴대전화가 변경되었습니다." });
+                          }}
+                          size="sm"
+                          className="h-10 rounded-full px-4"
+                        >
+                          저장
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => {
+                            setIsEditingPhone(false);
+                            setNewPhone("");
+                            setNewPhoneVerified(false);
+                          }}
+                          size="sm"
+                          className="h-10 rounded-full px-4"
+                        >
+                          취소
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 mt-1">
+                        <p className="text-foreground font-medium">{userData.phone}</p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setIsEditingPhone(true);
+                            setNewPhone(userData.phone);
+                          }}
+                          className="h-8 rounded-full px-3 text-xs"
+                        >
+                          수정
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </AccordionContent>
