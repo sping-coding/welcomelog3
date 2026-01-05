@@ -1,3 +1,13 @@
+/**
+ * QRDetailModal.tsx
+ * 
+ * QR 코드 상세보기/수정 모달
+ * - QR 코드 설정 (크기, 색상, 위치, 코너각, 데이터량, 테두리)
+ * - 배경 설정 (색상, 이미지, 메인/환영 문구, 테두리)
+ * - 체험 모드에서 다운로드 제한
+ * - 커스텀 수정 모드 토글
+ */
+
 import { useState, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Download, Lock, Edit, Check } from "lucide-react";

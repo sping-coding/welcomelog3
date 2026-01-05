@@ -1,3 +1,14 @@
+/**
+ * MyWelcomeLogPage.tsx
+ * 
+ * 나의 웰컴록 목록 페이지
+ * - 생성한 웰컴록 카드 목록 (상태 배지, 방문자 수, 남은 기간)
+ * - 검색 및 필터링 (날짜, 상태)
+ * - 웰컴록 삭제 (비밀번호 보호 시 인증 필요)
+ * - 양도된 웰컴록 표시 (접근 제한)
+ * - 새 웰컴록 생성 버튼
+ */
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock, Lock, Eye, EyeOff, Send } from "lucide-react";

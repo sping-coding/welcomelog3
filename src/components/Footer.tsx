@@ -1,3 +1,12 @@
+/**
+ * Footer.tsx
+ * 
+ * 공통 푸터 컴포넌트
+ * - 회사 정보 및 이메일 연락처 표시
+ * - 개인정보보호방침, 이용약관 모달 제공
+ * - 저작권 정보 표시
+ */
+
 import { useState } from "react";
 import {
   Dialog,

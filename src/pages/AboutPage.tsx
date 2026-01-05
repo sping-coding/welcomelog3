@@ -1,3 +1,14 @@
+/**
+ * AboutPage.tsx
+ * 
+ * 서비스 소개 페이지
+ * - 웰컴록 서비스 주요 기능 소개
+ * - 이용 방법 4단계 설명
+ * - 다양한 활용 사례 (결혼식, 전시회, 기업 행사, 팝업 스토어)
+ * - 요금제 안내 (Free, Standard)
+ * - 구독 서비스 안내 (라이트, 프리미엄)
+ */
+
 import { Link } from "react-router-dom";
 import { 
   QrCode, 

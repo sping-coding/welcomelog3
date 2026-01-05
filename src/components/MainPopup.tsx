@@ -1,3 +1,13 @@
+/**
+ * MainPopup.tsx
+ * 
+ * 메인 페이지 팝업 컴포넌트
+ * - 이미지/HTML 콘텐츠 타입 팝업 지원
+ * - 자동 슬라이드 및 수동 네비게이션
+ * - "오늘 하루 보지 않기" 기능 (localStorage 활용)
+ * - 클릭 시 연결된 URL로 이동
+ */
+
 import { useState, useEffect, useCallback } from "react";
 import { X, ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";

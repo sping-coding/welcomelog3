@@ -1,3 +1,16 @@
+/**
+ * WelcomeLogDetailPage.tsx
+ * 
+ * 웰컴록 상세 페이지
+ * - 방문자 데이터 목록 (검색, 필터, 수정, 삭제, 수동 추가)
+ * - 통계 (일별/시간대별 방문자 차트, 관계 분포)
+ * - 행사 정보 수정 (이름, 일정 추가)
+ * - QR 코드 보기/수정, 커스텀 수정
+ * - 보안 설정 (비밀번호 설정/변경)
+ * - 권한 양도 (회원/비회원)
+ * - 무료 플랜 제한 (엑셀 다운로드 시 광고 시청)
+ */
+
 import { useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { format, addDays, isBefore, isAfter, startOfDay } from "date-fns";

@@ -1,3 +1,15 @@
+/**
+ * LoginPage.tsx
+ * 
+ * 로그인 페이지
+ * - 이메일/비밀번호 로그인
+ * - 관리자 로그인 지원 (백오피스 접근)
+ * - 비밀번호 찾기 (보안 질문 확인 후 이메일 전송)
+ * - 웰컴록 양도 수락 처리 (회원/비회원)
+ * - 휴면 회원 해제 처리
+ * - 비회원 양도 시 비밀번호 변경 및 보안 설정
+ */
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Gift } from "lucide-react";

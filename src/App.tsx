@@ -1,3 +1,12 @@
+/**
+ * App.tsx
+ * 
+ * 애플리케이션의 메인 진입점 컴포넌트
+ * - 전역 Provider 설정 (React Query, Tooltip, 인증, 체험/양도 모드)
+ * - 라우팅 설정 (사용자 페이지, 체험 모드, 백오피스)
+ * - 토스트 알림 컴포넌트 설정
+ */
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";

@@ -1,3 +1,13 @@
+/**
+ * HeroSection.tsx
+ * 
+ * 랜딩 페이지 히어로 섹션
+ * - 메인 타이틀 및 서비스 소개 문구
+ * - 회원가입/둘러보기 CTA 버튼
+ * - 주요 기능 소개 카드 (QR 스캔, 스마트 관리, 실시간 확인, 맞춤 디자인)
+ * - 무료 체험 CTA 섹션
+ */
+
 import { Link } from "react-router-dom";
 import { QrCode, Users, Sparkles, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";

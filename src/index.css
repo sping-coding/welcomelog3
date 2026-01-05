@@ -1,3 +1,14 @@
+/**
+ * index.css
+ * 
+ * 전역 스타일 및 디자인 시스템 정의
+ * - Tailwind CSS 레이어 (base, components, utilities)
+ * - CSS 변수를 통한 디자인 토큰 정의 (색상, 테두리, 그라데이션)
+ * - 라이트/다크 모드 지원
+ * - 커스텀 애니메이션 (fade-in)
+ * - 메인 컬러: #1b7f8d (틸), 서브 컬러: #f4ebd0 (크림)
+ */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

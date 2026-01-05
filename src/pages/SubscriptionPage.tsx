@@ -1,3 +1,13 @@
+/**
+ * SubscriptionPage.tsx
+ * 
+ * 구독 플랜 선택 페이지
+ * - 라이트/프리미엄 플랜 카드
+ * - 월간/연간 결제 토글 (연간 20% 할인)
+ * - 프리미엄 기능 소개
+ * - Free/라이트/프리미엄 요금제 비교표
+ */
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check, Star, Zap, Shield, Clock, Users, QrCode, BarChart3, Sparkles, Crown } from "lucide-react";
