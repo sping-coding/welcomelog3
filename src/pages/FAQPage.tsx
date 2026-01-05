@@ -1,3 +1,11 @@
+/**
+ * FAQPage.tsx
+ * 
+ * 고객센터 페이지
+ * - FAQ 탭: 자주 묻는 질문 검색 및 카테고리 필터링
+ * - 1:1 문의 탭: 새 문의 작성 및 문의 내역/답변 확인
+ */
+
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Search, ChevronRight, MessageSquare, HelpCircle } from "lucide-react";

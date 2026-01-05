@@ -1,3 +1,14 @@
+/**
+ * EventInfoPage.tsx
+ * 
+ * 행사 정보 입력 페이지 (웰컴록 생성 2단계)
+ * - 플랜 표시 (Standard/Free)
+ * - 행사 이름 입력
+ * - 행사 기간 설정 (Standard: 1~30일, Free: 1일 고정)
+ * - 캘린더로 행사 일정 선택 (오늘~90일 이내)
+ * - 총 결제 금액 계산 (기본료 + 추가일 비용)
+ */
+
 import { useState, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Minus, Plus, Calendar as CalendarIcon } from "lucide-react";

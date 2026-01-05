@@ -1,3 +1,14 @@
+/**
+ * SignupPage.tsx
+ * 
+ * 회원가입 페이지
+ * - 이메일, 비밀번호 (조건 검증), 보안 질문 입력
+ * - 이용자 구분 (개인/기업) 선택
+ * - 기업 선택 시 담당자명 추가 입력
+ * - 휴대전화 인증
+ * - 개인정보취급방침 동의
+ */
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";

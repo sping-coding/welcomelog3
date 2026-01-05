@@ -1,3 +1,14 @@
+/**
+ * CustomizeWelcomeLogPage.tsx
+ * 
+ * 로딩/엔딩 화면 커스터마이즈 페이지 (웰컴록 생성 3-1단계)
+ * - 로딩 화면: 문구, 위치, 폰트, 색상, 배경, 이모티콘 설정
+ * - 엔딩 화면: 문구, 위치, 폰트, 색상, 배경, 이모티콘, 방문자 번호 표시
+ * - 실시간 미리보기
+ * - 무료 플랜 제한 기능 표시 (폰트 잠금)
+ * - 체험 모드 지원
+ */
+
 import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";

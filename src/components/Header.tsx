@@ -1,3 +1,12 @@
+/**
+ * Header.tsx
+ * 
+ * 공통 헤더 컴포넌트 (비로그인/로그인 공용)
+ * - 로고, 네비게이션 메뉴, 로그인/사용자 드롭다운
+ * - 모바일 반응형 햄버거 메뉴 지원
+ * - 관리자 로그인 시 백오피스 접근 메뉴 표시
+ */
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Menu, X, LogIn, Crown, User, LogOut, Settings, ChevronDown } from "lucide-react";

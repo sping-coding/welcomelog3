@@ -1,3 +1,12 @@
+/**
+ * useAdminAuth.tsx
+ * 
+ * 관리자 인증 Context 및 Hook
+ * - 관리자 로그인/로그아웃 기능
+ * - localStorage를 통한 인증 상태 유지
+ * - Mock 관리자 계정으로 인증 처리
+ */
+
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface AdminUser {

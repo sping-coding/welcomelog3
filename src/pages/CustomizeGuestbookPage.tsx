@@ -1,3 +1,16 @@
+/**
+ * CustomizeGuestbookPage.tsx
+ * 
+ * 방명록 페이지 커스터마이즈 (웰컴록 생성 3-2단계)
+ * - 영역 순서 변경 (상단 문구, 환영 메시지, 이미지, 입력 영역)
+ * - 각 영역별 스타일 설정 (색상, 폰트, 크기, 정렬)
+ * - 입력 필드 추가/삭제 (단문, 장문, 숫자, 드롭다운)
+ * - 전체 테두리 설정
+ * - 실시간 미리보기
+ * - 무료 플랜 제한 기능 표시
+ * - 체험 모드 지원
+ */
+
 import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";

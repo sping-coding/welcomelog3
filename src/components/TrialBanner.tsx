@@ -1,3 +1,11 @@
+/**
+ * TrialBanner.tsx
+ * 
+ * 체험 모드 안내 배너
+ * - 페이지 상단에 고정되어 체험 모드임을 안내
+ * - 데이터가 저장되지 않음을 경고
+ */
+
 import { AlertTriangle } from "lucide-react";
 
 const TrialBanner = () => {

@@ -1,3 +1,14 @@
+/**
+ * CustomizeQRPage.tsx
+ * 
+ * QR 코드 및 배경 커스터마이즈 (웰컴록 생성 3-3단계)
+ * - QR 코드 탭: 크기, 색상, 위치, 코너각, 데이터량, 테두리, 로고 삽입
+ * - 배경 탭: 색상/이미지, 메인 문구, 환영 문구, 테두리 설정
+ * - 실시간 미리보기
+ * - 무료 플랜 제한 기능 표시 (폰트 잠금)
+ * - 체험 모드 지원
+ */
+
 import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";

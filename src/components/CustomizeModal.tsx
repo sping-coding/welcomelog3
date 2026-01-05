@@ -1,3 +1,13 @@
+/**
+ * CustomizeModal.tsx
+ * 
+ * 웰컴록 커스터마이즈 모달
+ * - 로딩/엔딩 화면 설정 (텍스트, 색상, 폰트, 이모티콘, 배경)
+ * - 방명록 페이지 설정 (헤더, 환영 메시지, 테두리)
+ * - 무료 플랜 제한 기능 표시
+ * - 실시간 미리보기 제공
+ */
+
 import { useState } from "react";
 import { Loader2, Sparkles, Heart, Star, ThumbsUp, Smile, PartyPopper, Gift } from "lucide-react";
 import {

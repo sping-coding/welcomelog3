@@ -1,3 +1,13 @@
+/**
+ * AuthHeader.tsx
+ * 
+ * 인증된 사용자용 헤더 컴포넌트
+ * - 나의 웰컴록, FAQ, 공지사항, 구독 네비게이션
+ * - 웰컴록 생성하기 버튼
+ * - 현재 페이지 하이라이트 표시
+ * - 모바일 반응형 지원
+ */
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X, PlusCircle, ChevronDown, Crown } from "lucide-react";
