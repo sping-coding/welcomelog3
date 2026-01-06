@@ -956,33 +956,117 @@ const CustomizeQRPage = () => {
                     ...getQRPositionStyle(),
                     padding: qrBorderEnabled ? `${qrBorderWidth}px` : 0,
                     backgroundColor: qrBorderEnabled ? qrBorderColor : "transparent",
-                    borderRadius: `${qrCornerRadius}px`,
+                    borderRadius: qrShape === "square" ? `${qrCornerRadius}px` : "0",
                   }}
                 >
                   <div 
                     style={{ 
                       backgroundColor: "#ffffff",
                       padding: "8px",
-                      borderRadius: `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px`,
+                      borderRadius: qrShape === "square" ? `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px` : "0",
                       overflow: "hidden",
                     }}
                   >
-                    <QRCodeSVG
-                      value="https://welcomelog.example.com/guest/123"
-                      size={Math.min(qrSize, 200)}
-                      level={qrErrorLevel}
-                      fgColor={qrColor}
-                      bgColor="#ffffff"
-                      style={{
-                        borderRadius: `${qrCornerRadius}px`,
-                      }}
-                      imageSettings={logoEnabled && logoImage ? {
-                        src: logoImage,
-                        height: logoSize * 0.5,
-                        width: logoSize * 0.5,
-                        excavate: true,
-                      } : undefined}
-                    />
+                    <svg
+                      width={Math.min(qrSize, 200)}
+                      height={Math.min(qrSize, 200)}
+                      viewBox={`0 0 ${Math.min(qrSize, 200)} ${Math.min(qrSize, 200)}`}
+                    >
+                      <defs>
+                        {/* 하트 모양 */}
+                        <clipPath id="heartClip">
+                          <path 
+                            d={`M ${Math.min(qrSize, 200) / 2} ${Math.min(qrSize, 200) * 0.85}
+                               C ${Math.min(qrSize, 200) * 0.1} ${Math.min(qrSize, 200) * 0.55}
+                                 ${Math.min(qrSize, 200) * 0.1} ${Math.min(qrSize, 200) * 0.25}
+                                 ${Math.min(qrSize, 200) / 2} ${Math.min(qrSize, 200) * 0.25}
+                               C ${Math.min(qrSize, 200) * 0.9} ${Math.min(qrSize, 200) * 0.25}
+                                 ${Math.min(qrSize, 200) * 0.9} ${Math.min(qrSize, 200) * 0.55}
+                                 ${Math.min(qrSize, 200) / 2} ${Math.min(qrSize, 200) * 0.85} Z`}
+                          />
+                        </clipPath>
+                        {/* 동그라미 모양 */}
+                        <clipPath id="circleClip">
+                          <circle cx={Math.min(qrSize, 200) / 2} cy={Math.min(qrSize, 200) / 2} r={Math.min(qrSize, 200) / 2} />
+                        </clipPath>
+                        {/* 세모 모양 */}
+                        <clipPath id="triangleClip">
+                          <polygon points={`${Math.min(qrSize, 200) / 2},${Math.min(qrSize, 200) * 0.05} ${Math.min(qrSize, 200) * 0.95},${Math.min(qrSize, 200) * 0.95} ${Math.min(qrSize, 200) * 0.05},${Math.min(qrSize, 200) * 0.95}`} />
+                        </clipPath>
+                        {/* 육각형 모양 */}
+                        <clipPath id="hexagonClip">
+                          <polygon points={`${Math.min(qrSize, 200) / 2},0 ${Math.min(qrSize, 200)},${Math.min(qrSize, 200) * 0.25} ${Math.min(qrSize, 200)},${Math.min(qrSize, 200) * 0.75} ${Math.min(qrSize, 200) / 2},${Math.min(qrSize, 200)} 0,${Math.min(qrSize, 200) * 0.75} 0,${Math.min(qrSize, 200) * 0.25}`} />
+                        </clipPath>
+                        {/* 리본 모양 */}
+                        <clipPath id="ribbonClip">
+                          <path 
+                            d={`M ${Math.min(qrSize, 200) * 0.5} ${Math.min(qrSize, 200) * 0.15}
+                               L ${Math.min(qrSize, 200) * 0.7} ${Math.min(qrSize, 200) * 0.05}
+                               L ${Math.min(qrSize, 200) * 0.95} ${Math.min(qrSize, 200) * 0.3}
+                               L ${Math.min(qrSize, 200) * 0.75} ${Math.min(qrSize, 200) * 0.5}
+                               L ${Math.min(qrSize, 200) * 0.95} ${Math.min(qrSize, 200) * 0.7}
+                               L ${Math.min(qrSize, 200) * 0.7} ${Math.min(qrSize, 200) * 0.95}
+                               L ${Math.min(qrSize, 200) * 0.5} ${Math.min(qrSize, 200) * 0.85}
+                               L ${Math.min(qrSize, 200) * 0.3} ${Math.min(qrSize, 200) * 0.95}
+                               L ${Math.min(qrSize, 200) * 0.05} ${Math.min(qrSize, 200) * 0.7}
+                               L ${Math.min(qrSize, 200) * 0.25} ${Math.min(qrSize, 200) * 0.5}
+                               L ${Math.min(qrSize, 200) * 0.05} ${Math.min(qrSize, 200) * 0.3}
+                               L ${Math.min(qrSize, 200) * 0.3} ${Math.min(qrSize, 200) * 0.05}
+                               Z`}
+                          />
+                        </clipPath>
+                        {/* 꽃 모양 */}
+                        <clipPath id="flowerClip">
+                          <path 
+                            d={`M ${Math.min(qrSize, 200) * 0.5} ${Math.min(qrSize, 200) * 0.05}
+                               Q ${Math.min(qrSize, 200) * 0.65} ${Math.min(qrSize, 200) * 0.2} ${Math.min(qrSize, 200) * 0.75} ${Math.min(qrSize, 200) * 0.1}
+                               Q ${Math.min(qrSize, 200) * 0.85} ${Math.min(qrSize, 200) * 0.25} ${Math.min(qrSize, 200) * 0.95} ${Math.min(qrSize, 200) * 0.35}
+                               Q ${Math.min(qrSize, 200) * 0.8} ${Math.min(qrSize, 200) * 0.4} ${Math.min(qrSize, 200) * 0.9} ${Math.min(qrSize, 200) * 0.5}
+                               Q ${Math.min(qrSize, 200) * 0.8} ${Math.min(qrSize, 200) * 0.6} ${Math.min(qrSize, 200) * 0.95} ${Math.min(qrSize, 200) * 0.65}
+                               Q ${Math.min(qrSize, 200) * 0.85} ${Math.min(qrSize, 200) * 0.75} ${Math.min(qrSize, 200) * 0.75} ${Math.min(qrSize, 200) * 0.9}
+                               Q ${Math.min(qrSize, 200) * 0.65} ${Math.min(qrSize, 200) * 0.8} ${Math.min(qrSize, 200) * 0.5} ${Math.min(qrSize, 200) * 0.95}
+                               Q ${Math.min(qrSize, 200) * 0.35} ${Math.min(qrSize, 200) * 0.8} ${Math.min(qrSize, 200) * 0.25} ${Math.min(qrSize, 200) * 0.9}
+                               Q ${Math.min(qrSize, 200) * 0.15} ${Math.min(qrSize, 200) * 0.75} ${Math.min(qrSize, 200) * 0.05} ${Math.min(qrSize, 200) * 0.65}
+                               Q ${Math.min(qrSize, 200) * 0.2} ${Math.min(qrSize, 200) * 0.6} ${Math.min(qrSize, 200) * 0.1} ${Math.min(qrSize, 200) * 0.5}
+                               Q ${Math.min(qrSize, 200) * 0.2} ${Math.min(qrSize, 200) * 0.4} ${Math.min(qrSize, 200) * 0.05} ${Math.min(qrSize, 200) * 0.35}
+                               Q ${Math.min(qrSize, 200) * 0.15} ${Math.min(qrSize, 200) * 0.25} ${Math.min(qrSize, 200) * 0.25} ${Math.min(qrSize, 200) * 0.1}
+                               Q ${Math.min(qrSize, 200) * 0.35} ${Math.min(qrSize, 200) * 0.2} ${Math.min(qrSize, 200) * 0.5} ${Math.min(qrSize, 200) * 0.05}
+                               Z`}
+                          />
+                        </clipPath>
+                        {/* 구름 모양 */}
+                        <clipPath id="cloudClip">
+                          <path 
+                            d={`M ${Math.min(qrSize, 200) * 0.2} ${Math.min(qrSize, 200) * 0.65}
+                               A ${Math.min(qrSize, 200) * 0.15} ${Math.min(qrSize, 200) * 0.15} 0 1 1 ${Math.min(qrSize, 200) * 0.35} ${Math.min(qrSize, 200) * 0.4}
+                               A ${Math.min(qrSize, 200) * 0.2} ${Math.min(qrSize, 200) * 0.2} 0 1 1 ${Math.min(qrSize, 200) * 0.65} ${Math.min(qrSize, 200) * 0.3}
+                               A ${Math.min(qrSize, 200) * 0.18} ${Math.min(qrSize, 200) * 0.18} 0 1 1 ${Math.min(qrSize, 200) * 0.85} ${Math.min(qrSize, 200) * 0.5}
+                               A ${Math.min(qrSize, 200) * 0.12} ${Math.min(qrSize, 200) * 0.12} 0 1 1 ${Math.min(qrSize, 200) * 0.8} ${Math.min(qrSize, 200) * 0.7}
+                               L ${Math.min(qrSize, 200) * 0.2} ${Math.min(qrSize, 200) * 0.7}
+                               Z`}
+                          />
+                        </clipPath>
+                      </defs>
+                      <g clipPath={qrShape !== "square" ? `url(#${qrShape === "circle" ? "circleClip" : qrShape === "heart" ? "heartClip" : qrShape === "triangle" ? "triangleClip" : qrShape === "hexagon" ? "hexagonClip" : qrShape === "ribbon" ? "ribbonClip" : qrShape === "flower" ? "flowerClip" : qrShape === "cloud" ? "cloudClip" : ""}` + ")" : undefined}>
+                        <foreignObject width={Math.min(qrSize, 200)} height={Math.min(qrSize, 200)}>
+                          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <QRCodeSVG
+                              value="https://welcomelog.example.com/guest/123"
+                              size={Math.min(qrSize, 200)}
+                              level={qrErrorLevel}
+                              fgColor={qrColor}
+                              bgColor="#ffffff"
+                              imageSettings={logoEnabled && logoImage ? {
+                                src: logoImage,
+                                height: logoSize * 0.5,
+                                width: logoSize * 0.5,
+                                excavate: true,
+                              } : undefined}
+                            />
+                          </div>
+                        </foreignObject>
+                      </g>
+                    </svg>
                   </div>
                 </div>
               </div>
