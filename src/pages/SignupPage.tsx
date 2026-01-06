@@ -95,8 +95,8 @@ const SignupPage = () => {
   const [userType, setUserType] = useState("");
   const [userName, setUserName] = useState("");
   const [managerName, setManagerName] = useState(""); // 기업 담당자명
-  const [phone, setPhone] = useState(""); // 휴대전화
-  const [phoneVerified, setPhoneVerified] = useState(false); // 휴대전화 인증 여부
+  const [phone, setPhone] = useState(""); // Pass 인증으로 받아온 휴대전화 번호
+  const [phoneVerified, setPhoneVerified] = useState(false); // Pass 인증 완료 여부
   const [securityQuestion, setSecurityQuestion] = useState("");
   const [securityAnswer, setSecurityAnswer] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -402,43 +402,79 @@ const SignupPage = () => {
               </div>
             )}
 
-            {/* 휴대전화 입력 */}
+            {/* 휴대전화 - Pass 인증 */}
             <div className="space-y-2">
-              <Label htmlFor="phone" className="text-foreground font-medium">
+              <Label className="text-foreground font-medium">
                 휴대전화
               </Label>
-              <div className="flex gap-2">
-                <Input
-                  id="phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(e.target.value);
-                    setPhoneVerified(false);
-                  }}
-                  placeholder="010-1234-5678"
-                  className="h-12 rounded-full border-border bg-background px-5 flex-1"
-                />
+              {phoneVerified ? (
+                // Pass 인증 완료 시 인증된 번호 표시
+                <div className="flex items-center gap-2">
+                  <div className="h-12 rounded-full border border-border bg-muted px-5 flex items-center flex-1">
+                    <span className="text-foreground">{phone}</span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-12 rounded-full px-4"
+                    disabled
+                  >
+                    인증완료
+                  </Button>
+                </div>
+              ) : (
+                // Pass 인증 버튼
                 <Button
                   type="button"
                   onClick={() => {
-                    if (!phone) {
-                      toast({ title: "휴대전화 번호를 입력해주세요.", variant: "destructive" });
-                      return;
-                    }
-                    toast({ title: "인증번호가 발송되었습니다." });
-                    // 실제로는 인증번호 발송 로직 필요
-                    setPhoneVerified(true);
+                    /**
+                     * ========================================
+                     * 🔐 Pass 인증 API 연동 위치
+                     * ========================================
+                     * 
+                     * 1. Pass 인증 SDK 초기화 및 팝업 호출
+                     *    - NICE, KG이니시스, 다날 등 Pass 인증 서비스 SDK 사용
+                     *    - 예시 (NICE Pass):
+                     *      window.open(passAuthUrl, 'passAuth', 'width=500,height=600');
+                     * 
+                     * 2. 인증 완료 콜백 처리
+                     *    - Pass 인증 완료 후 callback URL로 결과 전달됨
+                     *    - 서버에서 인증 결과 검증 후 휴대전화 번호 반환
+                     *    - 예시:
+                     *      const result = await verifyPassAuth(authToken);
+                     *      if (result.success) {
+                     *        setPhone(result.phoneNumber); // 인증된 휴대전화 번호 설정
+                     *        setPhoneVerified(true);
+                     *      }
+                     * 
+                     * 3. 필요한 환경변수/설정
+                     *    - PASS_CLIENT_ID: Pass 서비스 클라이언트 ID
+                     *    - PASS_CLIENT_SECRET: Pass 서비스 시크릿 키
+                     *    - PASS_CALLBACK_URL: 인증 완료 후 콜백 URL
+                     * 
+                     * 4. 서버 API 엔드포인트 필요
+                     *    - POST /api/auth/pass/init: Pass 인증 초기화
+                     *    - POST /api/auth/pass/verify: Pass 인증 결과 검증
+                     * ========================================
+                     */
+                    
+                    // 테스트용 임시 코드 (실제 구현 시 삭제)
+                    toast({ title: "Pass 인증 팝업이 열립니다." });
+                    // 임시: 인증 성공 시뮬레이션
+                    setTimeout(() => {
+                      setPhone("010-1234-5678"); // 실제로는 Pass 인증 결과에서 받아온 번호
+                      setPhoneVerified(true);
+                      toast({ title: "Pass 인증이 완료되었습니다." });
+                    }, 1000);
                   }}
-                  variant={phoneVerified ? "outline" : "default"}
-                  className="h-12 rounded-full px-6"
-                  disabled={phoneVerified}
+                  className="w-full h-12 rounded-full"
                 >
-                  {phoneVerified ? "인증완료" : "인증"}
+                  Pass 인증하기
                 </Button>
-              </div>
+              )}
               {phoneVerified && (
-                <p className="text-xs text-primary pl-2">휴대전화 인증이 완료되었습니다.</p>
+                <p className="text-xs text-primary pl-2">Pass 인증이 완료되었습니다.</p>
               )}
             </div>
 

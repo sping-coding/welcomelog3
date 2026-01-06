@@ -433,69 +433,117 @@ const MyPage = () => {
                     </p>
                   </div>
                   
-                  {/* 휴대전화 정보 */}
+                  {/* 휴대전화 정보 - Pass 인증 */}
                   <div>
                     <Label className="text-muted-foreground text-sm">휴대전화</Label>
                     {isEditingPhone ? (
-                      <div className="flex gap-2 mt-1">
-                        <Input
-                          type="tel"
-                          value={newPhone}
-                          onChange={(e) => {
-                            setNewPhone(e.target.value);
-                            setNewPhoneVerified(false);
-                          }}
-                          placeholder="010-1234-5678"
-                          className="h-10 rounded-full border-border bg-background px-4 flex-1"
-                        />
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            if (!newPhone) {
-                              toast({ title: "휴대전화 번호를 입력해주세요.", variant: "destructive" });
-                              return;
-                            }
-                            toast({ title: "인증번호가 발송되었습니다." });
-                            setNewPhoneVerified(true);
-                          }}
-                          variant={newPhoneVerified ? "outline" : "default"}
-                          size="sm"
-                          className="h-10 rounded-full px-4"
-                          disabled={newPhoneVerified}
-                        >
-                          {newPhoneVerified ? "인증완료" : "인증"}
-                        </Button>
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            if (!newPhoneVerified) {
-                              toast({ title: "휴대전화 인증을 완료해주세요.", variant: "destructive" });
-                              return;
-                            }
-                            setUserData(prev => ({ ...prev, phone: newPhone }));
-                            setIsEditingPhone(false);
-                            setNewPhone("");
-                            setNewPhoneVerified(false);
-                            toast({ title: "휴대전화가 변경되었습니다." });
-                          }}
-                          size="sm"
-                          className="h-10 rounded-full px-4"
-                        >
-                          저장
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => {
-                            setIsEditingPhone(false);
-                            setNewPhone("");
-                            setNewPhoneVerified(false);
-                          }}
-                          size="sm"
-                          className="h-10 rounded-full px-4"
-                        >
-                          취소
-                        </Button>
+                      <div className="flex flex-col gap-2 mt-1">
+                        {newPhoneVerified ? (
+                          // Pass 인증 완료 시
+                          <div className="flex items-center gap-2">
+                            <div className="h-10 rounded-full border border-border bg-muted px-4 flex items-center flex-1">
+                              <span className="text-foreground text-sm">{newPhone}</span>
+                            </div>
+                            <Button
+                              type="button"
+                              onClick={() => {
+                                setUserData(prev => ({ ...prev, phone: newPhone }));
+                                setIsEditingPhone(false);
+                                setNewPhone("");
+                                setNewPhoneVerified(false);
+                                toast({ title: "휴대전화가 변경되었습니다." });
+                              }}
+                              size="sm"
+                              className="h-10 rounded-full px-4"
+                            >
+                              저장
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() => {
+                                setIsEditingPhone(false);
+                                setNewPhone("");
+                                setNewPhoneVerified(false);
+                              }}
+                              size="sm"
+                              className="h-10 rounded-full px-4"
+                            >
+                              취소
+                            </Button>
+                          </div>
+                        ) : (
+                          // Pass 인증 버튼
+                          <div className="flex items-center gap-2">
+                            <Button
+                              type="button"
+                              onClick={() => {
+                                /**
+                                 * ========================================
+                                 * 🔐 Pass 인증 API 연동 위치 (마이페이지 휴대전화 변경)
+                                 * ========================================
+                                 * 
+                                 * 1. Pass 인증 SDK 초기화 및 팝업 호출
+                                 *    - NICE, KG이니시스, 다날 등 Pass 인증 서비스 SDK 사용
+                                 *    - 예시 (NICE Pass):
+                                 *      window.open(passAuthUrl, 'passAuth', 'width=500,height=600');
+                                 * 
+                                 * 2. 인증 완료 콜백 처리
+                                 *    - Pass 인증 완료 후 callback URL로 결과 전달됨
+                                 *    - 서버에서 인증 결과 검증 후 휴대전화 번호 반환
+                                 *    - 예시:
+                                 *      const result = await verifyPassAuth(authToken);
+                                 *      if (result.success) {
+                                 *        setNewPhone(result.phoneNumber); // 인증된 새 휴대전화 번호 설정
+                                 *        setNewPhoneVerified(true);
+                                 *      }
+                                 * 
+                                 * 3. 필요한 환경변수/설정
+                                 *    - PASS_CLIENT_ID: Pass 서비스 클라이언트 ID
+                                 *    - PASS_CLIENT_SECRET: Pass 서비스 시크릿 키
+                                 *    - PASS_CALLBACK_URL: 인증 완료 후 콜백 URL
+                                 * 
+                                 * 4. 서버 API 엔드포인트 필요
+                                 *    - POST /api/auth/pass/init: Pass 인증 초기화
+                                 *    - POST /api/auth/pass/verify: Pass 인증 결과 검증
+                                 * 
+                                 * 5. 추가 검증 (선택)
+                                 *    - 기존 번호와 다른 번호인지 확인
+                                 *    - 이미 다른 계정에서 사용 중인 번호인지 확인
+                                 * ========================================
+                                 */
+                                
+                                // 테스트용 임시 코드 (실제 구현 시 삭제)
+                                toast({ title: "Pass 인증 팝업이 열립니다." });
+                                // 임시: 인증 성공 시뮬레이션
+                                setTimeout(() => {
+                                  setNewPhone("010-9876-5432"); // 실제로는 Pass 인증 결과에서 받아온 번호
+                                  setNewPhoneVerified(true);
+                                  toast({ title: "Pass 인증이 완료되었습니다." });
+                                }, 1000);
+                              }}
+                              className="flex-1 h-10 rounded-full"
+                            >
+                              Pass 인증하기
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() => {
+                                setIsEditingPhone(false);
+                                setNewPhone("");
+                                setNewPhoneVerified(false);
+                              }}
+                              size="sm"
+                              className="h-10 rounded-full px-4"
+                            >
+                              취소
+                            </Button>
+                          </div>
+                        )}
+                        {newPhoneVerified && (
+                          <p className="text-xs text-primary">Pass 인증이 완료되었습니다. 저장 버튼을 눌러 변경을 완료하세요.</p>
+                        )}
                       </div>
                     ) : (
                       <div className="flex items-center gap-2 mt-1">
