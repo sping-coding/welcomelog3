@@ -64,6 +64,19 @@ const SubscriptionPage = () => {
   const navigate = useNavigate();
   const [isAnnual, setIsAnnual] = useState(false);
 
+  // TODO: 실제 로그인 상태 확인 로직으로 대체
+  // Firebase Auth 연동 시: const isLoggedIn = !!auth.currentUser;
+  const isLoggedIn = false; // 현재는 비로그인 상태로 가정
+
+  const handleSubscribe = (plan: "light" | "premium") => {
+    if (!isLoggedIn) {
+      // 비회원일 경우 로그인 페이지로 이동
+      navigate("/login");
+      return;
+    }
+    navigate(`/subscription/payment?plan=${plan}&billing=${isAnnual ? "annual" : "monthly"}`);
+  };
+
   const lightMonthlyPrice = 59000;
   const lightAnnualPrice = 47200; // 20% 할인
   const premiumMonthlyPrice = 99000;
@@ -152,7 +165,7 @@ const SubscriptionPage = () => {
                     size="lg"
                     variant="outline"
                     className="w-full h-14 rounded-full text-lg font-semibold mb-6"
-                    onClick={() => navigate(`/subscription/payment?plan=light&billing=${isAnnual ? "annual" : "monthly"}`)}
+                    onClick={() => handleSubscribe("light")}
                   >
                     라이트 구독하기
                   </Button>
@@ -209,7 +222,7 @@ const SubscriptionPage = () => {
                   <Button
                     size="lg"
                     className="w-full h-14 rounded-full text-lg font-semibold mb-6"
-                    onClick={() => navigate(`/subscription/payment?plan=premium&billing=${isAnnual ? "annual" : "monthly"}`)}
+                    onClick={() => handleSubscribe("premium")}
                   >
                     프리미엄 구독하기
                   </Button>
@@ -308,14 +321,14 @@ const SubscriptionPage = () => {
                 size="lg"
                 variant="outline"
                 className="h-14 px-10 rounded-full text-lg font-semibold"
-                onClick={() => navigate(`/subscription/payment?plan=light&billing=${isAnnual ? "annual" : "monthly"}`)}
+                onClick={() => handleSubscribe("light")}
               >
                 라이트 구독하기
               </Button>
               <Button
                 size="lg"
                 className="h-14 px-10 rounded-full text-lg font-semibold"
-                onClick={() => navigate(`/subscription/payment?plan=premium&billing=${isAnnual ? "annual" : "monthly"}`)}
+                onClick={() => handleSubscribe("premium")}
               >
                 프리미엄 구독하기
               </Button>
