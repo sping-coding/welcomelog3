@@ -1,3 +1,67 @@
+/**
+ * SubscriptionPaymentPage.tsx
+ * 
+ * 구독 결제 페이지
+ * - 라이트/프리미엄 플랜 결제
+ * - 월간/연간 결제 주기 선택
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. 구독 결제 처리 (Cloud Functions + 결제 PG사)
+ *    - 정기결제(빌링키) 발급 및 등록
+ *    - Cloud Functions: /api/subscriptions/create
+ *    
+ *    요청 데이터:
+ *    {
+ *      userId: string,
+ *      plan: "light" | "premium",
+ *      billingCycle: "monthly" | "annual",
+ *      amount: number
+ *    }
+ * 
+ * 2. 결제 성공 시 Firestore 업데이트
+ *    - users/{uid} 문서 업데이트:
+ *    {
+ *      subscriptionStatus: "구독",
+ *      subscriptionPlan: "라이트" | "프리미엄",
+ *      subscriptionStartDate: Timestamp,
+ *      subscriptionEndDate: Timestamp,
+ *      billingCycle: "monthly" | "annual"
+ *    }
+ *    
+ *    - subscriptions 컬렉션에 구독 기록 추가:
+ *    {
+ *      userId: string,
+ *      plan: "light" | "premium",
+ *      billingCycle: "monthly" | "annual",
+ *      monthlyPrice: number,
+ *      status: "활성",
+ *      startDate: Timestamp,
+ *      endDate: Timestamp,
+ *      nextPaymentDate: Timestamp,
+ *      paymentMethod: string,
+ *      billingKey: string          // 암호화된 빌링키
+ *    }
+ *    
+ *    - payments 컬렉션에 결제 기록 추가:
+ *    {
+ *      userId: string,
+ *      type: "구독",
+ *      productName: string,
+ *      amount: number,
+ *      status: "완료",
+ *      paidAt: Timestamp,
+ *      subscriptionId: string
+ *    }
+ * 
+ * 3. 정기결제 스케줄링
+ *    - Cloud Scheduler로 매월/매년 자동 결제 처리
+ *    - 결제 실패 시 재시도 로직 및 알림 발송
+ * ========================================
+ */
+
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";

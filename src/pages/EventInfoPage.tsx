@@ -7,6 +7,33 @@
  * - 행사 기간 설정 (Standard: 1~30일, Free: 1일 고정)
  * - 캘린더로 행사 일정 선택 (오늘~90일 이내)
  * - 총 결제 금액 계산 (기본료 + 추가일 비용)
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. 임시 저장 (선택사항 - Firestore)
+ *    - users/{uid}/draftWelcomeLogs/{draftId} 서브컬렉션
+ *    - 입력 중 데이터 임시 저장 (페이지 이탈 대비)
+ *    {
+ *      plan: string,
+ *      eventName: string,
+ *      eventDays: number,
+ *      selectedDates: Timestamp[],
+ *      updatedAt: Timestamp
+ *    }
+ * 
+ * 2. 다음 단계로 데이터 전달
+ *    - Context/State로 전달하거나
+ *    - Firestore draftWelcomeLogs에 저장 후 draftId 전달
+ * 
+ * 3. 가격 정보 (선택사항 - Firestore)
+ *    - settings/pricing 문서에서 동적으로 가격 로드 가능
+ *    {
+ *      basePrice: 5900,
+ *      additionalDayPrice: 1900
+ *    }
+ * ========================================
  */
 
 import { useState, useMemo } from "react";

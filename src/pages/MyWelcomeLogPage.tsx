@@ -7,6 +7,47 @@
  * - 웰컴록 삭제 (비밀번호 보호 시 인증 필요)
  * - 양도된 웰컴록 표시 (접근 제한)
  * - 새 웰컴록 생성 버튼
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore 데이터베이스 - welcomeLogs 컬렉션 조회
+ *    - 현재 로그인한 사용자의 웰컴록 목록 조회
+ *    - 쿼리: where("ownerId", "==", currentUser.uid)
+ *    
+ *    welcomeLogs 컬렉션 구조:
+ *    {
+ *      id: string,              // 문서 ID
+ *      ownerId: string,         // 소유자 UID (Firebase Auth)
+ *      eventName: string,       // 행사 이름
+ *      startDate: Timestamp,    // 시작일
+ *      endDate: Timestamp,      // 종료일
+ *      status: "upcoming" | "ongoing" | "completed",
+ *      visitorCount: number,    // 방문자 수
+ *      planType: "free" | "standard" | "subscription",
+ *      retentionDays: number | null,  // 데이터 보관 기간 (null = 무제한)
+ *      hasPassword: boolean,    // 비밀번호 설정 여부
+ *      password?: string,       // 비밀번호 (암호화)
+ *      isTransferred: boolean,  // 양도 여부
+ *      transferredTo?: string,  // 양도받은 사람 UID
+ *      createdAt: Timestamp,
+ *      updatedAt: Timestamp
+ *    }
+ * 
+ * 2. 웰컴록 삭제
+ *    - Firestore에서 해당 문서 삭제
+ *    - 관련 서브컬렉션 (visitors, guestbook) 함께 삭제
+ *    - Cloud Functions로 일괄 삭제 처리 권장
+ * 
+ * 3. 실시간 업데이트 (선택사항)
+ *    - onSnapshot()으로 실시간 변경사항 반영
+ *    - 방문자 수, 상태 변경 등 실시간 표시
+ * 
+ * 4. 스탠다드 플랜 삭제 시 환불 처리
+ *    - Cloud Functions에서 결제 취소 API 호출
+ *    - payments 컬렉션에 환불 기록 추가
+ * ========================================
  */
 
 import { useState } from "react";

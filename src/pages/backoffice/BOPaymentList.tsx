@@ -1,3 +1,58 @@
+/**
+ * BOPaymentList.tsx
+ * 
+ * 백오피스 - 결제 내역 조회 페이지
+ * - 결제 목록 조회 (검색, 필터링, 날짜 범위)
+ * - 결제 상세 정보 모달
+ * - 매출/환불 통계
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - payments 컬렉션 조회
+ *    - 관리자 권한으로 전체 결제 내역 조회
+ *    - 필터 조건에 따른 쿼리:
+ *      where("type", "==", filter)        // 웰컴록, 구독, 연장
+ *      where("status", "==", filter)      // 완료, 취소, 환불, 실패
+ *      where("paidAt", ">=", startDate)
+ *      where("paidAt", "<=", endDate)
+ *    
+ *    payments 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      paymentNo: string,          // 결제번호 (자동 생성)
+ *      userId: string,             // 결제자 UID
+ *      memberName: string,         // 결제자 이름
+ *      email: string,              // 결제자 이메일
+ *      type: "웰컴록" | "구독" | "연장",
+ *      productName: string,        // 상품명
+ *      amount: number,             // 결제 금액
+ *      paymentMethod: string,      // 결제 수단
+ *      status: "완료" | "취소" | "환불" | "실패",
+ *      paidAt: Timestamp,          // 결제 일시
+ *      canceledAt?: Timestamp,     // 취소/환불 일시
+ *      refundAmount?: number,      // 환불 금액
+ *      welcomeLogId?: string,      // 관련 웰컴록 ID
+ *      subscriptionId?: string,    // 관련 구독 ID
+ *      pgTransactionId: string     // PG사 거래 ID
+ *    }
+ * 
+ * 2. 통계 집계
+ *    - Cloud Functions로 일/주/월별 매출 통계 생성
+ *    - 또는 클라이언트에서 실시간 집계 (소규모 데이터)
+ * 
+ * 3. 엑셀 다운로드 (Cloud Functions)
+ *    - 조회된 결제 데이터를 Excel 파일로 변환
+ *    - Firebase Storage에 임시 저장 후 다운로드 URL 반환
+ * 
+ * 4. 환불 처리 (결제 상세 모달에서)
+ *    - Cloud Functions: /api/admin/refund
+ *    - PG사 환불 API 호출
+ *    - payments 문서 업데이트: status, canceledAt, refundAmount
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, Eye, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";

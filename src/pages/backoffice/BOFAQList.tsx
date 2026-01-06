@@ -1,3 +1,53 @@
+/**
+ * BOFAQList.tsx
+ * 
+ * 백오피스 - FAQ 관리 페이지
+ * - 카테고리별 FAQ 목록 조회
+ * - FAQ 생성/수정/삭제
+ * - 노출 여부 토글
+ * - 드래그 앤 드롭 순서 변경
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - faqs 컬렉션 CRUD
+ *    faqs 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      category: string,             // 카테고리 (서비스 이용, 결제/환불 등)
+ *      question: string,             // 질문
+ *      answer: string,               // 답변
+ *      order: number,                // 카테고리 내 순서
+ *      isVisible: boolean,           // 노출 여부
+ *      createdAt: Timestamp,
+ *      updatedAt: Timestamp,
+ *      views: number                 // 조회수
+ *    }
+ * 
+ * 2. 카테고리 설정 (선택사항)
+ *    - settings/faqCategories 문서에 카테고리 목록 저장
+ *    - 또는 코드에 하드코딩 (현재 방식)
+ * 
+ * 3. FAQ 생성 (addDoc)
+ *    - 해당 카테고리의 마지막 order + 1로 설정
+ * 
+ * 4. FAQ 수정 (updateDoc)
+ *    - 기존 문서 업데이트
+ * 
+ * 5. FAQ 삭제 (deleteDoc)
+ *    - 문서 삭제
+ *    - 동일 카테고리 FAQ들의 order 재정렬 (선택사항)
+ * 
+ * 6. 순서 변경 (writeBatch)
+ *    - 드래그 앤 드롭 시 여러 문서의 order 일괄 업데이트
+ *    - batch.update()로 트랜잭션 처리
+ * 
+ * 7. 노출 여부 토글 (updateDoc)
+ *    - isVisible 필드 업데이트
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Plus, Pencil, Trash2, GripVertical, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";

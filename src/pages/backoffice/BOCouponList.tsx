@@ -1,3 +1,62 @@
+/**
+ * BOCouponList.tsx
+ * 
+ * 백오피스 - 쿠폰 관리 페이지
+ * - 쿠폰 목록 조회 (검색, 필터링)
+ * - 쿠폰 생성/수정/삭제
+ * - 활성화 토글
+ * - 쿠폰 코드 복사
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - coupons 컬렉션 CRUD
+ *    coupons 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      code: string,                 // 쿠폰 코드 (unique)
+ *      name: string,                 // 쿠폰명
+ *      type: "정액" | "정률",        // 할인 유형
+ *      discountValue: number,        // 할인 금액 또는 비율
+ *      minOrderAmount: number,       // 최소 주문 금액
+ *      maxDiscountAmount?: number,   // 최대 할인 금액 (정률만)
+ *      usageLimit: number,           // 총 사용 가능 횟수
+ *      usedCount: number,            // 사용된 횟수
+ *      startDate: Timestamp,         // 유효기간 시작
+ *      endDate: Timestamp,           // 유효기간 종료
+ *      isActive: boolean,            // 활성화 여부
+ *      createdAt: Timestamp,
+ *      updatedAt: Timestamp
+ *    }
+ * 
+ * 2. 쿠폰 코드 중복 확인
+ *    - 쿠폰 생성 전 where("code", "==", newCode) 쿼리로 확인
+ * 
+ * 3. 쿠폰 생성 (addDoc)
+ *    - usedCount: 0으로 초기화
+ * 
+ * 4. 쿠폰 수정 (updateDoc)
+ *    - 기존 문서 업데이트
+ *    - 코드 변경 시 중복 확인 필요
+ * 
+ * 5. 쿠폰 삭제 (deleteDoc)
+ *    - 문서 삭제
+ *    - 이미 발급된 userCoupons 처리 고려
+ * 
+ * 6. 활성화 토글 (updateDoc)
+ *    - isActive 필드 업데이트
+ * 
+ * 7. 쿠폰 사용 처리 (Cloud Functions 권장)
+ *    - 결제 시 쿠폰 적용
+ *    - usedCount 증가 (트랜잭션 처리)
+ *    - userCoupons 컬렉션에 사용 기록
+ * 
+ * 8. 통계 집계
+ *    - 활성 쿠폰 수, 총 사용 횟수, 평균 사용률
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Plus, Pencil, Trash2, Search, Download, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";

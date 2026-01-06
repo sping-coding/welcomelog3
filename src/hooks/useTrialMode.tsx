@@ -1,3 +1,29 @@
+/**
+ * useTrialMode.tsx
+ * 
+ * 체험 모드 관리 훅
+ * - 비로그인 사용자의 웰컴록 체험 데이터 관리
+ * - localStorage에 임시 저장
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 시 고려사항
+ * ========================================
+ * 
+ * 이 훅은 로그인하지 않은 사용자용이므로 Firebase 연동 불필요.
+ * 
+ * 체험 완료 후 회원가입 시:
+ * 1. trialData를 Firestore welcomeLogs 컬렉션으로 마이그레이션
+ * 2. 회원가입 성공 후 clearTrialData() 호출
+ * 
+ * 마이그레이션 플로우:
+ * 1. 회원가입 완료 → user.uid 획득
+ * 2. trialData 조회
+ * 3. welcomeLogs 컬렉션에 새 문서 생성 (ownerId: user.uid)
+ * 4. 체험 중 입력한 이벤트 정보, 커스텀 설정 등 저장
+ * 5. localStorage 데이터 삭제 (clearTrialData)
+ * ========================================
+ */
+
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface TrialData {

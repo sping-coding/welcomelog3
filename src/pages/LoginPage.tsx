@@ -8,6 +8,57 @@
  * - 웰컴록 양도 수락 처리 (회원/비회원)
  * - 휴면 회원 해제 처리
  * - 비회원 양도 시 비밀번호 변경 및 보안 설정
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firebase 인증 (Authentication)
+ *    - signInWithEmailAndPassword(): 이메일/비밀번호 로그인
+ *    - 로그인 시 Firebase Auth에서 사용자 인증 처리
+ *    - 로그인 성공 시 user.uid를 통해 Firestore에서 사용자 정보 조회
+ * 
+ * 2. Firestore 데이터베이스
+ *    - users 컬렉션: 사용자 정보 조회
+ *      {
+ *        uid: string,           // Firebase Auth UID
+ *        email: string,         // 이메일
+ *        name: string,          // 이름 (개인) 또는 기업명
+ *        memberType: "개인" | "기업",
+ *        managerName?: string,  // 기업 담당자명 (기업만)
+ *        phone: string,         // 휴대전화
+ *        securityQuestion: string,  // 보안 질문
+ *        securityAnswer: string,    // 보안 질문 답변 (암호화 저장)
+ *        status: "활성" | "휴면" | "탈퇴",
+ *        isAdmin: boolean,      // 관리자 여부
+ *        createdAt: Timestamp,
+ *        lastLoginAt: Timestamp
+ *      }
+ *    
+ *    - transfers 컬렉션: 양도 정보 조회
+ *      {
+ *        welcomeLogId: string,
+ *        welcomeLogName: string,
+ *        fromUserId: string,
+ *        fromUserName: string,
+ *        toUserEmail: string,
+ *        isNonMember: boolean,
+ *        tempPassword?: string,  // 비회원용 임시 비밀번호 (암호화)
+ *        status: "pending" | "accepted" | "rejected",
+ *        createdAt: Timestamp
+ *      }
+ * 
+ * 3. 비밀번호 찾기
+ *    - sendPasswordResetEmail(): Firebase Auth 비밀번호 재설정 이메일 전송
+ *    - 보안 질문 확인 후 이메일 전송 (Firestore에서 securityQuestion/Answer 검증)
+ * 
+ * 4. 휴면 회원 처리
+ *    - Firestore users 컬렉션에서 status 필드 업데이트
+ *    - 휴면 해제 시 status: "활성"으로 변경, lastLoginAt 업데이트
+ * 
+ * 5. 이메일 저장 기능
+ *    - localStorage 사용 (현재 그대로 유지)
+ * ========================================
  */
 
 import { useState } from "react";

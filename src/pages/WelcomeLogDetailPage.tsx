@@ -9,6 +9,74 @@
  * - 보안 설정 (비밀번호 설정/변경)
  * - 권한 양도 (회원/비회원)
  * - 무료 플랜 제한 (엑셀 다운로드 시 광고 시청)
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - welcomeLogs/{welcomeLogId} 문서 조회
+ *    {
+ *      id: string,
+ *      eventName: string,
+ *      eventDates: Timestamp[],    // 행사 일정 배열
+ *      status: "진행중" | "진행 준비중" | "진행 완료",
+ *      totalVisitors: number,
+ *      todayVisitors: number,
+ *      retentionPeriod: string,
+ *      planType: "standard" | "free" | "subscription",
+ *      password?: string,          // 암호화된 비밀번호
+ *      securityEnabled: boolean,
+ *      ownerId: string,
+ *      createdAt: Timestamp,
+ *      updatedAt: Timestamp
+ *    }
+ * 
+ * 2. Firestore - welcomeLogs/{welcomeLogId}/visitors 서브컬렉션
+ *    {
+ *      id: string,
+ *      name: string,               // 방문자 이름
+ *      message: string,            // 방명록 메시지
+ *      relationship: string,       // 관계 (친구, 가족, 직장동료 등)
+ *      visitTime: Timestamp,       // 방문 시간
+ *      isEdited: boolean,          // 수정 여부
+ *      isManuallyAdded: boolean,   // 수동 추가 여부
+ *      customFields?: {            // 커스텀 컬럼 데이터
+ *        [columnId: string]: string
+ *      }
+ *    }
+ * 
+ * 3. 방문자 CRUD 작업
+ *    - 조회: getDocs(collection(db, "welcomeLogs", id, "visitors"))
+ *    - 추가: addDoc(collection(db, "welcomeLogs", id, "visitors"), data)
+ *    - 수정: updateDoc(doc(db, "welcomeLogs", id, "visitors", visitorId), data)
+ *    - 삭제: deleteDoc(doc(db, "welcomeLogs", id, "visitors", visitorId))
+ * 
+ * 4. 통계 데이터 (Firestore 또는 Cloud Functions로 집계)
+ *    - welcomeLogs/{id}/stats/daily: 일별 방문자 통계
+ *    - welcomeLogs/{id}/stats/hourly: 시간대별 방문자 통계
+ *    - welcomeLogs/{id}/stats/relationships: 관계 분포 통계
+ * 
+ * 5. 권한 양도 - transfers 컬렉션에 문서 생성
+ *    {
+ *      welcomeLogId: string,
+ *      welcomeLogName: string,
+ *      fromUserId: string,
+ *      fromUserName: string,
+ *      toUserEmail: string,
+ *      isNonMember: boolean,
+ *      tempPassword?: string,      // 비회원용 임시 비밀번호
+ *      status: "pending",
+ *      createdAt: Timestamp
+ *    }
+ * 
+ * 6. 행사 일정 추가 시 결제 처리
+ *    - Cloud Functions 호출하여 추가 결제 진행
+ *    - payments 컬렉션에 결제 기록 추가
+ * 
+ * 7. 엑셀 다운로드
+ *    - Cloud Functions에서 데이터 취합 후 Excel 파일 생성
+ *    - Firebase Storage에 임시 저장 후 다운로드 URL 반환
+ * ========================================
  */
 
 import { useState, useMemo } from "react";

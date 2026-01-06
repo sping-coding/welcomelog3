@@ -7,6 +7,45 @@
  * - 기업 선택 시 담당자명 추가 입력
  * - 휴대전화 인증
  * - 개인정보취급방침 동의
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firebase 인증 (Authentication)
+ *    - createUserWithEmailAndPassword(): 이메일/비밀번호로 계정 생성
+ *    - 회원가입 성공 시 user.uid 반환
+ * 
+ * 2. Firestore 데이터베이스 - users 컬렉션에 문서 생성
+ *    {
+ *      uid: string,              // Firebase Auth에서 반환된 UID
+ *      email: string,            // 입력받은 이메일
+ *      password: string,         // Firebase Auth에서 관리 (Firestore 저장 X)
+ *      securityQuestion: string, // 선택한 보안 질문
+ *      securityAnswer: string,   // 보안 질문 답변 (암호화하여 저장)
+ *      memberType: "개인" | "기업",  // 이용자 구분
+ *      name: string,             // 이용자명 또는 기업명
+ *      managerName?: string,     // 담당자명 (기업만 해당)
+ *      phone: string,            // 휴대전화 번호
+ *      phoneVerified: boolean,   // 휴대전화 인증 여부
+ *      status: "활성",           // 기본값: 활성
+ *      subscriptionStatus: "일반", // 기본값: 일반 (구독 안함)
+ *      subscriptionPlan: "없음",  // 기본값: 없음
+ *      welcomeLogCount: 0,       // 생성한 웰컴록 수
+ *      createdAt: Timestamp,     // 가입일시
+ *      lastLoginAt: Timestamp,   // 마지막 로그인
+ *      agreedTermsAt: Timestamp  // 약관 동의 일시
+ *    }
+ * 
+ * 3. 휴대전화 인증 (선택사항)
+ *    - Firebase Phone Authentication 또는 외부 SMS 인증 서비스
+ *    - signInWithPhoneNumber(): Firebase 전화번호 인증
+ *    - 또는 Cloud Functions를 통한 SMS 발송 (Twilio, NHN Cloud 등)
+ * 
+ * 4. 이메일 중복 체크
+ *    - fetchSignInMethodsForEmail(): 이메일 중복 확인
+ *    - 또는 Firestore에서 email 필드로 쿼리
+ * ========================================
  */
 
 import { useState } from "react";

@@ -1,3 +1,25 @@
+/**
+ * CreationCompletePage.tsx
+ * 
+ * 웰컴록 생성 완료 페이지
+ * - 축하 메시지 표시
+ * - 다음 단계 안내
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 이 페이지는 정적 표시 페이지로 Firebase 연동 불필요.
+ * 
+ * 결제/생성 완료 후 리다이렉트되는 페이지로,
+ * 이전 단계에서 Firestore에 웰컴록 데이터가 이미 저장됨.
+ * 
+ * 선택적 연동:
+ * - 생성된 웰컴록 ID를 URL 파라미터로 받아서
+ *   "웰컴록 상세보기" 버튼에 직접 링크 연결 가능
+ * ========================================
+ */
+
 import { useNavigate } from "react-router-dom";
 import { PartyPopper, Sparkles, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";

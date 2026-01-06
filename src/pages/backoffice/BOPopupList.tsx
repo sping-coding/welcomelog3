@@ -1,3 +1,48 @@
+/**
+ * BOPopupList.tsx
+ * 
+ * 백오피스 - 팝업 관리 페이지
+ * - 팝업 목록 조회 (검색, 필터링)
+ * - 팝업 생성/수정/삭제
+ * - 이미지 또는 컨텐츠 타입 지원
+ * - 노출 기간 및 위치 설정
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - popups 컬렉션 CRUD
+ *    popups 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      title: string,                // 팝업 제목 (관리용)
+ *      type: "image" | "content",    // 이미지 또는 HTML 컨텐츠
+ *      imageUrl?: string,            // 이미지 URL (type: image)
+ *      content?: string,             // HTML 컨텐츠 (type: content)
+ *      linkUrl: string,              // 클릭 시 이동 URL
+ *      position: "center" | "bottom-left" | "bottom-right",
+ *      startDate: Timestamp,         // 노출 시작일
+ *      endDate: Timestamp,           // 노출 종료일
+ *      isActive: boolean,            // 활성화 여부
+ *      createdAt: Timestamp,
+ *      updatedAt: Timestamp
+ *    }
+ * 
+ * 2. 팝업 이미지 업로드 (Firebase Storage)
+ *    - ref(storage, `popups/${popupId}/${fileName}`)
+ *    - uploadBytes() 후 getDownloadURL()
+ * 
+ * 3. 팝업 생성/수정/삭제
+ *    - addDoc, updateDoc, deleteDoc
+ *    - 삭제 시 Storage 이미지도 함께 삭제
+ * 
+ * 4. 활성 팝업 조회 (클라이언트)
+ *    - where("isActive", "==", true)
+ *    - where("startDate", "<=", now)
+ *    - where("endDate", ">=", now)
+ * ========================================
+ */
+
 import { useState, useRef } from "react";
 import { Plus, Pencil, Trash2, Calendar, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";

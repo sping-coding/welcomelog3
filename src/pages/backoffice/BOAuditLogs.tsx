@@ -1,3 +1,49 @@
+/**
+ * BOAuditLogs.tsx
+ * 
+ * 백오피스 - 감사 로그 페이지
+ * - 관리자 계정 변경 이력 조회
+ * - 사용자 등록/수정/삭제, 권한 변경 로그
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - auditLogs 컬렉션 조회
+ *    - 관리자 계정 관련 변경 이력
+ *    - 필터: actionType, 날짜 범위
+ *    - 정렬: orderBy("timestamp", "desc")
+ *    
+ *    auditLogs 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      adminId: string,              // 작업 수행 관리자 UID
+ *      adminName: string,
+ *      adminEmail: string,
+ *      actionType: "사용자등록" | "사용자수정" | "사용자삭제" | "권한변경" | "마스킹권한변경",
+ *      targetUserId: string,         // 대상 사용자 UID
+ *      targetUser: string,           // 대상 사용자 이름
+ *      changeDetails: string,        // 변경 내용 상세
+ *      previousValue?: object,       // 변경 전 값
+ *      newValue?: object,            // 변경 후 값
+ *      ipAddress: string,
+ *      userAgent: string,
+ *      timestamp: Timestamp
+ *    }
+ * 
+ * 2. 감사 로그 자동 기록 (Cloud Functions 또는 클라이언트)
+ *    - 관리자 CRUD 작업 시 자동으로 auditLogs에 기록
+ *    - 클라이언트 IP 주소 수집
+ * 
+ * 3. 엑셀 다운로드 (Cloud Functions)
+ *    - 필터링된 로그 데이터를 Excel로 변환
+ * 
+ * 4. 보안
+ *    - 감사 로그는 삭제 불가 (읽기 전용)
+ *    - super 역할만 조회 가능
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, Download, UserPlus, UserMinus, Edit, Shield } from "lucide-react";
 import { Input } from "@/components/ui/input";

@@ -1,3 +1,63 @@
+/**
+ * BOSubscriptionList.tsx
+ * 
+ * 백오피스 - 구독 현황 페이지
+ * - 구독 목록 조회 (검색, 필터링)
+ * - 구독 상세 정보 모달
+ * - 구독 통계 (활성 구독 수, 이번 달 매출, 자동결제 비율)
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - subscriptions 컬렉션 조회
+ *    - 관리자 권한으로 전체 구독 현황 조회
+ *    - 필터 조건에 따른 쿼리:
+ *      where("plan", "==", filter)
+ *      where("status", "==", filter)
+ *    
+ *    subscriptions 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      userId: string,              // 구독자 UID
+ *      memberName: string,          // 회원명
+ *      email: string,
+ *      phone: string,
+ *      plan: "Basic" | "Premium" | "Enterprise",
+ *      status: "활성" | "만료" | "취소",
+ *      startDate: Timestamp,        // 시작일
+ *      endDate: Timestamp,          // 만료일
+ *      amount: number,              // 월 결제 금액
+ *      autoRenewal: boolean,        // 자동결제 여부
+ *      paymentMethod: string,       // 결제 수단
+ *      billingKey?: string,         // 암호화된 빌링키
+ *      createdAt: Timestamp,
+ *      updatedAt: Timestamp
+ *    }
+ * 
+ * 2. 구독자 정보 조회
+ *    - users/{userId} 문서에서 추가 정보 조회
+ *    - 또는 subscriptions 문서에 비정규화 저장
+ * 
+ * 3. 결제 내역 조회
+ *    - payments 컬렉션에서 subscriptionId로 필터
+ *    - 해당 구독의 모든 결제 기록 표시
+ * 
+ * 4. 통계 집계
+ *    - 활성 구독: where("status", "==", "활성") count
+ *    - 이번 달 매출: 이번 달 payments 합계 (Cloud Functions 권장)
+ *    - 자동결제 비율: autoRenewal true 비율 계산
+ * 
+ * 5. 구독 관리 (Cloud Functions)
+ *    - 요금제 변경: /api/admin/changeSubscriptionPlan
+ *    - 구독 해지: /api/admin/cancelSubscription
+ *    - 해지 시 PG사 자동결제 해지 API 호출
+ * 
+ * 6. 엑셀 다운로드 (Cloud Functions)
+ *    - 조회된 구독 데이터를 Excel 파일로 변환
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, Eye, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";

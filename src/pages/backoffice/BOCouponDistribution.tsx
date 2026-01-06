@@ -1,3 +1,53 @@
+/**
+ * BOCouponDistribution.tsx
+ * 
+ * 백오피스 - 쿠폰 발급 페이지
+ * - 쿠폰 선택 및 대상 회원 선택
+ * - 전체/개인/기업/개별 회원 발급
+ * - 발급 이력 조회
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - coupons 컬렉션 조회
+ *    - 활성 쿠폰 목록 조회: where("isActive", "==", true)
+ * 
+ * 2. Firestore - users 컬렉션 조회
+ *    - 발급 대상 회원 검색
+ *    - 필터: memberType, status
+ * 
+ * 3. 쿠폰 발급 (Cloud Functions 권장)
+ *    - /api/admin/distributeCoupons
+ *    - 대상 회원에게 일괄 발급
+ *    - userCoupons 컬렉션에 문서 생성:
+ *    {
+ *      userId: string,
+ *      couponId: string,
+ *      code: string,
+ *      used: false,
+ *      issuedAt: Timestamp,
+ *      issuedBy: string,             // 발급한 관리자 UID
+ *      distributionId: string        // 발급 이력 ID
+ *    }
+ * 
+ * 4. 발급 이력 저장
+ *    - couponDistributions 컬렉션:
+ *    {
+ *      couponId: string,
+ *      couponName: string,
+ *      couponCode: string,
+ *      targetType: "전체" | "개인" | "기업" | "개별",
+ *      targetCount: number,
+ *      issuedBy: string,             // 관리자 이름
+ *      createdAt: Timestamp
+ *    }
+ * 
+ * 5. 알림 발송 (Cloud Functions)
+ *    - 쿠폰 발급 대상 회원에게 이메일/푸시 알림
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Send, Search, Users, UserCheck, User } from "lucide-react";
 import { Button } from "@/components/ui/button";

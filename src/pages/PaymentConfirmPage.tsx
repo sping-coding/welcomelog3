@@ -1,3 +1,64 @@
+/**
+ * PaymentConfirmPage.tsx
+ * 
+ * 결제 확인 페이지
+ * - 선택한 플랜 및 행사 정보 확인
+ * - 결제 금액 계산 및 표시
+ * - 결제 진행 버튼
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. 이전 단계에서 저장한 임시 데이터 조회
+ *    - Context/State에서 가져오거나
+ *    - Firestore users/{uid}/draftWelcomeLogs/{draftId} 임시 저장 문서 조회
+ * 
+ * 2. 결제 처리 (Cloud Functions + 결제 PG사 연동)
+ *    - Cloud Functions 호출: /api/payments/create
+ *    - PG사 결제 창 연동 (토스페이먼츠, 아임포트 등)
+ *    
+ *    결제 요청 데이터:
+ *    {
+ *      userId: string,
+ *      planType: "standard" | "free",
+ *      eventName: string,
+ *      eventDays: number,
+ *      amount: number,
+ *      eventSchedule: Date[]
+ *    }
+ * 
+ * 3. 결제 성공 시 Firestore 저장
+ *    - payments 컬렉션에 결제 기록 추가
+ *    {
+ *      id: string,
+ *      userId: string,
+ *      type: "웰컴록",
+ *      productName: string,
+ *      amount: number,
+ *      paymentMethod: string,
+ *      status: "완료",
+ *      paidAt: Timestamp,
+ *      welcomeLogId: string      // 생성된 웰컴록 ID
+ *    }
+ *    
+ *    - welcomeLogs 컬렉션에 웰컴록 문서 생성
+ *    {
+ *      ownerId: string,
+ *      eventName: string,
+ *      eventDates: Timestamp[],
+ *      planType: "standard" | "free",
+ *      status: "진행 준비중",
+ *      visitorCount: 0,
+ *      createdAt: Timestamp
+ *    }
+ * 
+ * 4. 무료 플랜인 경우
+ *    - 결제 없이 바로 welcomeLogs 컬렉션에 문서 생성
+ *    - payments 컬렉션에는 amount: 0으로 기록 (선택사항)
+ * ========================================
+ */
+
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
