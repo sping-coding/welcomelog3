@@ -121,6 +121,14 @@ const CustomizeQRPage = () => {
   const [qrCornerRadius, setQrCornerRadius] = useState(0);
   const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("M");
   const [qrShape, setQrShape] = useState("square");
+
+  // 모양이 사각형이 아닐 때 자동으로 에러 보정 레벨을 최대(H)로 설정하여 인식률 보장
+  const handleShapeChange = (newShape: string) => {
+    setQrShape(newShape);
+    if (newShape !== "square") {
+      setQrErrorLevel("H");
+    }
+  };
   const [qrBorderEnabled, setQrBorderEnabled] = useState(false);
   const [qrBorderWidth, setQrBorderWidth] = useState(2);
   const [qrBorderColor, setQrBorderColor] = useState("#000000");
@@ -585,7 +593,7 @@ const CustomizeQRPage = () => {
                             if (isLocked) {
                               handleFreePlanClick();
                             } else {
-                              setQrShape(shape.value);
+                              handleShapeChange(shape.value);
                             }
                           }}
                         >
