@@ -981,17 +981,6 @@ const WelcomeLogDetailPage = () => {
                       </div>
                     </CardContent>
                   </Card>
-                  <Card>
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <div className="text-2xl font-bold">89%</div>
-                          <div className="text-sm text-muted-foreground">메시지 작성률</div>
-                        </div>
-                        <MessageSquare className="w-8 h-8 text-primary/30" />
-                      </div>
-                    </CardContent>
-                  </Card>
                 </div>
 
                 {/* Charts */}
