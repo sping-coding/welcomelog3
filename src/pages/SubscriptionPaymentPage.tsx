@@ -129,8 +129,8 @@ const SubscriptionPaymentPage = () => {
   const handlePayment = () => {
     // TODO: 결제 처리 로직
     console.log("구독 결제 진행:", { plan, billing });
-    // 결제 성공 시 my-page로 이동
-    navigate("/my-page");
+    // 결제 성공 시 나의 웰컴록 목록 페이지로 이동
+    navigate("/my-welcomelog");
   };
 
   return (
