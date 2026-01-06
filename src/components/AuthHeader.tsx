@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import logo from "@/assets/welcomelog-logo.png";
 
 interface AuthHeaderProps {
-  currentPage?: "my-welcomelog" | "faq" | "notice" | "customize-welcomelog" | "customize-guestbook" | "customize-qr" | "payment-confirm" | "creation-complete" | "subscription-payment";
+  currentPage?: "my-welcomelog" | "faq" | "notice" | "customize-welcomelog" | "customize-guestbook" | "customize-qr" | "payment-confirm" | "creation-complete" | "subscription-payment" | "subscription-complete";
 }
 
 const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
