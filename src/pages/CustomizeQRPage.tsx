@@ -64,6 +64,17 @@ const QR_ERROR_LEVELS = [
   { value: "H", label: "최고 (H) - 약 30% 복원" },
 ];
 
+const QR_SHAPES = [
+  { value: "square", label: "사각형" },
+  { value: "circle", label: "동그라미" },
+  { value: "heart", label: "하트" },
+  { value: "triangle", label: "세모" },
+  { value: "ribbon", label: "리본" },
+  { value: "hexagon", label: "육각형" },
+  { value: "flower", label: "꽃" },
+  { value: "cloud", label: "구름" },
+];
+
 const HORIZONTAL_POSITIONS = [
   { value: "left", label: "왼쪽", position: 0 },
   { value: "center", label: "가운데", position: 50 },
@@ -111,6 +122,7 @@ const CustomizeQRPage = () => {
   const [qrVerticalPosition, setQrVerticalPosition] = useState(50);
   const [qrCornerRadius, setQrCornerRadius] = useState(0);
   const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("M");
+  const [qrShape, setQrShape] = useState("square");
   const [qrBorderEnabled, setQrBorderEnabled] = useState(false);
   const [qrBorderWidth, setQrBorderWidth] = useState(2);
   const [qrBorderColor, setQrBorderColor] = useState("#000000");
@@ -179,6 +191,7 @@ const CustomizeQRPage = () => {
       setQrVerticalPosition(50);
       setQrCornerRadius(0);
       setQrErrorLevel("M");
+      setQrShape("square");
       setQrBorderEnabled(false);
       setQrBorderWidth(2);
       setQrBorderColor("#000000");
@@ -552,6 +565,41 @@ const CustomizeQRPage = () => {
                       className="flex-1"
                     />
                   </div>
+                </div>
+
+                {/* QR 코드 모양 */}
+                <div className="space-y-2">
+                  <Label className="text-primary font-medium flex items-center gap-2">
+                    QR 코드 모양
+                    {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
+                  </Label>
+                  <div className="grid grid-cols-4 gap-2">
+                    {QR_SHAPES.map((shape) => {
+                      const isLocked = isFreePlan && shape.value !== "square";
+                      return (
+                        <Button
+                          key={shape.value}
+                          type="button"
+                          variant={qrShape === shape.value ? "default" : "outline"}
+                          size="sm"
+                          className={`text-xs ${isLocked ? "opacity-50" : ""}`}
+                          onClick={() => {
+                            if (isLocked) {
+                              handleFreePlanClick();
+                            } else {
+                              setQrShape(shape.value);
+                            }
+                          }}
+                        >
+                          {shape.label}
+                          {isLocked && <Lock className="w-3 h-3 ml-1" />}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    * 선택한 모양에 따라 QR 코드가 해당 형태로 마스킹됩니다.
+                  </p>
                 </div>
 
                 {/* QR 코드 위치 */}
