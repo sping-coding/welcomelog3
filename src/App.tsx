@@ -30,6 +30,7 @@ import CreationCompletePage from "./pages/CreationCompletePage";
 import WelcomeLogDetailPage from "./pages/WelcomeLogDetailPage";
 import SubscriptionPage from "./pages/SubscriptionPage";
 import SubscriptionPaymentPage from "./pages/SubscriptionPaymentPage";
+import SubscriptionCompletePage from "./pages/SubscriptionCompletePage";
 import MyPage from "./pages/MyPage";
 import FAQPage from "./pages/FAQPage";
 import NoticePage from "./pages/NoticePage";
@@ -84,6 +85,7 @@ const App = () => (
                 <Route path="/creation-complete" element={<CreationCompletePage />} />
                 <Route path="/subscription" element={<SubscriptionPage />} />
                 <Route path="/subscription/payment" element={<SubscriptionPaymentPage />} />
+                <Route path="/subscription/complete" element={<SubscriptionCompletePage />} />
                 <Route path="/my-page" element={<MyPage />} />
                 <Route path="/faq" element={<FAQPage />} />
                 <Route path="/notice" element={<NoticePage />} />
