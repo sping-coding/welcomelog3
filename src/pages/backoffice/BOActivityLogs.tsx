@@ -1,3 +1,49 @@
+/**
+ * BOActivityLogs.tsx
+ * 
+ * 백오피스 - 활동 로그 페이지
+ * - 관리자 활동 이력 조회
+ * - 로그인, 회원정보 조회, 마스킹 해제 등 기록
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - activityLogs 컬렉션 조회
+ *    - 관리자 활동 이력
+ *    - 필터: actionType, 관리자, 날짜 범위
+ *    - 정렬: orderBy("timestamp", "desc")
+ *    
+ *    activityLogs 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      adminId: string,              // 관리자 UID
+ *      adminName: string,
+ *      adminEmail: string,
+ *      actionType: "로그인" | "회원정보조회" | "마스킹해제" | "로그아웃",
+ *      menu: string,                 // 접근한 메뉴
+ *      targetMemberId?: string,      // 조회 대상 회원 UID
+ *      targetMember?: string,        // 조회 대상 회원 이름
+ *      personalInfoType?: string,    // 조회한 개인정보 종류
+ *      ipAddress: string,
+ *      userAgent: string,
+ *      timestamp: Timestamp
+ *    }
+ * 
+ * 2. 활동 로그 자동 기록
+ *    - 로그인/로그아웃: Firebase Auth 이벤트 연동
+ *    - 회원 정보 조회: 페이지 접근 시 기록
+ *    - 마스킹 해제: 해제 버튼 클릭 시 기록
+ * 
+ * 3. 엑셀 다운로드 (Cloud Functions)
+ *    - 필터링된 로그 데이터를 Excel로 변환
+ * 
+ * 4. 보안
+ *    - 활동 로그는 삭제 불가 (읽기 전용)
+ *    - 관리자 권한에 따른 조회 범위 제한
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, Download, Eye, LogIn } from "lucide-react";
 import { Input } from "@/components/ui/input";

@@ -9,6 +9,76 @@
  * - 1:1 문의 (문의 등록, 답변 확인)
  * - 보안 설정 (비밀번호 변경, 보안 질문 변경)
  * - 계정 관리 (로그아웃, 회원 탈퇴)
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. 사용자 정보 조회 (Firestore)
+ *    - users/{uid} 문서에서 현재 로그인 사용자 정보 조회
+ *    {
+ *      email, name, memberType, phone,
+ *      subscriptionPlan, subscriptionExpiry,
+ *      securityQuestion, securityAnswer
+ *    }
+ * 
+ * 2. 사용자 정보 수정 (Firestore)
+ *    - users/{uid} 문서 업데이트
+ *    - 휴대전화 변경 시 phone 필드 업데이트
+ *    - 휴대전화 인증: Firebase Phone Auth 또는 외부 SMS 서비스
+ * 
+ * 3. 비밀번호 변경 (Firebase Auth)
+ *    - reauthenticateWithCredential(): 현재 비밀번호 확인
+ *    - updatePassword(): 새 비밀번호로 변경
+ * 
+ * 4. 보안 질문 변경 (Firestore)
+ *    - users/{uid} 문서의 securityQuestion, securityAnswer 업데이트
+ *    - 답변은 암호화하여 저장
+ * 
+ * 5. 결제 내역 조회 (Firestore)
+ *    - payments 컬렉션에서 userId로 필터
+ *    - orderBy("paidAt", "desc")
+ *    {
+ *      id, date, description, amount, status,
+ *      eventEndDate, canRefund, paymentMethod
+ *    }
+ * 
+ * 6. 환불 요청 (Cloud Functions)
+ *    - /api/payments/refund 호출
+ *    - PG사 환불 API 연동
+ *    - payments 문서 status 업데이트
+ * 
+ * 7. 쿠폰 관리 (Firestore)
+ *    - userCoupons 컬렉션: 사용자별 보유 쿠폰
+ *    - coupons 컬렉션: 쿠폰 마스터 데이터
+ *    - 쿠폰 등록: 코드 검증 후 userCoupons에 추가
+ *    {
+ *      code, name, discount, expiry, used, usedAt, usedFor
+ *    }
+ * 
+ * 8. 1:1 문의 (Firestore)
+ *    - inquiries 컬렉션
+ *    - 문의 등록: addDoc()
+ *    - 내 문의 조회: where("userId", "==", uid)
+ *    {
+ *      userId, title, content, status,
+ *      createdAt, answer, answeredAt
+ *    }
+ * 
+ * 9. 로그아웃 (Firebase Auth)
+ *    - signOut()
+ * 
+ * 10. 회원 탈퇴 (Firebase Auth + Firestore)
+ *    - reauthenticateWithCredential(): 비밀번호 확인
+ *    - users/{uid} 문서 status: "탈퇴" 업데이트
+ *    - 선택적으로 Firebase Auth 계정 삭제: deleteUser()
+ *    - Cloud Functions로 관련 데이터 익명화/삭제 처리
+ * 
+ * 11. 구독 관리 (Firestore + Cloud Functions)
+ *    - subscriptions 컬렉션에서 현재 구독 정보 조회
+ *    - 플랜 업그레이드: Cloud Functions 호출
+ *    - 구독 해지: subscriptions 문서 상태 변경
+ * ========================================
  */
 
 import { useState } from "react";

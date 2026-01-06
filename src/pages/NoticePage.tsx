@@ -1,3 +1,44 @@
+/**
+ * NoticePage.tsx
+ * 
+ * 공지 및 이벤트 페이지
+ * - 공지사항/이벤트 탭 필터링
+ * - 검색 기능
+ * - 상세 보기
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - notices 컬렉션 조회
+ *    - 공지사항 및 이벤트 목록 조회
+ *    - orderBy("date", "desc")
+ *    
+ *    notices 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      type: "notice" | "event",    // 공지사항 또는 이벤트
+ *      title: string,               // 제목
+ *      content: string,             // 내용 (HTML 또는 Markdown)
+ *      date: Timestamp,             // 게시일
+ *      endDate?: Timestamp,         // 이벤트 종료일 (이벤트만)
+ *      isNew: boolean,              // NEW 뱃지 표시 여부
+ *      isActive: boolean,           // 노출 여부
+ *      viewCount: number,           // 조회수
+ *      createdAt: Timestamp,
+ *      updatedAt: Timestamp
+ *    }
+ * 
+ * 2. 검색 기능
+ *    - 클라이언트 사이드 필터링 (소규모 데이터)
+ *    - 또는 Algolia 등 검색 서비스 연동 (대규모)
+ * 
+ * 3. 조회수 카운트 (선택사항)
+ *    - 상세 보기 클릭 시 viewCount 증가
+ *    - updateDoc()으로 increment 처리
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, Bell, Gift, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";

@@ -1,3 +1,47 @@
+/**
+ * BOInquiryList.tsx
+ * 
+ * 백오피스 - 1:1 문의 관리 페이지
+ * - 문의 목록 조회 (검색, 상태 필터링)
+ * - 문의 상세 보기 및 답변 등록
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - inquiries 컬렉션 조회
+ *    - 관리자 권한으로 전체 문의 목록 조회
+ *    - 필터: where("status", "==", filter)
+ *    - 정렬: orderBy("createdAt", "desc")
+ *    
+ *    inquiries 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      userId: string,               // 문의자 UID
+ *      memberName: string,           // 문의자 이름
+ *      email: string,                // 문의자 이메일
+ *      subject: string,              // 문의 제목
+ *      content: string,              // 문의 내용
+ *      status: "대기" | "답변완료",
+ *      createdAt: Timestamp,
+ *      answer?: string,              // 답변 내용
+ *      answeredAt?: Timestamp,       // 답변 일시
+ *      answeredBy?: string           // 답변자 (관리자 UID)
+ *    }
+ * 
+ * 2. 답변 등록 (updateDoc)
+ *    - answer, answeredAt, answeredBy 필드 업데이트
+ *    - status: "답변완료"로 변경
+ * 
+ * 3. 답변 등록 시 알림 발송 (Cloud Functions)
+ *    - 문의자에게 이메일 알림
+ *    - 앱 푸시 알림 (선택사항)
+ * 
+ * 4. 사용자 정보 조회
+ *    - userId로 users 컬렉션에서 추가 정보 조회 (필요시)
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, MessageSquare, CheckCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";

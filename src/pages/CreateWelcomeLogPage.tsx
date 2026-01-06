@@ -1,3 +1,37 @@
+/**
+ * CreateWelcomeLogPage.tsx
+ * 
+ * 웰컴록 생성 - 플랜 선택 페이지
+ * - Standard / Free 플랜 선택
+ * - 플랜별 기능 안내
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. 사용자 구독 상태 확인 (Firestore)
+ *    - users 컬렉션에서 현재 사용자의 subscriptionStatus 확인
+ *    - 구독 회원인 경우 다른 UI 또는 플로우 제공 가능
+ * 
+ * 2. 선택한 플랜 정보는 다음 단계로 전달
+ *    - URL 파라미터 또는 Context/State로 전달
+ *    - 최종 결제 완료 시 Firestore에 저장
+ * 
+ * 3. 플랜 가격 정보 (Firestore - 선택사항)
+ *    - settings/pricing 문서에서 동적으로 가격 정보 로드 가능
+ *    {
+ *      standard: {
+ *        basePrice: 5900,
+ *        additionalDayPrice: 1900
+ *      },
+ *      subscription: {
+ *        light: { monthly: 59000, annual: 47200 },
+ *        premium: { monthly: 99000, annual: 79000 }
+ *      }
+ *    }
+ * ========================================
+ */
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle } from "lucide-react";

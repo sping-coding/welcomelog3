@@ -1,3 +1,59 @@
+/**
+ * BONoticeList.tsx
+ * 
+ * 백오피스 - 공지사항 관리 페이지
+ * - 공지사항/이벤트 목록 조회 (검색, 필터링)
+ * - 공지사항 생성/수정/삭제
+ * - 예약 발행, 노출 여부 토글
+ * - 첨부파일 업로드
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - notices 컬렉션 CRUD
+ *    notices 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      title: string,
+ *      content: string,              // HTML 또는 Markdown
+ *      type: "공지" | "이벤트",
+ *      author: string,               // 작성자
+ *      isVisible: boolean,           // 노출 여부
+ *      createdAt: Timestamp,
+ *      updatedAt: Timestamp,
+ *      views: number,                // 조회수
+ *      scheduledAt?: Timestamp,      // 예약 발행 일시
+ *      attachments?: {               // 첨부파일 목록
+ *        name: string,
+ *        url: string,
+ *        size: number
+ *      }[]
+ *    }
+ * 
+ * 2. 공지사항 생성 (addDoc)
+ *    - 신규 문서 생성
+ *    - 예약 발행인 경우 Cloud Scheduler로 발행 예약
+ * 
+ * 3. 공지사항 수정 (updateDoc)
+ *    - 기존 문서 업데이트
+ * 
+ * 4. 공지사항 삭제 (deleteDoc)
+ *    - 문서 삭제
+ *    - Storage에 업로드된 첨부파일도 함께 삭제
+ * 
+ * 5. 첨부파일 업로드 (Firebase Storage)
+ *    - ref(storage, `notices/${noticeId}/${fileName}`)
+ *    - uploadBytes() 후 getDownloadURL()
+ * 
+ * 6. 노출 여부 토글 (updateDoc)
+ *    - isVisible 필드 업데이트
+ * 
+ * 7. 예약 발행 (Cloud Functions + Cloud Scheduler)
+ *    - 예약 시간에 isVisible: true로 변경
+ * ========================================
+ */
+
 import { useState, useRef } from "react";
 import { Plus, Pencil, Trash2, Calendar, Upload, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";

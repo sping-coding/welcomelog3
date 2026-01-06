@@ -1,3 +1,64 @@
+/**
+ * BOMemberList.tsx
+ * 
+ * 백오피스 - 회원 통합 조회 페이지
+ * - 회원 목록 조회 (검색, 필터링)
+ * - 회원 상세 정보 모달
+ * - 비밀번호 초기화, 대리 로그인, 회원 탈퇴 처리
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - users 컬렉션 조회
+ *    - 전체 회원 목록 조회 (관리자 권한 필요)
+ *    - 필터 조건에 따른 쿼리:
+ *      where("memberType", "==", filter)
+ *      where("subscriptionStatus", "==", filter)
+ *      where("status", "==", filter)
+ *    
+ *    users 컬렉션 구조:
+ *    {
+ *      uid: string,
+ *      name: string,
+ *      email: string,
+ *      memberType: "개인" | "기업",
+ *      subscriptionStatus: "일반" | "구독",
+ *      subscriptionPlan: "없음" | "라이트" | "프리미엄",
+ *      status: "활성" | "휴면" | "탈퇴",
+ *      phone: string,
+ *      createdAt: Timestamp,
+ *      welcomeLogCount: number
+ *    }
+ * 
+ * 2. 회원 상세 조회
+ *    - users/{uid} 문서 조회
+ *    - users/{uid}가 소유한 welcomeLogs 조회
+ *    - subscriptions 컬렉션에서 해당 회원의 구독 정보 조회
+ *    - 활동 로그 조회: activityLogs 컬렉션에서 userId로 필터
+ * 
+ * 3. 비밀번호 초기화 (Cloud Functions)
+ *    - 관리자 권한으로 사용자 비밀번호 변경
+ *    - Firebase Admin SDK 사용 필요
+ *    - Cloud Functions: /api/admin/resetPassword
+ *    - 이메일로 임시 비밀번호 전송
+ * 
+ * 4. 대리 로그인 (Cloud Functions)
+ *    - 관리자 권한으로 커스텀 토큰 발급
+ *    - signInWithCustomToken()으로 대리 로그인
+ *    - 감사 로그 기록: auditLogs 컬렉션에 기록
+ * 
+ * 5. 회원 탈퇴 처리
+ *    - users/{uid} 문서의 status를 "탈퇴"로 변경
+ *    - Firebase Auth에서 계정 비활성화 (선택사항)
+ *    - 관련 데이터 익명화 또는 삭제 처리
+ * 
+ * 6. 환불 처리 (Cloud Functions)
+ *    - PG사 환불 API 호출
+ *    - payments 컬렉션에 환불 기록 추가
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn, UserX } from "lucide-react";
 import { Input } from "@/components/ui/input";

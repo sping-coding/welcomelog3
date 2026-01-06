@@ -1,3 +1,53 @@
+/**
+ * BODashboard.tsx
+ * 
+ * 백오피스 - 대시보드 페이지
+ * - 주요 지표 카드 (회원 수, 구독자 수, 매출 등)
+ * - 최근 가입 회원 목록
+ * - 최근 생성 웰컴록 목록
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - 통계 데이터 조회 (Cloud Functions로 집계 권장)
+ *    - 전체/이번 달 회원 수: users 컬렉션 count
+ *    - 구독자 수: subscriptions 컬렉션 (status: "활성")
+ *    - 활성 웰컴록 수: welcomeLogs 컬렉션 (status: "진행중")
+ *    - 이번 달 매출: payments 컬렉션 합계
+ *    - 미처리 문의: inquiries 컬렉션 (status: "대기")
+ * 
+ * 2. 실시간 통계 (선택사항)
+ *    - Cloud Functions로 일/주/월별 통계 문서 생성
+ *    - stats/dashboard 문서에 집계 데이터 저장
+ *    {
+ *      totalMembers: number,
+ *      thisMonthMembers: number,
+ *      activeSubscribers: number,
+ *      lightSubscribers: number,
+ *      premiumSubscribers: number,
+ *      activeWelcomeLogs: number,
+ *      thisMonthRevenue: number,
+ *      pendingInquiries: number,
+ *      updatedAt: Timestamp
+ *    }
+ * 
+ * 3. 최근 가입 회원 조회
+ *    - users 컬렉션
+ *    - orderBy("createdAt", "desc")
+ *    - limit(5)
+ * 
+ * 4. 최근 웰컴록 조회
+ *    - welcomeLogs 컬렉션
+ *    - orderBy("createdAt", "desc")
+ *    - limit(5)
+ * 
+ * 5. 트렌드 계산
+ *    - 지난 달 대비 증감률 계산
+ *    - Cloud Functions에서 주기적으로 갱신
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, FileText, CreditCard, MessageSquare, TrendingUp, TrendingDown, Crown } from "lucide-react";

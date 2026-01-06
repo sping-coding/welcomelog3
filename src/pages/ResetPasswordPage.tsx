@@ -1,3 +1,34 @@
+/**
+ * ResetPasswordPage.tsx
+ * 
+ * 비밀번호 재설정 페이지
+ * - 이메일 링크를 통해 접근
+ * - 새 비밀번호 입력 및 확인
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firebase 인증 (Authentication)
+ *    - URL에서 oobCode (비밀번호 재설정 코드) 추출
+ *    - verifyPasswordResetCode(): 재설정 코드 유효성 검증
+ *    - confirmPasswordReset(): 새 비밀번호로 변경
+ * 
+ * 2. 사용 예시:
+ *    const urlParams = new URLSearchParams(window.location.search);
+ *    const oobCode = urlParams.get('oobCode');
+ *    
+ *    // 코드 검증
+ *    await verifyPasswordResetCode(auth, oobCode);
+ *    
+ *    // 비밀번호 변경
+ *    await confirmPasswordReset(auth, oobCode, newPassword);
+ * 
+ * 3. Firestore 업데이트 (선택사항)
+ *    - users 컬렉션의 passwordChangedAt 필드 업데이트
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";

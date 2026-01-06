@@ -1,3 +1,54 @@
+/**
+ * BOSecurityUsers.tsx
+ * 
+ * 백오피스 - 보안 사용자 관리 페이지
+ * - 관리자 계정 목록 조회
+ * - 관리자 생성/수정/삭제
+ * - 권한 설정 및 활성화 관리
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - admins 컬렉션 CRUD
+ *    admins 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      uid: string,                  // Firebase Auth UID
+ *      name: string,                 // 관리자 이름
+ *      email: string,                // 이메일
+ *      role: "super" | "manager" | "viewer",  // 역할
+ *      department: string,           // 부서
+ *      isActive: boolean,            // 활성화 여부
+ *      permissions: {                // 권한 설정
+ *        memberManage: boolean,
+ *        paymentManage: boolean,
+ *        contentManage: boolean,
+ *        couponManage: boolean,
+ *        systemManage: boolean
+ *      },
+ *      createdAt: Timestamp,
+ *      lastLoginAt?: Timestamp
+ *    }
+ * 
+ * 2. 관리자 계정 생성 (Cloud Functions)
+ *    - Firebase Admin SDK로 Auth 계정 생성
+ *    - admins 컬렉션에 문서 생성
+ *    - 초기 비밀번호 이메일 발송
+ * 
+ * 3. 관리자 정보 수정 (updateDoc)
+ *    - 권한, 역할, 활성화 상태 변경
+ * 
+ * 4. 관리자 계정 삭제 (Cloud Functions)
+ *    - Firebase Auth 계정 비활성화 또는 삭제
+ *    - admins 문서 삭제 또는 상태 변경
+ * 
+ * 5. 권한 검증 (Security Rules)
+ *    - super 역할만 관리자 관리 가능
+ *    - 각 메뉴별 permissions 확인
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, Plus, Edit, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";

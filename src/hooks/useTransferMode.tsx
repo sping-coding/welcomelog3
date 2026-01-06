@@ -1,3 +1,64 @@
+/**
+ * useTransferMode.tsx
+ * 
+ * 웰컴록 권한 양도 관리 훅
+ * - 양도 요청/수락/거절 처리
+ * - 비회원 양도 시 임시 비밀번호 관리
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 현재 localStorage 사용 → Firestore로 마이그레이션 필요
+ * 
+ * 1. Firestore - transfers 컬렉션
+ *    {
+ *      id: string,                 // 자동 생성 문서 ID
+ *      welcomeLogId: string,       // 양도할 웰컴록 ID
+ *      welcomeLogName: string,     // 웰컴록 이름
+ *      fromUserId: string,         // 양도자 UID
+ *      fromUserName: string,       // 양도자 이름
+ *      fromUserEmail: string,      // 양도자 이메일
+ *      toUserEmail: string,        // 양수자 이메일
+ *      isNonMember: boolean,       // 비회원 여부
+ *      tempPassword?: string,      // 비회원용 임시 비밀번호 (암호화)
+ *      status: "pending" | "accepted" | "rejected",
+ *      createdAt: Timestamp,
+ *      acceptedAt?: Timestamp,
+ *      rejectedAt?: Timestamp
+ *    }
+ * 
+ * 2. 양도 요청 (addTransfer)
+ *    - transfers 컬렉션에 새 문서 생성
+ *    - status: "pending"
+ *    - 비회원인 경우 isNonMember: true, tempPassword 생성
+ * 
+ * 3. 양도 수락 (acceptTransfer)
+ *    - transfers/{id} 문서 업데이트: status: "accepted"
+ *    - welcomeLogs/{welcomeLogId} 문서 업데이트:
+ *      - ownerId: 새 소유자 UID
+ *      - isTransferred: true (원 소유자 관점)
+ *    - 비회원인 경우 users 컬렉션에 임시 회원 생성
+ * 
+ * 4. 양도 거절 (rejectTransfer)
+ *    - transfers/{id} 문서 업데이트: status: "rejected"
+ * 
+ * 5. 대기 중인 양도 조회 (getPendingTransferForUser)
+ *    - 쿼리: where("toUserEmail", "==", email)
+ *           .where("status", "==", "pending")
+ * 
+ * 6. 비회원 로그인 검증 (checkNonMemberLogin)
+ *    - 쿼리: where("toUserEmail", "==", email)
+ *           .where("isNonMember", "==", true)
+ *           .where("status", "==", "pending")
+ *    - 임시 비밀번호 검증
+ * 
+ * 7. 알림 발송 (Cloud Functions)
+ *    - 양도 요청 시 양수자에게 이메일 알림
+ *    - 비회원인 경우 임시 비밀번호 포함 이메일 발송
+ * ========================================
+ */
+
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
 interface TransferData {

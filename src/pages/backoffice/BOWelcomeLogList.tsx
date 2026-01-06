@@ -1,3 +1,64 @@
+/**
+ * BOWelcomeLogList.tsx
+ * 
+ * 백오피스 - 웰컴록 현황 페이지
+ * - 전체 웰컴록 목록 조회 (검색, 필터링)
+ * - 웰컴록 상세 정보 모달 (기본정보, 통계, 방명록)
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - welcomeLogs 컬렉션 조회
+ *    - 관리자 권한으로 전체 웰컴록 조회
+ *    - 필터 조건에 따른 쿼리:
+ *      where("status", "==", filter)
+ *    
+ *    welcomeLogs 컬렉션 구조:
+ *    {
+ *      id: string,
+ *      name: string,               // 행사명
+ *      ownerId: string,            // 소유자 UID
+ *      owner: string,              // 소유자 이름
+ *      ownerEmail: string,
+ *      ownerPhone: string,
+ *      eventDate: Timestamp,       // 행사일
+ *      eventLocation: string,      // 행사 장소
+ *      createdAt: Timestamp,
+ *      status: "진행 예정" | "진행중" | "진행 완료",
+ *      visitors: number,           // 총 방문자 수
+ *      guestbookCount: number,     // 방명록 수
+ *      plan: "무료" | "스탠다드" | "프리미엄",
+ *      theme: string,              // 선택한 테마
+ *      password?: string           // 비밀번호 (암호화)
+ *    }
+ * 
+ * 2. 소유자 정보 조회
+ *    - welcomeLog.ownerId로 users 컬렉션에서 조회
+ *    - 또는 welcomeLogs 문서에 소유자 정보 중복 저장 (비정규화)
+ * 
+ * 3. 방명록 조회
+ *    - welcomeLogs/{id}/visitors 서브컬렉션 조회
+ *    - 또는 guestbooks 컬렉션에서 welcomeLogId로 필터
+ *    
+ *    visitors 서브컬렉션 구조:
+ *    {
+ *      id: string,
+ *      author: string,             // 작성자 이름
+ *      message: string,            // 메시지 내용
+ *      relationship: string,       // 관계
+ *      createdAt: Timestamp
+ *    }
+ * 
+ * 4. 통계 데이터
+ *    - welcomeLogs 문서의 visitors, guestbookCount 필드 사용
+ *    - 참여율 = guestbookCount / visitors * 100
+ * 
+ * 5. 엑셀 다운로드 (Cloud Functions)
+ *    - 조회된 웰컴록 데이터를 Excel 파일로 변환
+ * ========================================
+ */
+
 import { useState } from "react";
 import { Search, Eye, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
