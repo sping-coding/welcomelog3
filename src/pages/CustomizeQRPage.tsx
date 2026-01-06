@@ -11,7 +11,7 @@
 
 import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { QRCodeSVG } from "qrcode.react";
+import { QRCode } from "react-qrcode-logo";
 import AuthHeader from "@/components/AuthHeader";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -64,13 +64,19 @@ const QR_ERROR_LEVELS = [
   { value: "H", label: "최고 (H) - 약 30% 복원" },
 ];
 
-const QR_SHAPES = [
-  { value: "square", label: "사각형" },
-  { value: "circle", label: "동그라미" },
-  { value: "heart", label: "하트" },
-  { value: "triangle", label: "세모" },
-  { value: "hexagon", label: "육각형" },
-  { value: "star", label: "별" },
+// QR 코드 도트 스타일 옵션 (react-qrcode-logo 지원)
+const QR_DOT_STYLES = [
+  { value: "squares", label: "사각형" },
+  { value: "dots", label: "동그라미" },
+  { value: "fluid", label: "부드럽게" },
+];
+
+// 위치탐지 패턴(눈) 코너 반경 옵션
+const QR_EYE_RADIUS_OPTIONS = [
+  { value: 0, label: "각진 눈" },
+  { value: 5, label: "약간 둥글게" },
+  { value: 10, label: "둥글게" },
+  { value: 20, label: "매우 둥글게" },
 ];
 
 const HORIZONTAL_POSITIONS = [
@@ -120,7 +126,8 @@ const CustomizeQRPage = () => {
   const [qrVerticalPosition, setQrVerticalPosition] = useState(50);
   const [qrCornerRadius, setQrCornerRadius] = useState(0);
   const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("H");
-  const [qrShape, setQrShape] = useState("square");
+  const [qrDotStyle, setQrDotStyle] = useState<"squares" | "dots" | "fluid">("squares");
+  const [qrEyeRadius, setQrEyeRadius] = useState(0);
 
   // 색상 밝기 계산 함수 (0-255, 높을수록 밝음)
   const getLuminance = (hexColor: string): number => {
@@ -134,25 +141,21 @@ const CustomizeQRPage = () => {
   // QR 색상이 배경보다 어둡게 유지되도록 보정된 색상 반환
   const getContrastSafeQRColor = (): string => {
     const qrLuminance = getLuminance(qrColor);
-    const bgLuminance = 255; // 흰색 배경 기준
     
     // QR 색상이 너무 밝으면 (배경과 대비가 약하면) 더 어둡게 조정
     if (qrLuminance > 128) {
-      // 밝기가 128 이상이면 어두운 색상으로 강제
       return "#000000";
     }
     return qrColor;
   };
 
-  // 모양이 사각형이 아닐 때 자동으로 에러 보정 레벨을 최대(H)로 설정하여 인식률 보장
-  const handleShapeChange = (newShape: string) => {
-    setQrShape(newShape);
-    // 모든 모양에서 최대 에러 보정 레벨 유지
+  // 도트 스타일 변경 시 에러 보정 레벨 H 강제
+  const handleDotStyleChange = (newStyle: "squares" | "dots" | "fluid") => {
+    setQrDotStyle(newStyle);
     setQrErrorLevel("H");
   };
 
-  // Quiet Zone 크기 (최소 4 모듈)
-  const quietZoneSize = 16; // 4 * 4px per module
+  // Quiet Zone 크기 (최소 4 모듈 = 16px)
   const [qrBorderEnabled, setQrBorderEnabled] = useState(false);
   const [qrBorderWidth, setQrBorderWidth] = useState(2);
   const [qrBorderColor, setQrBorderColor] = useState("#000000");
@@ -220,8 +223,9 @@ const CustomizeQRPage = () => {
       setQrHorizontalPosition(50);
       setQrVerticalPosition(50);
       setQrCornerRadius(0);
-      setQrErrorLevel("M");
-      setQrShape("square");
+      setQrErrorLevel("H");
+      setQrDotStyle("squares");
+      setQrEyeRadius(0);
       setQrBorderEnabled(false);
       setQrBorderWidth(2);
       setQrBorderColor("#000000");
@@ -597,39 +601,71 @@ const CustomizeQRPage = () => {
                   </div>
                 </div>
 
-                {/* QR 코드 모양 */}
+                {/* QR 코드 도트 스타일 */}
                 <div className="space-y-2">
                   <Label className="text-primary font-medium flex items-center gap-2">
-                    QR 코드 모양
+                    도트 스타일
                     {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
                   </Label>
-                  <div className="grid grid-cols-4 gap-2">
-                    {QR_SHAPES.map((shape) => {
-                      const isLocked = isFreePlan && shape.value !== "square";
+                  <div className="grid grid-cols-3 gap-2">
+                    {QR_DOT_STYLES.map((style) => {
+                      const isLocked = isFreePlan && style.value !== "squares";
                       return (
                         <Button
-                          key={shape.value}
+                          key={style.value}
                           type="button"
-                          variant={qrShape === shape.value ? "default" : "outline"}
+                          variant={qrDotStyle === style.value ? "default" : "outline"}
                           size="sm"
                           className={`text-xs ${isLocked ? "opacity-50" : ""}`}
                           onClick={() => {
                             if (isLocked) {
                               handleFreePlanClick();
                             } else {
-                              handleShapeChange(shape.value);
+                              handleDotStyleChange(style.value as "squares" | "dots" | "fluid");
                             }
                           }}
                         >
-                          {shape.label}
+                          {style.label}
                           {isLocked && <Lock className="w-3 h-3 ml-1" />}
                         </Button>
                       );
                     })}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    * 선택한 모양에 따라 QR 코드가 해당 형태로 마스킹됩니다.
+                    * 내부 데이터 점의 모양을 변경합니다. 위치탐지 패턴은 항상 정사각형입니다.
                   </p>
+                </div>
+
+                {/* 위치탐지 패턴(눈) 코너 반경 */}
+                <div className="space-y-2">
+                  <Label className="text-primary font-medium flex items-center gap-2">
+                    위치탐지 패턴 스타일
+                    {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
+                  </Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {QR_EYE_RADIUS_OPTIONS.map((option) => {
+                      const isLocked = isFreePlan && option.value !== 0;
+                      return (
+                        <Button
+                          key={option.value}
+                          type="button"
+                          variant={qrEyeRadius === option.value ? "default" : "outline"}
+                          size="sm"
+                          className={`text-xs ${isLocked ? "opacity-50" : ""}`}
+                          onClick={() => {
+                            if (isLocked) {
+                              handleFreePlanClick();
+                            } else {
+                              setQrEyeRadius(option.value);
+                            }
+                          }}
+                        >
+                          {option.label}
+                          {isLocked && <Lock className="w-3 h-3 ml-1" />}
+                        </Button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* QR 코드 위치 */}
@@ -986,31 +1022,32 @@ const CustomizeQRPage = () => {
                     ...getQRPositionStyle(),
                     padding: qrBorderEnabled ? `${qrBorderWidth}px` : 0,
                     backgroundColor: qrBorderEnabled ? qrBorderColor : "transparent",
-                    borderRadius: qrShape === "square" ? `${qrCornerRadius}px` : "0",
+                    borderRadius: `${qrCornerRadius}px`,
                   }}
                 >
                   <div 
                     style={{ 
                       backgroundColor: "#ffffff",
-                      padding: `${quietZoneSize}px`,
-                      borderRadius: qrShape === "square" ? `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px` : "0",
+                      borderRadius: `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px`,
                       overflow: "hidden",
                     }}
                   >
-                    {/* QR 코드 렌더링 */}
-                    <QRCodeSVG
+                    {/* QR 코드 렌더링 - react-qrcode-logo 사용 */}
+                    <QRCode
                       value="https://welcomelog.example.com/guest/123"
                       size={Math.min(qrSize, 200)}
-                      level="H"
+                      ecLevel="H"
                       fgColor={getContrastSafeQRColor()}
                       bgColor="#ffffff"
-                      marginSize={0}
-                      imageSettings={logoEnabled && logoImage ? {
-                        src: logoImage,
-                        height: logoSize * 0.5,
-                        width: logoSize * 0.5,
-                        excavate: true,
-                      } : undefined}
+                      quietZone={16}
+                      qrStyle={qrDotStyle}
+                      eyeRadius={qrEyeRadius}
+                      logoImage={logoEnabled && logoImage ? logoImage : undefined}
+                      logoWidth={logoEnabled ? logoSize * 0.5 : undefined}
+                      logoHeight={logoEnabled ? logoSize * 0.5 : undefined}
+                      removeQrCodeBehindLogo={logoEnabled}
+                      logoPadding={logoEnabled ? 5 : undefined}
+                      logoPaddingStyle="square"
                     />
                   </div>
                 </div>
