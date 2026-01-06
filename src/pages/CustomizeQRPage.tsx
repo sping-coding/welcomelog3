@@ -119,16 +119,40 @@ const CustomizeQRPage = () => {
   const [qrHorizontalPosition, setQrHorizontalPosition] = useState(50);
   const [qrVerticalPosition, setQrVerticalPosition] = useState(50);
   const [qrCornerRadius, setQrCornerRadius] = useState(0);
-  const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("M");
+  const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("H");
   const [qrShape, setQrShape] = useState("square");
+
+  // 색상 밝기 계산 함수 (0-255, 높을수록 밝음)
+  const getLuminance = (hexColor: string): number => {
+    const hex = hexColor.replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b);
+  };
+
+  // QR 색상이 배경보다 어둡게 유지되도록 보정된 색상 반환
+  const getContrastSafeQRColor = (): string => {
+    const qrLuminance = getLuminance(qrColor);
+    const bgLuminance = 255; // 흰색 배경 기준
+    
+    // QR 색상이 너무 밝으면 (배경과 대비가 약하면) 더 어둡게 조정
+    if (qrLuminance > 128) {
+      // 밝기가 128 이상이면 어두운 색상으로 강제
+      return "#000000";
+    }
+    return qrColor;
+  };
 
   // 모양이 사각형이 아닐 때 자동으로 에러 보정 레벨을 최대(H)로 설정하여 인식률 보장
   const handleShapeChange = (newShape: string) => {
     setQrShape(newShape);
-    if (newShape !== "square") {
-      setQrErrorLevel("H");
-    }
+    // 모든 모양에서 최대 에러 보정 레벨 유지
+    setQrErrorLevel("H");
   };
+
+  // Quiet Zone 크기 (최소 4 모듈)
+  const quietZoneSize = 16; // 4 * 4px per module
   const [qrBorderEnabled, setQrBorderEnabled] = useState(false);
   const [qrBorderWidth, setQrBorderWidth] = useState(2);
   const [qrBorderColor, setQrBorderColor] = useState("#000000");
@@ -968,113 +992,113 @@ const CustomizeQRPage = () => {
                   <div 
                     style={{ 
                       backgroundColor: "#ffffff",
-                      padding: "8px",
+                      padding: `${quietZoneSize}px`,
                       borderRadius: qrShape === "square" ? `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px` : "0",
                       overflow: "hidden",
                     }}
                   >
-                    <svg
-                      width={Math.min(qrSize, 200)}
-                      height={Math.min(qrSize, 200)}
-                      viewBox={`0 0 ${Math.min(qrSize, 200)} ${Math.min(qrSize, 200)}`}
-                    >
-                      <defs>
-                        {/* 하트 모양 - 참고 이미지 기반 */}
-                        <clipPath id="heartClip">
-                          <path 
-                            d={(() => {
-                              const s = Math.min(qrSize, 200);
-                              const cx = s / 2;
-                              return `M ${cx} ${s * 0.18}
-                                      C ${cx} ${s * 0.12}, ${s * 0.35} ${s * 0.05}, ${s * 0.25} ${s * 0.15}
-                                      C ${s * 0.1} ${s * 0.3}, ${s * 0.1} ${s * 0.45}, ${s * 0.15} ${s * 0.55}
-                                      C ${s * 0.25} ${s * 0.7}, ${cx} ${s * 0.9}, ${cx} ${s * 0.95}
-                                      C ${cx} ${s * 0.9}, ${s * 0.75} ${s * 0.7}, ${s * 0.85} ${s * 0.55}
-                                      C ${s * 0.9} ${s * 0.45}, ${s * 0.9} ${s * 0.3}, ${s * 0.75} ${s * 0.15}
-                                      C ${s * 0.65} ${s * 0.05}, ${cx} ${s * 0.12}, ${cx} ${s * 0.18} Z`;
-                            })()}
-                          />
-                        </clipPath>
-                        {/* 동그라미 모양 */}
-                        <clipPath id="circleClip">
-                          <circle cx={Math.min(qrSize, 200) / 2} cy={Math.min(qrSize, 200) / 2} r={Math.min(qrSize, 200) / 2} />
-                        </clipPath>
-                        {/* 세모 모양 - 정삼각형 */}
-                        <clipPath id="triangleClip">
-                          <polygon 
-                            points={(() => {
-                              const s = Math.min(qrSize, 200);
-                              const cx = s / 2;
-                              // 정삼각형: 위 꼭짓점, 왼쪽 아래, 오른쪽 아래
-                              return `${cx},${s * 0.05} ${s * 0.05},${s * 0.95} ${s * 0.95},${s * 0.95}`;
-                            })()}
-                          />
-                        </clipPath>
-                        {/* 육각형 모양 - 평평한 상단 정육각형 */}
-                        <clipPath id="hexagonClip">
-                          <polygon 
-                            points={(() => {
-                              const s = Math.min(qrSize, 200);
-                              const cx = s / 2;
-                              const cy = s / 2;
-                              const r = s * 0.5;
-                              // 평평한 상단 정육각형 (30도 회전)
-                              const points = [];
-                              for (let i = 0; i < 6; i++) {
+                    {/* QR 코드 - 위치탐지 패턴 보호, 중앙만 모양 적용 */}
+                    <div style={{ position: "relative", width: Math.min(qrSize, 200), height: Math.min(qrSize, 200) }}>
+                      {/* 기본 QR 코드 */}
+                      <QRCodeSVG
+                        value="https://welcomelog.example.com/guest/123"
+                        size={Math.min(qrSize, 200)}
+                        level="H"
+                        fgColor={getContrastSafeQRColor()}
+                        bgColor="#ffffff"
+                        marginSize={0}
+                        imageSettings={logoEnabled && logoImage ? {
+                          src: logoImage,
+                          height: logoSize * 0.5,
+                          width: logoSize * 0.5,
+                          excavate: true,
+                        } : undefined}
+                      />
+                      
+                      {/* 모양 마스킹 오버레이 - 위치탐지 패턴 영역 보호 */}
+                      {qrShape !== "square" && (() => {
+                        const s = Math.min(qrSize, 200);
+                        const finderSize = s * 0.28; // 위치탐지 패턴 크기
+                        const cx = s / 2;
+                        const cy = s / 2;
+                        
+                        // 모양별 마스크 경로 생성
+                        const getShapePath = () => {
+                          switch (qrShape) {
+                            case "circle":
+                              return `M ${cx} ${cy - s * 0.45} A ${s * 0.45} ${s * 0.45} 0 1 1 ${cx} ${cy + s * 0.45} A ${s * 0.45} ${s * 0.45} 0 1 1 ${cx} ${cy - s * 0.45} Z`;
+                            case "heart":
+                              return `M ${cx} ${s * 0.24} C ${cx} ${s * 0.18}, ${s * 0.4} ${s * 0.12}, ${s * 0.3} ${s * 0.2} C ${s * 0.17} ${s * 0.34}, ${s * 0.17} ${s * 0.47}, ${s * 0.2} ${s * 0.56} C ${s * 0.28} ${s * 0.69}, ${cx} ${s * 0.84}, ${cx} ${s * 0.87} C ${cx} ${s * 0.84}, ${s * 0.72} ${s * 0.69}, ${s * 0.8} ${s * 0.56} C ${s * 0.83} ${s * 0.47}, ${s * 0.83} ${s * 0.34}, ${s * 0.7} ${s * 0.2} C ${s * 0.6} ${s * 0.12}, ${cx} ${s * 0.18}, ${cx} ${s * 0.24} Z`;
+                            case "triangle":
+                              return `M ${cx} ${s * 0.15} L ${s * 0.15} ${s * 0.85} L ${s * 0.85} ${s * 0.85} Z`;
+                            case "hexagon": {
+                              const r = s * 0.45;
+                              const points = Array.from({ length: 6 }, (_, i) => {
                                 const angle = (Math.PI / 6) + (i * Math.PI / 3);
-                                const x = cx + r * Math.cos(angle);
-                                const y = cy + r * Math.sin(angle);
-                                points.push(`${x},${y}`);
-                              }
-                              return points.join(' ');
-                            })()}
-                          />
-                        </clipPath>
-                        {/* 별 모양 - 5각 별 */}
-                        <clipPath id="starClip">
-                          <polygon 
-                            points={(() => {
-                              const s = Math.min(qrSize, 200);
-                              const cx = s / 2;
-                              const cy = s / 2;
-                              const outerR = s * 0.5;
-                              const innerR = s * 0.2;
+                                return `${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`;
+                              });
+                              return `M ${points[0]} L ${points.slice(1).join(' L ')} Z`;
+                            }
+                            case "star": {
+                              const outerR = s * 0.45;
+                              const innerR = s * 0.22;
                               const points = [];
-                              
                               for (let i = 0; i < 5; i++) {
-                                // 외부 꼭짓점 (위에서 시작)
                                 const outerAngle = (i * 2 * Math.PI / 5) - Math.PI / 2;
                                 points.push(`${cx + outerR * Math.cos(outerAngle)},${cy + outerR * Math.sin(outerAngle)}`);
-                                
-                                // 내부 꼭짓점
                                 const innerAngle = outerAngle + Math.PI / 5;
                                 points.push(`${cx + innerR * Math.cos(innerAngle)},${cy + innerR * Math.sin(innerAngle)}`);
                               }
-                              return points.join(' ');
-                            })()}
-                          />
-                        </clipPath>
-                      </defs>
-                      <g clipPath={qrShape !== "square" ? `url(#${qrShape === "circle" ? "circleClip" : qrShape === "heart" ? "heartClip" : qrShape === "triangle" ? "triangleClip" : qrShape === "hexagon" ? "hexagonClip" : qrShape === "star" ? "starClip" : ""}` + ")" : undefined}>
-                        <foreignObject width={Math.min(qrSize, 200)} height={Math.min(qrSize, 200)}>
-                          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <QRCodeSVG
-                              value="https://welcomelog.example.com/guest/123"
-                              size={Math.min(qrSize, 200)}
-                              level={qrErrorLevel}
-                              fgColor={qrColor}
-                              bgColor="#ffffff"
-                              imageSettings={logoEnabled && logoImage ? {
-                                src: logoImage,
-                                height: logoSize * 0.5,
-                                width: logoSize * 0.5,
-                                excavate: true,
-                              } : undefined}
-                            />
-                          </div>
-                        </foreignObject>
-                      </g>
-                    </svg>
+                              return `M ${points[0]} L ${points.slice(1).join(' L ')} Z`;
+                            }
+                            default:
+                              return "";
+                          }
+                        };
+                        
+                        return (
+                          <svg
+                            width={s}
+                            height={s}
+                            style={{ 
+                              position: "absolute", 
+                              top: 0, 
+                              left: 0,
+                              pointerEvents: "none",
+                            }}
+                          >
+                            <defs>
+                              {/* 모양 클립패스 */}
+                              <clipPath id="shapeClipPath">
+                                <path d={getShapePath()} />
+                              </clipPath>
+                              {/* 위치탐지 패턴 영역 (보호) */}
+                              <clipPath id="finderProtection">
+                                <rect x="0" y="0" width={finderSize} height={finderSize} />
+                                <rect x={s - finderSize} y="0" width={finderSize} height={finderSize} />
+                                <rect x="0" y={s - finderSize} width={finderSize} height={finderSize} />
+                              </clipPath>
+                            </defs>
+                            
+                            {/* 모양 외부를 흰색으로 덮기 (위치탐지 패턴 제외) */}
+                            <g>
+                              {/* 상단 중앙 영역 */}
+                              <rect x={finderSize} y="0" width={s - finderSize * 2} height={finderSize} fill="white" clipPath="url(#shapeClipPath)" style={{ clipRule: "evenodd" }} fillOpacity="0" />
+                              <rect x={finderSize} y="0" width={s - finderSize * 2} height={finderSize} fill="white" />
+                              <rect x={finderSize} y="0" width={s - finderSize * 2} height={finderSize} fill="white" clipPath="url(#shapeClipPath)" fillOpacity="0" />
+                              
+                              {/* 중앙 전체 영역 */}
+                              <rect x="0" y={finderSize} width={s} height={s - finderSize * 2} fill="white" />
+                              <rect x="0" y={finderSize} width={s} height={s - finderSize * 2} fill="white" clipPath="url(#shapeClipPath)" fillOpacity="0" />
+                              
+                              {/* 하단 우측 영역 */}
+                              <rect x={finderSize} y={s - finderSize} width={s - finderSize} height={finderSize} fill="white" />
+                              <rect x={finderSize} y={s - finderSize} width={s - finderSize} height={finderSize} fill="white" clipPath="url(#shapeClipPath)" fillOpacity="0" />
+                            </g>
+                          </svg>
+                        );
+                      })()}
+                    </div>
                   </div>
                 </div>
               </div>
