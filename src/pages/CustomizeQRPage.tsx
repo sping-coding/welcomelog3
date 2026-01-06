@@ -64,6 +64,12 @@ const QR_ERROR_LEVELS = [
   { value: "H", label: "최고 (H) - 약 30% 복원" },
 ];
 
+const QR_SHAPES = [
+  { value: "square", label: "사각형", icon: "□" },
+  { value: "circle", label: "동그라미", icon: "○" },
+  { value: "heart", label: "하트", icon: "♥" },
+];
+
 const HORIZONTAL_POSITIONS = [
   { value: "left", label: "왼쪽", position: 0 },
   { value: "center", label: "가운데", position: 50 },
@@ -117,6 +123,7 @@ const CustomizeQRPage = () => {
   const [logoEnabled, setLogoEnabled] = useState(false);
   const [logoImage, setLogoImage] = useState<string | null>(null);
   const [logoSize, setLogoSize] = useState(50);
+  const [qrShape, setQrShape] = useState<"square" | "circle" | "heart">("square");
 
   // 배경 설정
   const [bgImageEnabled, setBgImageEnabled] = useState(true);
@@ -185,6 +192,7 @@ const CustomizeQRPage = () => {
       setLogoEnabled(false);
       setLogoImage(null);
       setLogoSize(50);
+      setQrShape("square");
     } else {
       setBgImageEnabled(true);
       setBgImage(null);
@@ -263,6 +271,18 @@ const CustomizeQRPage = () => {
       top: `${qrVerticalPosition}%`,
       transform: "translate(-50%, -50%)",
     };
+  };
+
+  // QR 모양에 따른 clip-path 스타일
+  const getQRShapeStyle = (): React.CSSProperties => {
+    switch (qrShape) {
+      case "circle":
+        return { clipPath: "circle(50% at 50% 50%)" };
+      case "heart":
+        return { clipPath: "polygon(50% 100%, 0% 35%, 0% 20%, 20% 0%, 50% 20%, 80% 0%, 100% 20%, 100% 35%)" };
+      default:
+        return {};
+    }
   };
 
   // 위치 조절 슬라이더 렌더링
@@ -579,6 +599,30 @@ const CustomizeQRPage = () => {
                     step={1}
                     className="w-full"
                   />
+                </div>
+
+                {/* QR 코드 모양 */}
+                <div className="space-y-2">
+                  <Label className="text-primary font-medium">QR 코드 모양</Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {QR_SHAPES.map((shape) => (
+                      <Button
+                        key={shape.value}
+                        type="button"
+                        variant={qrShape === shape.value ? "default" : "outline"}
+                        className="flex flex-col items-center gap-1 h-auto py-3"
+                        onClick={() => setQrShape(shape.value as "square" | "circle" | "heart")}
+                      >
+                        <span className="text-xl">{shape.icon}</span>
+                        <span className="text-xs">{shape.label}</span>
+                      </Button>
+                    ))}
+                  </div>
+                  {qrShape !== "square" && (
+                    <p className="text-xs text-amber-600 mt-2">
+                      ⚠️ 인식 마커가 잘릴 수 있어 QR 인식률이 낮아질 수 있습니다.
+                    </p>
+                  )}
                 </div>
 
                 {/* QR 코드 데이터량 */}
@@ -908,15 +952,17 @@ const CustomizeQRPage = () => {
                     ...getQRPositionStyle(),
                     padding: qrBorderEnabled ? `${qrBorderWidth}px` : 0,
                     backgroundColor: qrBorderEnabled ? qrBorderColor : "transparent",
-                    borderRadius: `${qrCornerRadius}px`,
+                    borderRadius: qrShape === "circle" ? "50%" : `${qrCornerRadius}px`,
+                    ...getQRShapeStyle(),
                   }}
                 >
                   <div 
                     style={{ 
                       backgroundColor: "#ffffff",
                       padding: "8px",
-                      borderRadius: `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px`,
+                      borderRadius: qrShape === "circle" ? "50%" : `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px`,
                       overflow: "hidden",
+                      ...getQRShapeStyle(),
                     }}
                   >
                     <QRCodeSVG
@@ -926,7 +972,8 @@ const CustomizeQRPage = () => {
                       fgColor={qrColor}
                       bgColor="#ffffff"
                       style={{
-                        borderRadius: `${qrCornerRadius}px`,
+                        borderRadius: qrShape === "circle" ? "50%" : `${qrCornerRadius}px`,
+                        ...getQRShapeStyle(),
                       }}
                       imageSettings={logoEnabled && logoImage ? {
                         src: logoImage,
