@@ -70,7 +70,7 @@ const QR_SHAPES = [
   { value: "heart", label: "하트" },
   { value: "triangle", label: "세모" },
   { value: "hexagon", label: "육각형" },
-  { value: "flower", label: "꽃" },
+  { value: "star", label: "별" },
 ];
 
 const HORIZONTAL_POSITIONS = [
@@ -1022,44 +1022,32 @@ const CustomizeQRPage = () => {
                             })()}
                           />
                         </clipPath>
-                        {/* 꽃 모양 - 5개 꽃잎 */}
-                        <clipPath id="flowerClip">
-                          <path 
-                            d={(() => {
+                        {/* 별 모양 - 5각 별 */}
+                        <clipPath id="starClip">
+                          <polygon 
+                            points={(() => {
                               const s = Math.min(qrSize, 200);
                               const cx = s / 2;
                               const cy = s / 2;
-                              const petalCount = 5;
-                              const outerR = s * 0.48;
-                              const innerR = s * 0.22;
+                              const outerR = s * 0.5;
+                              const innerR = s * 0.2;
+                              const points = [];
                               
-                              let path = '';
-                              for (let i = 0; i < petalCount; i++) {
-                                const angle = (i * 2 * Math.PI / petalCount) - Math.PI / 2;
-                                const nextAngle = ((i + 1) * 2 * Math.PI / petalCount) - Math.PI / 2;
-                                const midAngle = (angle + nextAngle) / 2;
+                              for (let i = 0; i < 5; i++) {
+                                // 외부 꼭짓점 (위에서 시작)
+                                const outerAngle = (i * 2 * Math.PI / 5) - Math.PI / 2;
+                                points.push(`${cx + outerR * Math.cos(outerAngle)},${cy + outerR * Math.sin(outerAngle)}`);
                                 
-                                const outerX = cx + outerR * Math.cos(angle);
-                                const outerY = cy + outerR * Math.sin(angle);
-                                const innerX = cx + innerR * Math.cos(midAngle);
-                                const innerY = cy + innerR * Math.sin(midAngle);
-                                
-                                if (i === 0) {
-                                  path += `M ${outerX} ${outerY} `;
-                                }
-                                path += `Q ${cx + outerR * 0.7 * Math.cos(angle + Math.PI / petalCount)} ${cy + outerR * 0.7 * Math.sin(angle + Math.PI / petalCount)} ${innerX} ${innerY} `;
-                                
-                                const nextOuterX = cx + outerR * Math.cos(nextAngle);
-                                const nextOuterY = cy + outerR * Math.sin(nextAngle);
-                                path += `Q ${cx + outerR * 0.7 * Math.cos(nextAngle - Math.PI / petalCount)} ${cy + outerR * 0.7 * Math.sin(nextAngle - Math.PI / petalCount)} ${nextOuterX} ${nextOuterY} `;
+                                // 내부 꼭짓점
+                                const innerAngle = outerAngle + Math.PI / 5;
+                                points.push(`${cx + innerR * Math.cos(innerAngle)},${cy + innerR * Math.sin(innerAngle)}`);
                               }
-                              path += 'Z';
-                              return path;
+                              return points.join(' ');
                             })()}
                           />
                         </clipPath>
                       </defs>
-                      <g clipPath={qrShape !== "square" ? `url(#${qrShape === "circle" ? "circleClip" : qrShape === "heart" ? "heartClip" : qrShape === "triangle" ? "triangleClip" : qrShape === "hexagon" ? "hexagonClip" : qrShape === "flower" ? "flowerClip" : ""}` + ")" : undefined}>
+                      <g clipPath={qrShape !== "square" ? `url(#${qrShape === "circle" ? "circleClip" : qrShape === "heart" ? "heartClip" : qrShape === "triangle" ? "triangleClip" : qrShape === "hexagon" ? "hexagonClip" : qrShape === "star" ? "starClip" : ""}` + ")" : undefined}>
                         <foreignObject width={Math.min(qrSize, 200)} height={Math.min(qrSize, 200)}>
                           <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
                             <QRCodeSVG
