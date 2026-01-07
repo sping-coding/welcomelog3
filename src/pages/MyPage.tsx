@@ -272,17 +272,54 @@ const MyPage = () => {
   // 구독 취소 관련 상태
   const [cancelSubscriptionDialogOpen, setCancelSubscriptionDialogOpen] = useState(false);
 
-  // 비밀번호 유효성 검사
+  // ========================================
+  // 비밀번호 유효성 검사 변수들
+  // ========================================
+  
+  /**
+   * hasLetterNumberAndSpecialChar
+   * - 비밀번호에 영문자, 숫자, 특수문자가 각각 최소 1개 이상 포함되어 있는지 검사
+   * - 정규표현식으로 세 가지 조건을 모두 만족하는지 확인
+   */
   const hasLetterNumberAndSpecialChar = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword);
+  
+  /**
+   * isValidLength
+   * - 비밀번호 길이가 8자 이상 16자 이하인지 검사
+   */
   const isValidLength = newPassword.length >= 8 && newPassword.length <= 16;
+  
+  /**
+   * passwordsMatch
+   * - 새 비밀번호와 비밀번호 확인 입력값이 일치하는지 검사
+   * - 비밀번호 확인 입력값이 비어있지 않아야 함
+   */
   const passwordsMatch = newPassword === confirmPassword && confirmPassword.length > 0;
 
+  // ========================================
+  // 이벤트 핸들러 함수들
+  // ========================================
+
+  /**
+   * handleSecurityAccordionClick
+   * - 보안 설정 아코디언 클릭 시 호출되는 함수
+   * - 보안이 잠금 해제되지 않은 상태라면 비밀번호 확인 다이얼로그를 표시
+   * 
+   * @description 보안 설정은 민감한 정보를 다루므로 먼저 비밀번호 확인이 필요함
+   */
   const handleSecurityAccordionClick = () => {
     if (!securityUnlocked) {
       setSecurityDialogOpen(true);
     }
   };
 
+  /**
+   * handleSecurityPasswordVerify
+   * - 보안 설정 접근을 위한 비밀번호 확인 성공 시 호출되는 함수
+   * - 보안 잠금을 해제하고 다이얼로그를 닫은 후 보안 아코디언을 자동으로 펼침
+   * 
+   * @description 실제 구현 시 Firebase Auth의 reauthenticateWithCredential()로 비밀번호 검증 필요
+   */
   const handleSecurityPasswordVerify = () => {
     setSecurityUnlocked(true);
     setSecurityDialogOpen(false);
@@ -290,48 +327,94 @@ const MyPage = () => {
     setOpenAccordions(prev => [...prev, "security"]);
   };
 
+  /**
+   * handlePasswordChange
+   * - 비밀번호 변경 버튼 클릭 시 호출되는 함수
+   * - 현재 비밀번호 입력 여부, 새 비밀번호 유효성, 비밀번호 일치 여부를 순차적으로 검증
+   * - 모든 검증 통과 시 비밀번호 변경 처리 후 입력 필드 초기화
+   * 
+   * @description 실제 구현 시 Firebase Auth의 updatePassword() 함수 연동 필요
+   */
   const handlePasswordChange = () => {
+    // 현재 비밀번호 입력 여부 검증
     if (!currentPassword) {
       toast({ title: "현재 비밀번호를 입력해주세요.", variant: "destructive" });
       return;
     }
+    // 새 비밀번호 유효성 검증 (영문/숫자/특수문자 포함, 8-16자)
     if (!hasLetterNumberAndSpecialChar || !isValidLength) {
       toast({ title: "비밀번호 조건을 확인해주세요.", variant: "destructive" });
       return;
     }
+    // 새 비밀번호와 확인 비밀번호 일치 검증
     if (!passwordsMatch) {
       toast({ title: "새 비밀번호가 일치하지 않습니다.", variant: "destructive" });
       return;
     }
+    // 모든 검증 통과 - 비밀번호 변경 성공 처리
     toast({ title: "비밀번호가 변경되었습니다." });
+    // 입력 필드 초기화
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
   };
 
+  /**
+   * handleSecurityQuestionChange
+   * - 보안 질문 변경 버튼 클릭 시 호출되는 함수
+   * - 새 보안 질문과 답변 입력 여부를 검증
+   * - 검증 통과 시 보안 질문 변경 처리 후 입력 필드 초기화
+   * 
+   * @description 실제 구현 시 Firestore의 users/{uid} 문서 업데이트 필요
+   *              답변은 암호화하여 저장하는 것이 보안상 안전함
+   */
   const handleSecurityQuestionChange = () => {
+    // 새 보안 질문 선택 여부 검증
     if (!securityQuestion) {
       toast({ title: "보안 질문을 선택해주세요.", variant: "destructive" });
       return;
     }
+    // 보안 질문 답변 입력 여부 검증
     if (!securityAnswer) {
       toast({ title: "보안 질문의 답변을 입력해주세요.", variant: "destructive" });
       return;
     }
+    // 보안 질문 변경 성공 처리
     toast({ title: "보안 질문이 변경되었습니다." });
+    // 입력 필드 초기화
     setSecurityQuestion("");
     setSecurityAnswer("");
   };
 
+  /**
+   * handleCouponRegister
+   * - 쿠폰 등록 버튼 클릭 시 호출되는 함수
+   * - 쿠폰 코드 입력 여부를 검증하고, 유효한 쿠폰인 경우 등록 처리
+   * 
+   * @description 실제 구현 시:
+   *   1. coupons 컬렉션에서 쿠폰 코드 유효성 검증
+   *   2. 쿠폰 사용 기한 및 사용 가능 여부 확인
+   *   3. userCoupons 컬렉션에 해당 쿠폰 추가
+   */
   const handleCouponRegister = () => {
+    // 쿠폰 코드 입력 여부 검증 (공백 제거 후 확인)
     if (!couponCode.trim()) {
       toast({ title: "쿠폰 코드를 입력해주세요.", variant: "destructive" });
       return;
     }
+    // 쿠폰 등록 성공 처리
     toast({ title: "쿠폰이 등록되었습니다." });
+    // 입력 필드 초기화
     setCouponCode("");
   };
 
+  /**
+   * handleRefundRequest
+   * - 환불 요청 버튼 클릭 시 호출되는 함수
+   * - 환불할 결제 정보를 state에 저장하고 환불 확인 다이얼로그를 표시
+   * 
+   * @param payment - 환불을 요청할 결제 내역 객체
+   */
   const handleRefundRequest = (payment: typeof mockPaymentHistory[0]) => {
     setSelectedPaymentForRefund(payment);
     setRefundDialogOpen(true);
@@ -381,48 +464,96 @@ const MyPage = () => {
     setSelectedPaymentForRefund(null);
   };
 
+  /**
+   * handleInquirySubmit
+   * - 1:1 문의 등록 버튼 클릭 시 호출되는 함수
+   * - 문의 제목과 내용 입력 여부를 검증하고, 문의 등록 처리
+   * 
+   * @description 실제 구현 시:
+   *   1. Firestore의 inquiries 컬렉션에 새 문의 문서 생성
+   *   2. 문의 상태는 "답변대기"로 초기 설정
+   *   3. 관리자에게 새 문의 알림 발송 (선택적)
+   */
   const handleInquirySubmit = () => {
+    // 문의 제목 입력 여부 검증
     if (!inquiryTitle.trim()) {
       toast({ title: "문의 제목을 입력해주세요.", variant: "destructive" });
       return;
     }
+    // 문의 내용 입력 여부 검증
     if (!inquiryContent.trim()) {
       toast({ title: "문의 내용을 입력해주세요.", variant: "destructive" });
       return;
     }
+    // 문의 등록 성공 처리
     toast({ title: "문의가 등록되었습니다." });
+    // 입력 필드 초기화
     setInquiryTitle("");
     setInquiryContent("");
   };
 
+  /**
+   * handleLogout
+   * - 로그아웃 버튼 클릭 시 호출되는 함수
+   * - 로그아웃 처리 후 메인 페이지로 이동
+   * 
+   * @description 실제 구현 시 Firebase Auth의 signOut() 함수 호출 필요
+   */
   const handleLogout = () => {
     toast({ title: "로그아웃 되었습니다." });
     navigate("/");
   };
 
+  /**
+   * handleDeleteAccount
+   * - 회원 탈퇴 버튼 클릭 시 호출되는 함수
+   * - 비밀번호 확인 및 "탈퇴합니다" 문구 입력 검증 후 탈퇴 처리
+   * 
+   * @description 실제 구현 시:
+   *   1. Firebase Auth의 reauthenticateWithCredential()로 비밀번호 검증
+   *   2. Firestore의 users/{uid} 문서 status를 "탈퇴"로 업데이트
+   *   3. 선택적으로 Firebase Auth 계정 삭제 (deleteUser())
+   *   4. Cloud Functions로 관련 데이터 익명화/삭제 처리
+   */
   const handleDeleteAccount = () => {
+    // 비밀번호 입력 여부 검증
     if (!withdrawPassword) {
       toast({ title: "비밀번호를 입력해주세요.", variant: "destructive" });
       return;
     }
+    // 확인 문구 정확히 입력 여부 검증
     if (withdrawConfirmText !== "탈퇴합니다") {
       toast({ title: "확인 문구를 정확히 입력해주세요.", variant: "destructive" });
       return;
     }
+    // 회원 탈퇴 성공 처리
     toast({ title: "회원 탈퇴가 완료되었습니다." });
+    // 다이얼로그 닫기 및 입력 필드 초기화
     setWithdrawDialogOpen(false);
     setWithdrawPassword("");
     setWithdrawReason("");
     setWithdrawConfirmText("");
+    // 메인 페이지로 이동
     navigate("/");
   };
 
-  // 구독 만료일 계산 (결제일로부터 30일 후)
+  /**
+   * getSubscriptionEndDate
+   * - 구독 만료일을 계산하여 반환하는 함수
+   * - 구독 시작일(결제일)로부터 30일 후를 계산
+   * 
+   * @returns {string} "YYYY년 M월 D일" 형식의 만료일 문자열
+   *                   구독 시작일이 없으면 빈 문자열 반환
+   */
   const getSubscriptionEndDate = () => {
+    // 구독 시작일이 없으면 빈 문자열 반환
     if (!userData.subscriptionStartDate) return "";
+    // 구독 시작일을 Date 객체로 변환
     const startDate = new Date(userData.subscriptionStartDate);
     const endDate = new Date(startDate);
+    // 30일 추가하여 만료일 계산
     endDate.setDate(endDate.getDate() + 30);
+    // "YYYY년 M월 D일" 형식으로 반환
     return `${endDate.getFullYear()}년 ${endDate.getMonth() + 1}월 ${endDate.getDate()}일`;
   };
 
@@ -465,14 +596,28 @@ const MyPage = () => {
     });
   };
 
+  /**
+   * handleResubscribe
+   * - 다시 구독하기 버튼 클릭 시 호출되는 함수
+   * - 구독 페이지로 이동하여 새로운 구독을 진행하도록 유도
+   */
   const handleResubscribe = () => {
     navigate("/subscription");
   };
 
+  /**
+   * handleAccordionChange
+   * - 아코디언 열림/닫힘 상태 변경 시 호출되는 함수
+   * - 보안 설정 아코디언의 경우 잠금 해제 여부를 확인하여 접근 제어
+   * 
+   * @param value - 현재 열려있는 아코디언 항목들의 value 배열
+   */
   const handleAccordionChange = (value: string[]) => {
+    // 보안 설정 아코디언이 포함되어 있고, 아직 잠금 해제되지 않은 경우 무시
     if (value.includes("security") && !securityUnlocked) {
       return;
     }
+    // 열린 아코디언 상태 업데이트
     setOpenAccordions(value);
   };
 
