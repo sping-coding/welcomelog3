@@ -278,11 +278,12 @@ const TrialDetailPage = () => {
         </div>
       </main>
 
-      {/* QR 상세보기 모달 */}
+      {/* QR 상세보기 모달 - 체험 모드 + 무료 플랜으로 설정 */}
       <QRDetailModal
         open={isQRModalOpen}
         onOpenChange={setIsQRModalOpen}
         isTrialMode={true}
+        isFreePlan={true}
       />
 
       {/* 커스텀 수정 모달 */}
