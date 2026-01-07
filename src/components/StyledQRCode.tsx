@@ -14,7 +14,7 @@
  * />
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import QRCodeStyling, { 
   DotType, 
   CornerDotType, 
@@ -103,6 +103,9 @@ const getCornerSquareType = (style: string): CornerSquareType => {
  * 
  * 다양한 스타일의 QR 코드를 렌더링합니다.
  * qr-code-styling 라이브러리를 사용하여 스타일을 적용합니다.
+ * 
+ * Props가 변경될 때마다 새로운 QRCodeStyling 인스턴스를 생성하여
+ * update() 함수의 버그를 우회합니다.
  */
 const StyledQRCode = ({
   value,
@@ -117,13 +120,17 @@ const StyledQRCode = ({
 }: StyledQRCodeProps) => {
   // QR 코드가 렌더링될 DOM 요소 참조
   const qrRef = useRef<HTMLDivElement>(null);
-  // QRCodeStyling 인스턴스 저장
-  const [qrCode, setQrCode] = useState<QRCodeStyling | null>(null);
+  // QRCodeStyling 인스턴스를 ref로 저장 (리렌더링 시에도 유지)
+  const qrCodeRef = useRef<QRCodeStyling | null>(null);
 
   /**
-   * 컴포넌트 마운트 시 QRCodeStyling 인스턴스 생성
+   * Props가 변경될 때마다 새로운 QRCodeStyling 인스턴스를 생성하고 렌더링
+   * update() 함수 대신 새 인스턴스를 생성하는 방식으로 버그 우회
    */
   useEffect(() => {
+    // 컨테이너가 없으면 리턴
+    if (!qrRef.current) return;
+
     // QRCodeStyling 옵션 설정
     const options: Options = {
       width: size,
@@ -161,66 +168,23 @@ const StyledQRCode = ({
       };
     }
 
-    // QRCodeStyling 인스턴스 생성
-    const qrCodeInstance = new QRCodeStyling(options);
-    setQrCode(qrCodeInstance);
+    // 기존 QR 코드 제거
+    qrRef.current.innerHTML = "";
 
+    // 새로운 QRCodeStyling 인스턴스 생성
+    const qrCodeInstance = new QRCodeStyling(options);
+    qrCodeRef.current = qrCodeInstance;
+
+    // DOM에 QR 코드 추가
+    qrCodeInstance.append(qrRef.current);
+
+    // 클린업 함수
     return () => {
-      // 정리: 이전 QR 코드 제거
       if (qrRef.current) {
         qrRef.current.innerHTML = "";
       }
     };
-  }, []);
-
-  /**
-   * 옵션 변경 시 QR 코드 업데이트
-   */
-  useEffect(() => {
-    if (qrCode) {
-      qrCode.update({
-        width: size,
-        height: size,
-        data: value,
-        dotsOptions: {
-          color: color,
-          type: getDotsType(qrStyle),
-        },
-        cornersSquareOptions: {
-          color: color,
-          type: getCornerSquareType(qrStyle),
-        },
-        cornersDotOptions: {
-          color: color,
-          type: getCornerDotType(qrStyle),
-        },
-        backgroundOptions: {
-          color: bgColor,
-        },
-        qrOptions: {
-          errorCorrectionLevel: errorLevel,
-        },
-        image: logoImage || undefined,
-        imageOptions: logoImage ? {
-          crossOrigin: "anonymous",
-          margin: 4,
-          imageSize: logoSize / size,
-          hideBackgroundDots: true,
-        } : undefined,
-      });
-    }
-  }, [qrCode, value, size, qrStyle, color, bgColor, errorLevel, logoImage, logoSize]);
-
-  /**
-   * QR 코드를 DOM에 추가
-   */
-  useEffect(() => {
-    if (qrCode && qrRef.current) {
-      // 기존 내용 제거 후 새로운 QR 코드 추가
-      qrRef.current.innerHTML = "";
-      qrCode.append(qrRef.current);
-    }
-  }, [qrCode]);
+  }, [value, size, qrStyle, color, bgColor, errorLevel, logoImage, logoSize]);
 
   return <div ref={qrRef} className={className} />;
 };
