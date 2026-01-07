@@ -159,6 +159,8 @@ const mockUserData = {
   phone: "010-1234-5678",
   subscriptionPlan: "light" as "light" | "premium" | null,
   subscriptionExpiry: "2024-12-31",
+  subscriptionStartDate: "2024-11-01", // 구독 시작일 (결제일 기준)
+  subscriptionCancelled: false, // 구독 취소 여부
   welcomeLogUsed: 12,
   welcomeLogLimit: 50,
   currentSecurityQuestion: "어린 시절 가장 친했던 친구의 이름은?",
@@ -267,6 +269,9 @@ const MyPage = () => {
   const [inquiryTitle, setInquiryTitle] = useState("");
   const [inquiryContent, setInquiryContent] = useState("");
 
+  // 구독 취소 관련 상태
+  const [cancelSubscriptionDialogOpen, setCancelSubscriptionDialogOpen] = useState(false);
+
   // 비밀번호 유효성 검사
   const hasLetterNumberAndSpecialChar = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword);
   const isValidLength = newPassword.length >= 8 && newPassword.length <= 16;
@@ -333,6 +338,35 @@ const MyPage = () => {
   };
 
   const handleRefundConfirm = () => {
+    /**
+     * ========================================
+     * 💳 PG 환불 연동 (마이페이지 결제 내역)
+     * ========================================
+     * 
+     * 1. 환불 조건 재확인:
+     *    - canRefund === true (행사 시작 전)
+     *    - status !== "환불완료"
+     * 
+     * 2. Cloud Functions /api/payments/refund 호출:
+     *    {
+     *      paymentId: selectedPaymentForRefund.id,
+     *      refundAmount: selectedPaymentForRefund.amount,
+     *      reason: "마이페이지에서 환불 요청"
+     *    }
+     * 
+     * 3. PG사 환불 API 호출:
+     *    - 토스페이먼츠: POST /payments/{paymentKey}/cancel
+     *    - 아임포트: POST /payments/cancel
+     * 
+     * 4. 환불 완료 후:
+     *    - payments 컬렉션 문서 status: "환불완료" 업데이트
+     *    - 연관된 welcomeLogs 문서 삭제
+     *    - UI 상태 업데이트
+     * 
+     * 5. 환불 실패 시:
+     *    - 에러 메시지 표시
+     * ========================================
+     */
     if (selectedPaymentForRefund) {
       setPaymentHistory(prev => 
         prev.map(p => 
@@ -381,6 +415,58 @@ const MyPage = () => {
     setWithdrawReason("");
     setWithdrawConfirmText("");
     navigate("/");
+  };
+
+  // 구독 만료일 계산 (결제일로부터 30일 후)
+  const getSubscriptionEndDate = () => {
+    if (!userData.subscriptionStartDate) return "";
+    const startDate = new Date(userData.subscriptionStartDate);
+    const endDate = new Date(startDate);
+    endDate.setDate(endDate.getDate() + 30);
+    return `${endDate.getFullYear()}년 ${endDate.getMonth() + 1}월 ${endDate.getDate()}일`;
+  };
+
+  const handleCancelSubscription = () => {
+    /**
+     * ========================================
+     * 💳 PG 구독 취소 연동
+     * ========================================
+     * 
+     * 1. 구독 취소 요청:
+     *    - 즉시 환불이 아닌 다음 결제 중단
+     *    - 현재 결제 기간까지는 정상 이용 가능
+     * 
+     * 2. Cloud Functions /api/subscriptions/cancel 호출:
+     *    {
+     *      userId: string,
+     *      subscriptionId: string,
+     *      cancelReason: string
+     *    }
+     * 
+     * 3. PG사 정기결제 해지:
+     *    - 토스페이먼츠: 빌링키 비활성화
+     *    - 아임포트: 정기결제 스케줄 삭제
+     * 
+     * 4. Firestore 업데이트:
+     *    - subscriptions 문서 상태: "cancelled"
+     *    - users/{uid} subscriptionCancelled: true
+     *    - 다음 결제일에 자동 해지
+     * 
+     * 5. 취소 완료 후:
+     *    - 알림 메시지 표시
+     *    - UI 상태 업데이트 (취소 상태 반영)
+     * ========================================
+     */
+    setUserData(prev => ({ ...prev, subscriptionCancelled: true }));
+    setCancelSubscriptionDialogOpen(false);
+    toast({ 
+      title: "구독 취소가 완료되었습니다.", 
+      description: `${getSubscriptionEndDate()}까지 이용 가능합니다.`
+    });
+  };
+
+  const handleResubscribe = () => {
+    navigate("/subscription");
   };
 
   const handleAccordionChange = (value: string[]) => {
@@ -586,9 +672,14 @@ const MyPage = () => {
                           <p className="text-foreground font-semibold text-lg">
                             {userData.subscriptionPlan === "light" ? "라이트 플랜" : "프리미엄 플랜"}
                           </p>
+                          {userData.subscriptionCancelled && (
+                            <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                              취소됨
+                            </span>
+                          )}
                         </div>
                       </div>
-                      {userData.subscriptionPlan === "light" && (
+                      {userData.subscriptionPlan === "light" && !userData.subscriptionCancelled && (
                         <Button onClick={() => navigate("/subscription")} className="rounded-full">
                           프리미엄 업그레이드
                           <ChevronRight className="h-4 w-4 ml-1" />
@@ -596,11 +687,18 @@ const MyPage = () => {
                       )}
                     </div>
                     <div>
-                      <Label className="text-muted-foreground text-sm">구독 만료일</Label>
+                      <Label className="text-muted-foreground text-sm">
+                        {userData.subscriptionCancelled ? "이용 가능 기간" : "구독 만료일"}
+                      </Label>
                       <p className="text-foreground font-medium">{userData.subscriptionExpiry}</p>
+                      {userData.subscriptionCancelled && (
+                        <p className="text-sm text-muted-foreground mt-1">
+                          위 날짜 이후에는 서비스 이용이 중단됩니다.
+                        </p>
+                      )}
                     </div>
                     
-                    {userData.subscriptionPlan === "light" && (
+                    {userData.subscriptionPlan === "light" && !userData.subscriptionCancelled && (
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <Label className="text-muted-foreground text-sm">이번 달 웰컴록 사용량</Label>
@@ -620,12 +718,39 @@ const MyPage = () => {
                       </div>
                     )}
 
-                    {userData.subscriptionPlan === "premium" && (
+                    {userData.subscriptionPlan === "premium" && !userData.subscriptionCancelled && (
                       <div className="p-4 bg-muted/30 rounded-xl">
                         <p className="text-sm text-muted-foreground">
                           무제한으로 웰컴록을 생성할 수 있습니다.
                         </p>
                       </div>
+                    )}
+
+                    {/* 구독 취소/다시 구독하기 버튼 */}
+                    <Separator className="my-4" />
+                    {userData.subscriptionCancelled ? (
+                      <div className="space-y-3">
+                        <div className="p-4 bg-primary/5 border border-primary/20 rounded-xl">
+                          <p className="text-sm text-foreground">
+                            구독이 취소되었습니다. {getSubscriptionEndDate()}까지 현재 플랜의 모든 기능을 이용하실 수 있습니다.
+                          </p>
+                        </div>
+                        <Button 
+                          onClick={handleResubscribe} 
+                          className="w-full rounded-full"
+                        >
+                          다시 구독하기
+                          <ChevronRight className="h-4 w-4 ml-1" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setCancelSubscriptionDialogOpen(true)}
+                        className="w-full rounded-full text-muted-foreground hover:text-destructive hover:border-destructive"
+                      >
+                        구독 취소
+                      </Button>
                     )}
                   </div>
                 ) : (
@@ -1353,6 +1478,33 @@ const MyPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* 구독 취소 확인 다이얼로그 */}
+      <AlertDialog open={cancelSubscriptionDialogOpen} onOpenChange={setCancelSubscriptionDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>구독을 취소하시겠습니까?</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <p>
+                구독을 취소하시면 결제일로부터 30일 후인 <strong>{getSubscriptionEndDate()}</strong>까지 
+                현재 플랜의 모든 기능을 이용하실 수 있습니다.
+              </p>
+              <p>
+                해당 날짜 이후에는 자동 결제가 진행되지 않으며, 무료 플랜으로 전환됩니다.
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">취소</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleCancelSubscription}
+              className="rounded-full bg-destructive hover:bg-destructive/90"
+            >
+              구독 취소
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Footer />
     </div>
