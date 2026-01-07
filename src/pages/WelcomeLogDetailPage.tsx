@@ -1800,10 +1800,11 @@ const WelcomeLogDetailPage = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* QR 상세보기 모달 */}
+      {/* QR 상세보기 모달 - 무료 플랜 여부 전달 */}
       <QRDetailModal
         open={isQRModalOpen}
         onOpenChange={setIsQRModalOpen}
+        isFreePlan={isFreePlan}
       />
 
       {/* 커스텀 수정 모달 */}

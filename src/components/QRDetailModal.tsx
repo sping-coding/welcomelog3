@@ -17,6 +17,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,11 +51,29 @@ const FONT_SIZES = [
   { id: "large", label: "크게", value: "1.25rem" },
 ];
 
+/**
+ * QR 코드 에러 보정 레벨 옵션
+ * 에러 보정 레벨이 높을수록 QR 코드가 손상되어도 읽을 수 있는 확률이 높아짐
+ */
 const QR_ERROR_LEVELS = [
   { value: "L", label: "낮음 (L)" },
   { value: "M", label: "중간 (M)" },
   { value: "Q", label: "높음 (Q)" },
   { value: "H", label: "최고 (H)" },
+];
+
+/**
+ * QR 코드 스타일 옵션
+ * - 기본형: 네모난 기본 QR 코드 스타일
+ * - 라운드형: 모서리가 둥근 스타일
+ * - 원형: 도트가 원형인 스타일  
+ * - 부드러운형: 전체적으로 부드러운 스타일
+ */
+const QR_STYLE_OPTIONS = [
+  { id: "default", label: "기본형" },
+  { id: "rounded", label: "라운드형" },
+  { id: "dots", label: "원형" },
+  { id: "smooth", label: "부드러운형" },
 ];
 
 interface TextSettings {
@@ -60,31 +87,49 @@ interface TextSettings {
   verticalPosition: number;
 }
 
+/**
+ * QRDetailModal 컴포넌트의 Props 타입 정의
+ * @property open - 모달 열림/닫힘 상태
+ * @property onOpenChange - 모달 상태 변경 핸들러
+ * @property isTrialMode - 체험 모드 여부 (기본값: false)
+ * @property isFreePlan - 무료 플랜 여부 (기본값: false)
+ */
 interface QRDetailModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isTrialMode?: boolean;
+  isFreePlan?: boolean;
 }
 
-const QRDetailModal = ({ open, onOpenChange, isTrialMode = false }: QRDetailModalProps) => {
+const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = false }: QRDetailModalProps) => {
   const { toast } = useToast();
   const previewRef = useRef<HTMLDivElement>(null);
-  const [activeTab, setActiveTab] = useState("qr");
-  const [isEditMode, setIsEditMode] = useState(false);
+  const [activeTab, setActiveTab] = useState("qr"); // 현재 활성 탭 (qr 또는 background)
+  const [isEditMode, setIsEditMode] = useState(false); // 커스텀 수정 모드 여부
+  const [showPlanAlert, setShowPlanAlert] = useState(false); // 플랜 제한 알림 표시 여부
 
-  // QR 코드 설정
-  const [qrSize, setQrSize] = useState(200);
-  const [qrColor, setQrColor] = useState("#000000");
-  const [qrHorizontalPosition, setQrHorizontalPosition] = useState(50);
-  const [qrVerticalPosition, setQrVerticalPosition] = useState(50);
-  const [qrCornerRadius, setQrCornerRadius] = useState(0);
-  const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("M");
-  const [qrBorderEnabled, setQrBorderEnabled] = useState(false);
-  const [qrBorderWidth, setQrBorderWidth] = useState(2);
-  const [qrBorderColor, setQrBorderColor] = useState("#000000");
-  const [logoEnabled, setLogoEnabled] = useState(false);
-  const [logoImage, setLogoImage] = useState<string | null>(null);
-  const [logoSize, setLogoSize] = useState(50);
+  /**
+   * handleFreePlanClick - 무료 플랜 제한 기능 클릭 시 알림 표시
+   * 무료 플랜 사용자가 유료 기능을 클릭했을 때 호출됨
+   */
+  const handleFreePlanClick = () => {
+    setShowPlanAlert(true);
+  };
+
+  // QR 코드 설정 상태값들
+  const [qrSize, setQrSize] = useState(200); // QR 코드 크기 (px)
+  const [qrColor, setQrColor] = useState("#000000"); // QR 코드 색상
+  const [qrHorizontalPosition, setQrHorizontalPosition] = useState(50); // 가로 위치 (%)
+  const [qrVerticalPosition, setQrVerticalPosition] = useState(50); // 세로 위치 (%)
+  const [qrCornerRadius, setQrCornerRadius] = useState(0); // 모서리 둥글기
+  const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("M"); // 에러 보정 레벨
+  const [qrBorderEnabled, setQrBorderEnabled] = useState(false); // 테두리 사용 여부
+  const [qrBorderWidth, setQrBorderWidth] = useState(2); // 테두리 두께
+  const [qrBorderColor, setQrBorderColor] = useState("#000000"); // 테두리 색상
+  const [qrStyle, setQrStyle] = useState("default"); // QR 코드 스타일 (default, rounded, dots, smooth)
+  const [logoEnabled, setLogoEnabled] = useState(false); // 로고 삽입 여부
+  const [logoImage, setLogoImage] = useState<string | null>(null); // 로고 이미지 URL
+  const [logoSize, setLogoSize] = useState(50); // 로고 크기
 
   // 배경 설정
   const [bgImageEnabled, setBgImageEnabled] = useState(true);
@@ -245,6 +290,68 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false }: QRDetailModa
               </TabsList>
 
               <TabsContent value="qr" className="space-y-4">
+                {/* QR 코드 스타일 선택 - OPTION 1 */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded">OPTION 1</span>
+                    <Label className="text-sm flex items-center gap-2">
+                      코드 스타일 선택
+                      {isFreePlan && <Lock className="w-3 h-3 text-muted-foreground" />}
+                    </Label>
+                  </div>
+                  
+                  {/* 4가지 스타일 선택 버튼 */}
+                  <div className="grid grid-cols-4 gap-2">
+                    {QR_STYLE_OPTIONS.map((style) => {
+                      const isLocked = isFreePlan && style.id !== "default";
+                      const isSelected = qrStyle === style.id;
+                      
+                      return (
+                        <div
+                          key={style.id}
+                          onClick={() => {
+                            if (isLocked) {
+                              handleFreePlanClick();
+                            } else {
+                              setQrStyle(style.id);
+                            }
+                          }}
+                          className={`
+                            relative cursor-pointer rounded-lg border p-2 transition-all
+                            ${isSelected ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"}
+                            ${isLocked ? "opacity-60" : ""}
+                          `}
+                        >
+                          {/* 스타일 미리보기 패턴 */}
+                          <div className="aspect-square bg-white rounded flex items-center justify-center mb-1 relative">
+                            <div className="w-8 h-8 grid grid-cols-4 gap-0.5">
+                              {[...Array(16)].map((_, i) => (
+                                <div 
+                                  key={i} 
+                                  className={`
+                                    ${[0,1,2,4,5,10,12,15].includes(i) ? "bg-foreground" : "bg-transparent"}
+                                    ${style.id === "rounded" ? "rounded-sm" : ""}
+                                    ${style.id === "dots" ? "rounded-full" : ""}
+                                    ${style.id === "smooth" ? "rounded-md" : ""}
+                                  `} 
+                                />
+                              ))}
+                            </div>
+                            {isLocked && (
+                              <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded">
+                                <Lock className="w-3 h-3 text-muted-foreground" />
+                              </div>
+                            )}
+                          </div>
+                          <p className={`text-[10px] text-center font-medium ${isSelected ? "text-primary" : "text-muted-foreground"}`}>
+                            {style.label}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* QR 코드 사이즈 */}
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
@@ -601,6 +708,25 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false }: QRDetailModa
           </div>
         </div>
       </DialogContent>
+
+      {/* 무료 플랜 제한 알림 다이얼로그 */}
+      <AlertDialog open={showPlanAlert} onOpenChange={setShowPlanAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>플랜 업그레이드 필요</AlertDialogTitle>
+            <AlertDialogDescription>
+              Standard 플랜만 가능한 기능입니다.
+              <br />
+              플랜을 업그레이드하면 모든 QR 코드 스타일을 사용할 수 있습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowPlanAlert(false)}>
+              확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 };

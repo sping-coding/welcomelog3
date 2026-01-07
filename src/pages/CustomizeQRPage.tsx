@@ -57,11 +57,33 @@ const FONT_SIZES = [
   { id: "large", label: "크게", value: "1.25rem" },
 ];
 
+/**
+ * QR 코드 에러 보정 레벨 옵션
+ * - L: 약 7% 복원 가능 (데이터 용량 최소)
+ * - M: 약 15% 복원 가능 (기본 권장)
+ * - Q: 약 25% 복원 가능
+ * - H: 약 30% 복원 가능 (로고 삽입 시 권장)
+ */
 const QR_ERROR_LEVELS = [
   { value: "L", label: "낮음 (L) - 약 7% 복원" },
   { value: "M", label: "중간 (M) - 약 15% 복원" },
   { value: "Q", label: "높음 (Q) - 약 25% 복원" },
   { value: "H", label: "최고 (H) - 약 30% 복원" },
+];
+
+/**
+ * QR 코드 스타일 옵션
+ * - 각 스타일은 고유한 ID, 레이블, 설명을 가짐
+ * - 기본형: 일반적인 네모 모양 QR 코드
+ * - 라운드형: 모서리가 둥근 QR 코드
+ * - 원형: 도트가 원형인 QR 코드
+ * - 부드러운형: 전체적으로 부드러운 곡선의 QR 코드
+ */
+const QR_STYLE_OPTIONS = [
+  { id: "default", label: "기본형", description: "기본 네모 모양" },
+  { id: "rounded", label: "라운드형", description: "모서리가 둥근 스타일" },
+  { id: "dots", label: "원형", description: "도트가 원형인 스타일" },
+  { id: "smooth", label: "부드러운형", description: "부드러운 곡선 스타일" },
 ];
 
 const HORIZONTAL_POSITIONS = [
@@ -104,17 +126,18 @@ const CustomizeQRPage = () => {
 
   const [activeTab, setActiveTab] = useState("qr");
 
-  // QR 코드 설정
-  const [qrSize, setQrSize] = useState(200);
-  const [qrColor, setQrColor] = useState("#000000");
-  const [qrHorizontalPosition, setQrHorizontalPosition] = useState(50);
-  const [qrVerticalPosition, setQrVerticalPosition] = useState(50);
-  const [qrCornerRadius, setQrCornerRadius] = useState(0);
-  const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("M");
-  const [qrBorderEnabled, setQrBorderEnabled] = useState(false);
-  const [qrBorderWidth, setQrBorderWidth] = useState(2);
-  const [qrBorderColor, setQrBorderColor] = useState("#000000");
-  const [logoEnabled, setLogoEnabled] = useState(false);
+  // QR 코드 설정 상태값들
+  const [qrSize, setQrSize] = useState(200); // QR 코드 크기 (px 단위)
+  const [qrColor, setQrColor] = useState("#000000"); // QR 코드 색상 (HEX 코드)
+  const [qrHorizontalPosition, setQrHorizontalPosition] = useState(50); // 가로 위치 (0~100%)
+  const [qrVerticalPosition, setQrVerticalPosition] = useState(50); // 세로 위치 (0~100%)
+  const [qrCornerRadius, setQrCornerRadius] = useState(0); // 모서리 둥글기 (px 단위)
+  const [qrErrorLevel, setQrErrorLevel] = useState<"L" | "M" | "Q" | "H">("M"); // 에러 보정 레벨
+  const [qrBorderEnabled, setQrBorderEnabled] = useState(false); // 테두리 활성화 여부
+  const [qrBorderWidth, setQrBorderWidth] = useState(2); // 테두리 두께 (px 단위)
+  const [qrBorderColor, setQrBorderColor] = useState("#000000"); // 테두리 색상
+  const [qrStyle, setQrStyle] = useState("default"); // QR 코드 스타일 (default, rounded, dots, smooth)
+  const [logoEnabled, setLogoEnabled] = useState(false); // 로고 삽입 활성화 여부
   const [logoImage, setLogoImage] = useState<string | null>(null);
   const [logoSize, setLogoSize] = useState(50);
 
@@ -171,8 +194,15 @@ const CustomizeQRPage = () => {
     navigate(`/customize-guestbook?plan=${plan}${trialParam}`);
   };
 
+  /**
+   * handleReset - 설정 초기화 함수
+   * 
+   * 현재 활성화된 탭(QR 코드 또는 배경)의 모든 설정을
+   * 기본값으로 되돌립니다.
+   */
   const handleReset = () => {
     if (activeTab === "qr") {
+      // QR 코드 탭 초기화
       setQrSize(200);
       setQrColor("#000000");
       setQrHorizontalPosition(50);
@@ -182,6 +212,7 @@ const CustomizeQRPage = () => {
       setQrBorderEnabled(false);
       setQrBorderWidth(2);
       setQrBorderColor("#000000");
+      setQrStyle("default"); // 스타일도 기본형으로 초기화
       setLogoEnabled(false);
       setLogoImage(null);
       setLogoSize(50);
@@ -520,6 +551,108 @@ const CustomizeQRPage = () => {
               </TabsList>
 
               <TabsContent value="qr" className="space-y-6">
+                {/* QR 코드 스타일 선택 - OPTION 1 */}
+                <div className="space-y-3">
+                  {/* 섹션 제목과 잠금 아이콘 (무료 플랜일 경우) */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded">OPTION 1</span>
+                    <Label className="text-primary font-medium flex items-center gap-2">
+                      코드 스타일 선택
+                      {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
+                    </Label>
+                  </div>
+                  
+                  {/* 4가지 QR 스타일 선택 그리드 */}
+                  <div className="grid grid-cols-4 gap-3">
+                    {QR_STYLE_OPTIONS.map((style) => {
+                      // 무료 플랜일 경우 기본형만 선택 가능
+                      const isLocked = isFreePlan && style.id !== "default";
+                      const isSelected = qrStyle === style.id;
+                      
+                      return (
+                        <div
+                          key={style.id}
+                          onClick={() => {
+                            // 잠금 상태면 알림 표시, 아니면 스타일 변경
+                            if (isLocked) {
+                              handleFreePlanClick();
+                            } else {
+                              setQrStyle(style.id);
+                            }
+                          }}
+                          className={`
+                            relative cursor-pointer rounded-lg border-2 p-3 transition-all
+                            ${isSelected 
+                              ? "border-primary bg-primary/5" 
+                              : "border-border hover:border-primary/50"
+                            }
+                            ${isLocked ? "opacity-60" : ""}
+                          `}
+                        >
+                          {/* QR 코드 스타일 미리보기 이미지 */}
+                          <div className="aspect-square bg-white rounded flex items-center justify-center mb-2 relative">
+                            {/* 스타일별 시각적 표현 (SVG 패턴) */}
+                            {style.id === "default" && (
+                              <div className="w-12 h-12 grid grid-cols-5 gap-0.5">
+                                {/* 기본형: 네모난 도트 패턴 */}
+                                {[...Array(25)].map((_, i) => (
+                                  <div 
+                                    key={i} 
+                                    className={`${[0,1,2,4,5,6,10,12,14,18,20,22,24].includes(i) ? "bg-foreground" : "bg-transparent"}`} 
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {style.id === "rounded" && (
+                              <div className="w-12 h-12 grid grid-cols-5 gap-0.5">
+                                {/* 라운드형: 모서리가 둥근 도트 패턴 */}
+                                {[...Array(25)].map((_, i) => (
+                                  <div 
+                                    key={i} 
+                                    className={`rounded-sm ${[0,1,2,4,5,6,10,12,14,18,20,22,24].includes(i) ? "bg-foreground" : "bg-transparent"}`} 
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {style.id === "dots" && (
+                              <div className="w-12 h-12 grid grid-cols-5 gap-0.5">
+                                {/* 원형: 원형 도트 패턴 */}
+                                {[...Array(25)].map((_, i) => (
+                                  <div 
+                                    key={i} 
+                                    className={`rounded-full ${[0,1,2,4,5,6,10,12,14,18,20,22,24].includes(i) ? "bg-foreground" : "bg-transparent"}`} 
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {style.id === "smooth" && (
+                              <div className="w-12 h-12 grid grid-cols-5 gap-0.5">
+                                {/* 부드러운형: 부드러운 곡선 도트 패턴 */}
+                                {[...Array(25)].map((_, i) => (
+                                  <div 
+                                    key={i} 
+                                    className={`rounded-md ${[0,1,2,4,5,6,10,12,14,18,20,22,24].includes(i) ? "bg-foreground" : "bg-transparent"}`} 
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {/* 잠금 아이콘 (무료 플랜 제한 기능) */}
+                            {isLocked && (
+                              <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded">
+                                <Lock className="w-4 h-4 text-muted-foreground" />
+                              </div>
+                            )}
+                          </div>
+                          {/* 스타일 이름 레이블 */}
+                          <p className={`text-xs text-center font-medium ${isSelected ? "text-primary" : "text-muted-foreground"}`}>
+                            {style.label}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* QR 코드 사이즈 */}
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
