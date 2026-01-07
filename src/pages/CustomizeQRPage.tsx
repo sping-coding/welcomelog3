@@ -804,7 +804,7 @@ const CustomizeQRPage = () => {
                           value={[logoSize]}
                           onValueChange={(value) => setLogoSize(value[0])}
                           min={30}
-                          max={200}
+                          max={300}
                           step={5}
                           className="w-full"
                         />

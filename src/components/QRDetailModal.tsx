@@ -11,7 +11,7 @@
 import { useState, useRef } from "react";
 import StyledQRCode from "@/components/StyledQRCode";
 import QRStylePreview from "@/components/QRStylePreview";
-import { Download, Lock, Edit, Check } from "lucide-react";
+import { Download, Lock, Edit, Check, Image as ImageIcon } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -105,6 +105,7 @@ interface QRDetailModalProps {
 const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = false }: QRDetailModalProps) => {
   const { toast } = useToast();
   const previewRef = useRef<HTMLDivElement>(null);
+  const logoImageRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState("qr"); // 현재 활성 탭 (qr 또는 background)
   const [isEditMode, setIsEditMode] = useState(false); // 커스텀 수정 모드 여부
   const [showPlanAlert, setShowPlanAlert] = useState(false); // 플랜 제한 알림 표시 여부
@@ -197,6 +198,18 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = f
       title: "다운로드",
       description: "QR 코드 이미지가 다운로드됩니다.",
     });
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoImage(reader.result as string);
+        setLogoEnabled(true);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const renderPositionSliders = (
@@ -426,13 +439,23 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = f
                 {/* QR 테두리 */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label className="text-sm">QR 테두리</Label>
+                    <Label className="text-sm flex items-center gap-2">
+                      QR 테두리
+                      {isFreePlan && <Lock className="w-3 h-3 text-muted-foreground" />}
+                    </Label>
                     <Switch
                       checked={qrBorderEnabled}
-                      onCheckedChange={setQrBorderEnabled}
+                      onCheckedChange={(checked) => {
+                        if (isFreePlan && checked) {
+                          handleFreePlanClick();
+                        } else {
+                          setQrBorderEnabled(checked);
+                        }
+                      }}
+                      className={isFreePlan ? "opacity-50" : ""}
                     />
                   </div>
-                  {qrBorderEnabled && (
+                  {qrBorderEnabled && !isFreePlan && (
                     <div className="space-y-2 p-2 bg-muted/30 rounded">
                       <div className="flex gap-2 items-center">
                         <input
@@ -450,6 +473,71 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = f
                           className="flex-1"
                         />
                         <span className="text-xs">{qrBorderWidth}px</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 로고 삽입 */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm flex items-center gap-2">
+                      로고 삽입
+                      {isFreePlan && <Lock className="w-3 h-3 text-muted-foreground" />}
+                    </Label>
+                    <Switch
+                      checked={logoEnabled}
+                      onCheckedChange={(checked) => {
+                        if (isFreePlan && checked) {
+                          handleFreePlanClick();
+                        } else {
+                          setLogoEnabled(checked);
+                        }
+                      }}
+                      className={isFreePlan ? "opacity-50" : ""}
+                    />
+                  </div>
+                  {logoEnabled && !isFreePlan && (
+                    <div className="space-y-3 p-2 bg-muted/30 rounded">
+                      <div className="space-y-2">
+                        <Label className="text-xs">로고 이미지</Label>
+                        <input
+                          type="file"
+                          ref={logoImageRef}
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleLogoUpload}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="w-full flex items-center gap-2"
+                          onClick={() => logoImageRef.current?.click()}
+                        >
+                          <ImageIcon className="w-4 h-4" />
+                          이미지 선택
+                        </Button>
+                        {logoImage && (
+                          <div className="flex items-center gap-2 p-2 bg-muted rounded">
+                            <img src={logoImage} alt="로고" className="w-8 h-8 object-contain" />
+                            <span className="text-xs text-muted-foreground">로고 업로드됨</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <Label className="text-xs">로고 사이즈</Label>
+                          <span className="text-xs text-muted-foreground">{logoSize}px</span>
+                        </div>
+                        <Slider
+                          value={[logoSize]}
+                          onValueChange={(value) => setLogoSize(value[0])}
+                          min={30}
+                          max={300}
+                          step={5}
+                          className="w-full"
+                        />
                       </div>
                     </div>
                   )}
