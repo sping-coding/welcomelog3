@@ -726,10 +726,9 @@ const MyPage = () => {
                       </div>
                     )}
 
-                    {/* 구독 취소/다시 구독하기 버튼 */}
-                    <Separator className="my-4" />
+                    {/* 구독 취소/다시 구독하기 */}
                     {userData.subscriptionCancelled ? (
-                      <div className="space-y-3">
+                      <div className="space-y-3 mt-4">
                         <div className="p-4 bg-primary/5 border border-primary/20 rounded-xl">
                           <p className="text-sm text-foreground">
                             구독이 취소되었습니다. {getSubscriptionEndDate()}까지 현재 플랜의 모든 기능을 이용하실 수 있습니다.
@@ -744,13 +743,14 @@ const MyPage = () => {
                         </Button>
                       </div>
                     ) : (
-                      <Button 
-                        variant="outline" 
-                        onClick={() => setCancelSubscriptionDialogOpen(true)}
-                        className="w-full rounded-full text-muted-foreground hover:text-destructive hover:border-destructive"
-                      >
-                        구독 취소
-                      </Button>
+                      <div className="flex justify-end mt-2">
+                        <button 
+                          onClick={() => setCancelSubscriptionDialogOpen(true)}
+                          className="text-xs text-muted-foreground hover:text-destructive hover:underline transition-colors"
+                        >
+                          구독 취소
+                        </button>
+                      </div>
                     )}
                   </div>
                 ) : (
