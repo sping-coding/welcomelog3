@@ -127,9 +127,46 @@ const SubscriptionPaymentPage = () => {
   };
 
   const handlePayment = () => {
-    // TODO: 결제 처리 로직
+    /**
+     * ========================================
+     * 💳 PG 정기결제 연동 (구독 플랜)
+     * ========================================
+     * 
+     * 1. PG사 정기결제(빌링) 모듈 초기화
+     *    - 토스페이먼츠 빌링키 발급
+     *    - 아임포트(포트원) 정기결제
+     * 
+     * 2. 빌링키 발급 요청:
+     *    {
+     *      customerKey: userId,
+     *      successUrl: "/subscription/complete",
+     *      failUrl: "/subscription/payment"
+     *    }
+     * 
+     * 3. 빌링키 발급 성공 후:
+     *    - Cloud Functions /api/subscriptions/create 호출
+     *    - 첫 결제 실행 요청 데이터:
+     *    {
+     *      userId: string,
+     *      billingKey: string,
+     *      plan: "light" | "premium",
+     *      billingCycle: "monthly" | "annual",
+     *      amount: planInfo.totalPrice
+     *    }
+     * 
+     * 4. 정기결제 등록 완료:
+     *    - Firestore subscriptions 컬렉션에 구독 정보 저장
+     *    - users/{uid} 구독 상태 업데이트
+     *    - payments 컬렉션에 첫 결제 기록 추가
+     *    - /subscription/complete로 리다이렉트
+     * 
+     * 5. 실패/취소 시:
+     *    - 에러 메시지 표시
+     *    - 결제 페이지 유지
+     * ========================================
+     */
     console.log("구독 결제 진행:", { plan, billing });
-    // 결제 성공 시 구독 완료 페이지로 이동 (플랜 정보 전달)
+    // TODO: PG 정기결제 연동 후 성공 시 이동
     navigate(`/subscription/complete?plan=${plan}`);
   };
 

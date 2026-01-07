@@ -103,8 +103,45 @@ const PaymentConfirmPage = () => {
   };
 
   const handlePayment = () => {
-    // TODO: 결제 처리 로직
+    /**
+     * ========================================
+     * 💳 PG 결제 연동 (스탠다드 플랜)
+     * ========================================
+     * 
+     * 1. PG사 결제 모듈 초기화
+     *    - 토스페이먼츠, 아임포트(포트원), NHN KCP 등
+     *    - SDK 초기화 및 결제창 호출
+     * 
+     * 2. 결제 요청 데이터:
+     *    {
+     *      orderId: string,           // 주문 고유 ID
+     *      orderName: "웰컴록 스탠다드 플랜",
+     *      amount: totalPrice,        // 결제 금액
+     *      customerEmail: string,
+     *      customerName: string,
+     *      successUrl: "/creation-complete",
+     *      failUrl: "/payment-confirm?plan=standard"
+     *    }
+     * 
+     * 3. 결제 성공 콜백:
+     *    - Cloud Functions /api/payments/verify 호출
+     *    - 결제 검증 후 Firestore에 결제 기록 저장
+     *    - welcomeLogs 컬렉션에 웰컴록 생성
+     *    - /creation-complete로 리다이렉트
+     * 
+     * 4. 결제 실패/취소 콜백:
+     *    - 에러 메시지 표시
+     *    - 결제 페이지 유지
+     * ========================================
+     */
     console.log("결제 진행");
+    // 무료 플랜은 결제 없이 바로 생성
+    if (plan === "free") {
+      navigate("/creation-complete?plan=free");
+    } else {
+      // TODO: PG 결제 연동 후 성공 시 이동
+      navigate("/creation-complete?plan=standard");
+    }
   };
 
   return (

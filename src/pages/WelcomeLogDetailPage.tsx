@@ -595,6 +595,39 @@ const WelcomeLogDetailPage = () => {
   };
 
   const handleDeleteWelcomeLog = () => {
+    /**
+     * ========================================
+     * 💳 PG 환불 연동 (웰컴록 상세페이지 삭제)
+     * ========================================
+     * 
+     * 1. 환불 조건 확인:
+     *    - 스탠다드 플랜 + 행사 시작 전(status === "진행 준비중")인 경우만 환불
+     *    - 무료 플랜은 환불 없이 삭제
+     *    - 진행 중/완료된 경우 환불 불가
+     * 
+     * 2. Cloud Functions /api/payments/refund 호출:
+     *    {
+     *      paymentId: string,         // 원 결제 ID
+     *      welcomeLogId: id,          // 현재 웰컴록 ID
+     *      refundAmount: number,      // 환불 금액 (전액)
+     *      reason: "사용자 요청에 의한 삭제"
+     *    }
+     * 
+     * 3. PG사 환불 API 호출:
+     *    - 토스페이먼츠: POST /payments/{paymentKey}/cancel
+     *    - 아임포트: POST /payments/cancel
+     * 
+     * 4. 환불 완료 후:
+     *    - payments 컬렉션에 환불 기록 추가
+     *    - welcomeLogs 문서 삭제
+     *    - 관련 서브컬렉션(visitors, guestbook) 삭제
+     *    - /my-welcomelog로 리다이렉트
+     * 
+     * 5. 환불 실패 시:
+     *    - 에러 메시지 표시
+     *    - 삭제 취소
+     * ========================================
+     */
     navigate("/my-welcomelog");
   };
 
