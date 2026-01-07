@@ -11,7 +11,8 @@
 
 import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { QRCodeSVG } from "qrcode.react";
+import StyledQRCode from "@/components/StyledQRCode";
+import QRStylePreview from "@/components/QRStylePreview";
 import AuthHeader from "@/components/AuthHeader";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -589,53 +590,13 @@ const CustomizeQRPage = () => {
                             ${isLocked ? "opacity-60" : ""}
                           `}
                         >
-                          {/* QR 코드 스타일 미리보기 이미지 */}
-                          <div className="aspect-square bg-white rounded flex items-center justify-center mb-2 relative">
-                            {/* 스타일별 시각적 표현 (SVG 패턴) */}
-                            {style.id === "default" && (
-                              <div className="w-12 h-12 grid grid-cols-5 gap-0.5">
-                                {/* 기본형: 네모난 도트 패턴 */}
-                                {[...Array(25)].map((_, i) => (
-                                  <div 
-                                    key={i} 
-                                    className={`${[0,1,2,4,5,6,10,12,14,18,20,22,24].includes(i) ? "bg-foreground" : "bg-transparent"}`} 
-                                  />
-                                ))}
-                              </div>
-                            )}
-                            {style.id === "rounded" && (
-                              <div className="w-12 h-12 grid grid-cols-5 gap-0.5">
-                                {/* 라운드형: 모서리가 둥근 도트 패턴 */}
-                                {[...Array(25)].map((_, i) => (
-                                  <div 
-                                    key={i} 
-                                    className={`rounded-sm ${[0,1,2,4,5,6,10,12,14,18,20,22,24].includes(i) ? "bg-foreground" : "bg-transparent"}`} 
-                                  />
-                                ))}
-                              </div>
-                            )}
-                            {style.id === "dots" && (
-                              <div className="w-12 h-12 grid grid-cols-5 gap-0.5">
-                                {/* 원형: 원형 도트 패턴 */}
-                                {[...Array(25)].map((_, i) => (
-                                  <div 
-                                    key={i} 
-                                    className={`rounded-full ${[0,1,2,4,5,6,10,12,14,18,20,22,24].includes(i) ? "bg-foreground" : "bg-transparent"}`} 
-                                  />
-                                ))}
-                              </div>
-                            )}
-                            {style.id === "smooth" && (
-                              <div className="w-12 h-12 grid grid-cols-5 gap-0.5">
-                                {/* 부드러운형: 부드러운 곡선 도트 패턴 */}
-                                {[...Array(25)].map((_, i) => (
-                                  <div 
-                                    key={i} 
-                                    className={`rounded-md ${[0,1,2,4,5,6,10,12,14,18,20,22,24].includes(i) ? "bg-foreground" : "bg-transparent"}`} 
-                                  />
-                                ))}
-                              </div>
-                            )}
+                          {/* QR 코드 스타일 미리보기 - 실제 QR 패턴 */}
+                          <div className="aspect-square flex items-center justify-center mb-2 relative">
+                            <QRStylePreview 
+                              style={style.id as "default" | "rounded" | "dots" | "smooth"} 
+                              isSelected={isSelected}
+                              size={56}
+                            />
                             {/* 잠금 아이콘 (무료 플랜 제한 기능) */}
                             {isLocked && (
                               <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded">
@@ -1052,21 +1013,15 @@ const CustomizeQRPage = () => {
                       overflow: "hidden",
                     }}
                   >
-                    <QRCodeSVG
+                    <StyledQRCode
                       value="https://welcomelog.example.com/guest/123"
                       size={Math.min(qrSize, 200)}
-                      level={qrErrorLevel}
-                      fgColor={qrColor}
+                      qrStyle={qrStyle as "default" | "rounded" | "dots" | "smooth"}
+                      color={qrColor}
                       bgColor="#ffffff"
-                      style={{
-                        borderRadius: `${qrCornerRadius}px`,
-                      }}
-                      imageSettings={logoEnabled && logoImage ? {
-                        src: logoImage,
-                        height: logoSize * 0.5,
-                        width: logoSize * 0.5,
-                        excavate: true,
-                      } : undefined}
+                      errorLevel={qrErrorLevel}
+                      logoImage={logoEnabled ? logoImage : null}
+                      logoSize={logoSize}
                     />
                   </div>
                 </div>
