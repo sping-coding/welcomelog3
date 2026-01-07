@@ -9,7 +9,8 @@
  */
 
 import { useState, useRef } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import StyledQRCode from "@/components/StyledQRCode";
+import QRStylePreview from "@/components/QRStylePreview";
 import { Download, Lock, Edit, Check } from "lucide-react";
 import {
   Dialog,
@@ -322,21 +323,13 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = f
                             ${isLocked ? "opacity-60" : ""}
                           `}
                         >
-                          {/* 스타일 미리보기 패턴 */}
-                          <div className="aspect-square bg-white rounded flex items-center justify-center mb-1 relative">
-                            <div className="w-8 h-8 grid grid-cols-4 gap-0.5">
-                              {[...Array(16)].map((_, i) => (
-                                <div 
-                                  key={i} 
-                                  className={`
-                                    ${[0,1,2,4,5,10,12,15].includes(i) ? "bg-foreground" : "bg-transparent"}
-                                    ${style.id === "rounded" ? "rounded-sm" : ""}
-                                    ${style.id === "dots" ? "rounded-full" : ""}
-                                    ${style.id === "smooth" ? "rounded-md" : ""}
-                                  `} 
-                                />
-                              ))}
-                            </div>
+                          {/* QR 스타일 미리보기 - 실제 QR 패턴 */}
+                          <div className="aspect-square flex items-center justify-center mb-1 relative">
+                            <QRStylePreview 
+                              style={style.id as "default" | "rounded" | "dots" | "smooth"} 
+                              isSelected={isSelected}
+                              size={32}
+                            />
                             {isLocked && (
                               <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded">
                                 <Lock className="w-3 h-3 text-muted-foreground" />
@@ -684,22 +677,15 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = f
                       borderRadius: `${Math.max(0, qrCornerRadius - qrBorderWidth)}px`,
                     }}
                   >
-                    <QRCodeSVG
+                    <StyledQRCode
                       value="https://welcomelog.com/sample"
                       size={qrSize * 0.4}
-                      fgColor={qrColor}
-                      level={qrErrorLevel}
-                      style={{ borderRadius: `${qrCornerRadius}px` }}
-                      imageSettings={
-                        logoEnabled && logoImage
-                          ? {
-                              src: logoImage,
-                              height: logoSize * 0.4,
-                              width: logoSize * 0.4,
-                              excavate: true,
-                            }
-                          : undefined
-                      }
+                      qrStyle={qrStyle as "default" | "rounded" | "dots" | "smooth"}
+                      color={qrColor}
+                      bgColor="#ffffff"
+                      errorLevel={qrErrorLevel}
+                      logoImage={logoEnabled ? logoImage : null}
+                      logoSize={logoSize * 0.4}
                     />
                   </div>
                 </div>
