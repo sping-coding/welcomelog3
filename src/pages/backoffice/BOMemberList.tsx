@@ -942,9 +942,12 @@ const BOMemberList = () => {
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-4 border-t border-border">
+                <div className="flex justify-end gap-2 pt-4 border-t border-border">
                   <Button variant="outline" onClick={() => setWelcomeLogDetailOpen(false)}>
                     닫기
+                  </Button>
+                  <Button onClick={() => window.open(`/welcome-log/${selectedWelcomeLog.id}`, '_blank')}>
+                    웰컴록 보기
                   </Button>
                 </div>
               </div>
