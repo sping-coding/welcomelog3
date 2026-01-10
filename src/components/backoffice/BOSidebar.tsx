@@ -39,13 +39,6 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "웰컴록 관리",
-    icon: FileText,
-    children: [
-      { label: "웰컴록 현황", href: "/backoffice/welcomelogs" },
-    ],
-  },
-  {
     label: "구독/결제 관리",
     icon: CreditCard,
     children: [
