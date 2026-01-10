@@ -661,7 +661,7 @@ const WelcomeLogDetailPage = () => {
             </div>
             <Button 
               className="bg-primary text-primary-foreground hover:bg-primary/90"
-              onClick={() => navigate("/subscription")}
+              onClick={() => navigate("/payment-confirm?plan=standard&upgrade=true")}
             >
               <Crown className="w-4 h-4 mr-2" />
               업그레이드
@@ -969,7 +969,7 @@ const WelcomeLogDetailPage = () => {
                     </div>
                     <Button 
                       className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
-                      onClick={() => navigate("/subscription")}
+                      onClick={() => navigate("/payment-confirm?plan=standard&upgrade=true")}
                     >
                       <Crown className="w-4 h-4 mr-2" />
                       스탠다드로 업그레이드
@@ -2074,7 +2074,7 @@ const WelcomeLogDetailPage = () => {
             <AlertDialogAction
               onClick={() => {
                 setIsFreePlanAlertOpen(false);
-                navigate("/subscription");
+                navigate("/payment-confirm?plan=standard&upgrade=true");
               }}
               className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
