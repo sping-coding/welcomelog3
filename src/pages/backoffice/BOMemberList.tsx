@@ -110,7 +110,7 @@ interface WelcomeLog {
   id: number;
   name: string;
   eventDates: string[]; // 행사일 배열 (복수일 지원)
-  status: "진행예정" | "진행중" | "진행완료";
+  status: "진행예정" | "진행중" | "진행완료" | "삭제";
   visitors: number;
   guestbookCount: number;
   createdAt: string;
@@ -119,6 +119,10 @@ interface WelcomeLog {
   ownerEmail: string;
   ownerPhone: string;
   plan: "무료" | "스탠다드" | "프리미엄";
+  transferorId?: number; // 비회원에게 양도된 경우 양도자 ID
+  transferorName?: string; // 양도자명
+  transferorEmail?: string; // 양도자 이메일
+  transferorPhone?: string; // 양도자 연락처
 }
 
 interface Subscription {
@@ -152,6 +156,7 @@ const mockWelcomeLogs: WelcomeLog[] = [
   { id: 1, name: "김우진 ♥ 이수아 결혼식", eventDates: ["2025-12-28", "2025-12-29"], status: "진행예정", visitors: 234, guestbookCount: 156, createdAt: "2025-12-10", price: 29000, owner: "김우진", ownerEmail: "kim@naver.com", ownerPhone: "010-1234-5678", plan: "프리미엄" },
   { id: 2, name: "2025 신년 모임", eventDates: ["2025-01-01"], status: "진행중", visitors: 45, guestbookCount: 28, createdAt: "2025-12-15", price: 19000, owner: "이수진", ownerEmail: "lee@gmail.com", ownerPhone: "010-2345-6789", plan: "스탠다드" },
   { id: 3, name: "박서준 돌잔치", eventDates: ["2024-11-15"], status: "진행완료", visitors: 89, guestbookCount: 67, createdAt: "2024-11-01", price: 29000, owner: "박서현", ownerEmail: "park@daum.net", ownerPhone: "010-3456-7890", plan: "프리미엄" },
+  { id: 4, name: "이영희 생일파티", eventDates: ["2024-10-05"], status: "삭제", visitors: 30, guestbookCount: 20, createdAt: "2024-09-20", price: 0, owner: "", ownerEmail: "", ownerPhone: "", plan: "스탠다드", transferorId: 1, transferorName: "이성우", transferorEmail: "leesung@naver.com", transferorPhone: "01012345131" },
 ];
 
 const mockSubscription: Subscription = {
@@ -266,6 +271,13 @@ const BOMemberList = () => {
     toast({
       title: "환불 처리",
       description: `${welcomeLog.name} 웰컴록 환불이 요청되었습니다.`,
+    });
+  };
+
+  const handleRestore = (welcomeLog: WelcomeLog) => {
+    toast({
+      title: "복구 완료",
+      description: `${welcomeLog.name} 웰컴록이 복구되었습니다.`,
     });
   };
 
@@ -578,7 +590,7 @@ const BOMemberList = () => {
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">행사 시작일</th>
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">상태</th>
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">방문자</th>
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">생성일</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">생성일 또는 양수일</th>
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제금액</th>
                             <th className="text-center py-3 px-4 font-medium text-muted-foreground">관리</th>
                           </tr>
@@ -598,6 +610,8 @@ const BOMemberList = () => {
                                     ? "bg-green-100 text-green-700"
                                     : log.status === "진행예정"
                                     ? "bg-blue-100 text-blue-700"
+                                    : log.status === "삭제"
+                                    ? "bg-red-100 text-red-700"
                                     : "bg-muted text-muted-foreground"
                                 }`}>
                                   {log.status}
@@ -605,19 +619,36 @@ const BOMemberList = () => {
                               </td>
                               <td className="py-3 px-4">{log.visitors}명</td>
                               <td className="py-3 px-4 text-muted-foreground">{log.createdAt}</td>
-                              <td className="py-3 px-4">₩{log.price.toLocaleString()}</td>
+                              <td className="py-3 px-4">
+                                {selectedMember?.memberType === "비회원" ? "-" : `₩${log.price.toLocaleString()}`}
+                              </td>
                               <td className="py-3 px-4 text-center">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleRefund(log);
-                                  }}
-                                  className="text-red-600 hover:text-red-700"
-                                >
-                                  환불
-                                </Button>
+                                <div className="flex gap-1 justify-center">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleRefund(log);
+                                    }}
+                                    className="text-red-600 hover:text-red-700"
+                                  >
+                                    환불
+                                  </Button>
+                                  {log.status === "삭제" && (
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRestore(log);
+                                      }}
+                                      className="text-blue-600 hover:text-blue-700"
+                                    >
+                                      복구
+                                    </Button>
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           ))}
@@ -853,27 +884,60 @@ const BOMemberList = () => {
                         </div>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">생성일</span>
+                        <span className="text-muted-foreground">생성일 또는 양수일</span>
                         <span>{selectedWelcomeLog.createdAt}</span>
                       </div>
                     </div>
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-4">소유자 정보</h3>
-                    <div className="space-y-3 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">이름</span>
-                        <span className="font-medium">{selectedWelcomeLog.owner}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">이메일</span>
-                        <span>{selectedWelcomeLog.ownerEmail}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">연락처</span>
-                        <span>{selectedWelcomeLog.ownerPhone}</span>
-                      </div>
-                    </div>
+                    {selectedMember?.memberType === "비회원" && selectedWelcomeLog.transferorId ? (
+                      <>
+                        <h3 className="font-semibold mb-4">양도자 정보</h3>
+                        <div className="space-y-3 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">이름</span>
+                            <span 
+                              className="font-medium text-primary cursor-pointer hover:underline"
+                              onClick={() => {
+                                const transferor = mockMembers.find(m => m.id === selectedWelcomeLog.transferorId);
+                                if (transferor) {
+                                  setWelcomeLogDetailOpen(false);
+                                  setSelectedMember(transferor);
+                                }
+                              }}
+                            >
+                              {selectedWelcomeLog.transferorName || "-"}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">이메일</span>
+                            <span>{selectedWelcomeLog.transferorEmail || "-"}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">연락처</span>
+                            <span>{selectedWelcomeLog.transferorPhone || "-"}</span>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="font-semibold mb-4">소유자 정보</h3>
+                        <div className="space-y-3 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">이름</span>
+                            <span className="font-medium">{selectedWelcomeLog.owner}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">이메일</span>
+                            <span>{selectedWelcomeLog.ownerEmail}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">연락처</span>
+                            <span>{selectedWelcomeLog.ownerPhone}</span>
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
