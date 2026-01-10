@@ -96,7 +96,7 @@ interface Member {
   id: number;
   name: string;
   email: string;
-  memberType: "개인" | "기업";
+  memberType: "개인" | "기업" | "비회원";
   subscriptionStatus: "일반" | "구독";
   subscriptionPlan: "없음" | "라이트" | "프리미엄";
   status: "활성" | "휴면" | "탈퇴";
@@ -185,7 +185,8 @@ const BOMemberList = () => {
     const matchesSearch =
       searchQuery === "" ||
       (searchType === "name" && member.name.includes(searchQuery)) ||
-      (searchType === "email" && member.email.includes(searchQuery));
+      (searchType === "email" && member.email.includes(searchQuery)) ||
+      (searchType === "phone" && member.phone.includes(searchQuery));
     const matchesMemberType =
       memberTypeFilter === "all" || member.memberType === memberTypeFilter;
 
@@ -272,6 +273,7 @@ const BOMemberList = () => {
                   <SelectItem value="all">전체</SelectItem>
                   <SelectItem value="개인">개인</SelectItem>
                   <SelectItem value="기업">기업</SelectItem>
+                  <SelectItem value="비회원">비회원</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -325,6 +327,7 @@ const BOMemberList = () => {
                   <SelectContent className="bg-popover">
                     <SelectItem value="name">이름</SelectItem>
                     <SelectItem value="email">이메일</SelectItem>
+                    <SelectItem value="phone">연락처</SelectItem>
                   </SelectContent>
                 </Select>
                 <div className="flex-1 relative">
@@ -373,7 +376,7 @@ const BOMemberList = () => {
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원상태</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">연락처</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">웰컴록 수</th>
-                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">가입일</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">가입일 또는 양수일</th>
                   <th className="text-center py-3 px-4 font-medium text-muted-foreground">상세</th>
                 </tr>
               </thead>
@@ -422,7 +425,7 @@ const BOMemberList = () => {
                         {member.status}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-muted-foreground">{member.phone}</td>
+                    <td className="py-3 px-4 text-muted-foreground">{member.memberType === "비회원" ? "-" : member.phone}</td>
                     <td className="py-3 px-4">{member.welcomeLogCount}</td>
                     <td className="py-3 px-4 text-muted-foreground">{member.joinDate}</td>
                     <td className="py-3 px-4 text-center">
