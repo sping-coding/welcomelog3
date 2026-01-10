@@ -139,6 +139,7 @@ const mockMembers: Member[] = [
   { id: 3, name: "백승훈", email: "baeksh@daum.net", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "라이트", status: "활성", phone: "01098763456", joinDate: "2025-12-02 12:35", welcomeLogCount: 5 },
   { id: 4, name: "웨딩마스터", email: "info@weddingmaster.kr", memberType: "기업", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "휴면", phone: "0313334567", joinDate: "2025-11-28 11:20", welcomeLogCount: 0 },
   { id: 5, name: "백민지", email: "baekmj@gmail.com", memberType: "개인", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "활성", phone: "01055675678", joinDate: "2025-12-01 15:55", welcomeLogCount: 1 },
+  { id: 6, name: "김양수", email: "yangsu.kim@example.com", memberType: "비회원", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "활성", phone: "", joinDate: "2025-12-15 10:30", welcomeLogCount: 1 },
 ];
 
 const mockWelcomeLogs: WelcomeLog[] = [
