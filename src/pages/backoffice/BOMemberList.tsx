@@ -153,8 +153,8 @@ const mockMembers: Member[] = [
 ];
 
 const mockWelcomeLogs: WelcomeLog[] = [
-  { id: 1, name: "김우진 ♥ 이수아 결혼식", eventDates: ["2025-12-28", "2025-12-29"], status: "진행예정", visitors: 234, guestbookCount: 156, createdAt: "2025-12-10", price: 29000, owner: "김우진", ownerEmail: "kim@naver.com", ownerPhone: "010-1234-5678", plan: "프리미엄" },
-  { id: 2, name: "2025 신년 모임", eventDates: ["2025-01-01"], status: "진행중", visitors: 45, guestbookCount: 28, createdAt: "2025-12-15", price: 19000, owner: "이수진", ownerEmail: "lee@gmail.com", ownerPhone: "010-2345-6789", plan: "스탠다드" },
+  { id: 1, name: "김우진 ♥ 이수아 결혼식", eventDates: ["2025-12-28", "2025-12-29"], status: "진행예정", visitors: 234, guestbookCount: 156, createdAt: "2025-12-10", price: 29000, owner: "김우진", ownerEmail: "kim@naver.com", ownerPhone: "010-1234-5678", plan: "프리미엄", transferorId: 1, transferorName: "이성우", transferorEmail: "leesung@naver.com", transferorPhone: "01012345131" },
+  { id: 2, name: "2025 신년 모임", eventDates: ["2025-01-01"], status: "진행중", visitors: 45, guestbookCount: 28, createdAt: "2025-12-15", price: 19000, owner: "이수진", ownerEmail: "lee@gmail.com", ownerPhone: "010-2345-6789", plan: "스탠다드", transferorId: 1, transferorName: "이성우", transferorEmail: "leesung@naver.com", transferorPhone: "01012345131" },
   { id: 3, name: "박서준 돌잔치", eventDates: ["2024-11-15"], status: "진행완료", visitors: 89, guestbookCount: 67, createdAt: "2024-11-01", price: 29000, owner: "박서현", ownerEmail: "park@daum.net", ownerPhone: "010-3456-7890", plan: "프리미엄" },
   { id: 4, name: "이영희 생일파티", eventDates: ["2024-10-05"], status: "삭제", visitors: 30, guestbookCount: 20, createdAt: "2024-09-20", price: 0, owner: "", ownerEmail: "", ownerPhone: "", plan: "스탠다드", transferorId: 1, transferorName: "이성우", transferorEmail: "leesung@naver.com", transferorPhone: "01012345131" },
 ];
@@ -890,7 +890,7 @@ const BOMemberList = () => {
                     </div>
                   </div>
                   <div>
-                    {selectedMember?.memberType === "비회원" && selectedWelcomeLog.transferorId ? (
+                    {selectedMember?.memberType === "비회원" ? (
                       <>
                         <h3 className="font-semibold mb-4">양도자 정보</h3>
                         <div className="space-y-3 text-sm">
