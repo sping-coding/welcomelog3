@@ -109,11 +109,16 @@ interface Member {
 interface WelcomeLog {
   id: number;
   name: string;
-  eventDate: string;
-  status: "활성" | "종료" | "임시저장";
+  eventDates: string[]; // 행사일 배열 (복수일 지원)
+  status: "진행예정" | "진행중" | "진행완료";
   visitors: number;
+  guestbookCount: number;
   createdAt: string;
   price: number;
+  owner: string;
+  ownerEmail: string;
+  ownerPhone: string;
+  plan: "무료" | "스탠다드" | "프리미엄";
 }
 
 interface Subscription {
@@ -144,9 +149,9 @@ const mockMembers: Member[] = [
 ];
 
 const mockWelcomeLogs: WelcomeLog[] = [
-  { id: 1, name: "김우진 ♥ 이수아 결혼식", eventDate: "2025-12-28", status: "활성", visitors: 234, createdAt: "2025-12-10", price: 29000 },
-  { id: 2, name: "2025 신년 모임", eventDate: "2025-01-01", status: "활성", visitors: 45, createdAt: "2025-12-15", price: 19000 },
-  { id: 3, name: "박서준 돌잔치", eventDate: "2024-11-15", status: "종료", visitors: 89, createdAt: "2024-11-01", price: 29000 },
+  { id: 1, name: "김우진 ♥ 이수아 결혼식", eventDates: ["2025-12-28", "2025-12-29"], status: "진행예정", visitors: 234, guestbookCount: 156, createdAt: "2025-12-10", price: 29000, owner: "김우진", ownerEmail: "kim@naver.com", ownerPhone: "010-1234-5678", plan: "프리미엄" },
+  { id: 2, name: "2025 신년 모임", eventDates: ["2025-01-01"], status: "진행중", visitors: 45, guestbookCount: 28, createdAt: "2025-12-15", price: 19000, owner: "이수진", ownerEmail: "lee@gmail.com", ownerPhone: "010-2345-6789", plan: "스탠다드" },
+  { id: 3, name: "박서준 돌잔치", eventDates: ["2024-11-15"], status: "진행완료", visitors: 89, guestbookCount: 67, createdAt: "2024-11-01", price: 29000, owner: "박서현", ownerEmail: "park@daum.net", ownerPhone: "010-3456-7890", plan: "프리미엄" },
 ];
 
 const mockSubscription: Subscription = {
@@ -182,6 +187,13 @@ const BOMemberList = () => {
   const [proxyLoginOpen, setProxyLoginOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [welcomeLogDetailOpen, setWelcomeLogDetailOpen] = useState(false);
+  const [selectedWelcomeLog, setSelectedWelcomeLog] = useState<WelcomeLog | null>(null);
+
+  const handleViewWelcomeLogDetail = (log: WelcomeLog) => {
+    setSelectedWelcomeLog(log);
+    setWelcomeLogDetailOpen(true);
+  };
 
   const filteredMembers = mockMembers.filter((member) => {
     const matchesSearch =
@@ -563,7 +575,7 @@ const BOMemberList = () => {
                         <thead className="bg-muted/50">
                           <tr className="border-b border-border">
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">웰컴록명</th>
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">행사일</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">행사 시작일</th>
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">상태</th>
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">방문자</th>
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">생성일</th>
@@ -573,16 +585,20 @@ const BOMemberList = () => {
                         </thead>
                         <tbody>
                           {mockWelcomeLogs.map((log) => (
-                            <tr key={log.id} className="border-b border-border/50 hover:bg-muted/30">
+                            <tr 
+                              key={log.id} 
+                              className="border-b border-border/50 hover:bg-muted/30 cursor-pointer"
+                              onClick={() => handleViewWelcomeLogDetail(log)}
+                            >
                               <td className="py-3 px-4 font-medium">{log.name}</td>
-                              <td className="py-3 px-4 text-muted-foreground">{log.eventDate}</td>
+                              <td className="py-3 px-4 text-muted-foreground">{log.eventDates[0]}</td>
                               <td className="py-3 px-4">
                                 <span className={`px-2 py-0.5 rounded text-xs ${
-                                  log.status === "활성"
+                                  log.status === "진행중"
                                     ? "bg-green-100 text-green-700"
-                                    : log.status === "종료"
-                                    ? "bg-muted text-muted-foreground"
-                                    : "bg-yellow-100 text-yellow-700"
+                                    : log.status === "진행예정"
+                                    ? "bg-blue-100 text-blue-700"
+                                    : "bg-muted text-muted-foreground"
                                 }`}>
                                   {log.status}
                                 </span>
@@ -594,7 +610,10 @@ const BOMemberList = () => {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => handleRefund(log)}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleRefund(log);
+                                  }}
                                   className="text-red-600 hover:text-red-700"
                                 >
                                   환불
@@ -779,6 +798,94 @@ const BOMemberList = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* WelcomeLog Detail Modal */}
+        <Dialog open={welcomeLogDetailOpen} onOpenChange={setWelcomeLogDetailOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader className="border-b border-border pb-4">
+              <div className="flex items-center gap-4">
+                <DialogTitle className="text-lg">웰컴록 상세</DialogTitle>
+                {selectedWelcomeLog && (
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2 py-0.5 rounded text-xs ${
+                      selectedWelcomeLog.plan === "프리미엄"
+                        ? "bg-purple-100 text-purple-700"
+                        : selectedWelcomeLog.plan === "스탠다드"
+                        ? "bg-blue-100 text-blue-700"
+                        : "bg-muted text-muted-foreground"
+                    }`}>
+                      {selectedWelcomeLog.plan}
+                    </span>
+                    <span className={`px-2 py-0.5 rounded text-xs ${
+                      selectedWelcomeLog.status === "진행중"
+                        ? "bg-green-100 text-green-700"
+                        : selectedWelcomeLog.status === "진행예정"
+                        ? "bg-blue-100 text-blue-700"
+                        : "bg-muted text-muted-foreground"
+                    }`}>
+                      {selectedWelcomeLog.status}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </DialogHeader>
+
+            {selectedWelcomeLog && (
+              <div className="mt-4 space-y-6">
+                <div className="grid grid-cols-2 gap-6">
+                  <div>
+                    <h3 className="font-semibold mb-4">웰컴록 정보</h3>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">행사명</span>
+                        <span className="font-medium">{selectedWelcomeLog.name}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">행사 일수</span>
+                        <span>{selectedWelcomeLog.eventDates.length}일</span>
+                      </div>
+                      <div className="flex justify-between items-start">
+                        <span className="text-muted-foreground">행사일</span>
+                        <div className="text-right">
+                          {selectedWelcomeLog.eventDates.map((date, index) => (
+                            <div key={index}>{date}</div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">생성일</span>
+                        <span>{selectedWelcomeLog.createdAt}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-4">소유자 정보</h3>
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">이름</span>
+                        <span className="font-medium">{selectedWelcomeLog.owner}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">이메일</span>
+                        <span>{selectedWelcomeLog.ownerEmail}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">연락처</span>
+                        <span>{selectedWelcomeLog.ownerPhone}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-4 border-t border-border">
+                  <Button variant="outline" onClick={() => setWelcomeLogDetailOpen(false)}>
+                    닫기
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </BOLayout>
   );
