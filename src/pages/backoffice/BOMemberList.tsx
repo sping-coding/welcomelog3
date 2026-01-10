@@ -903,6 +903,7 @@ const BOMemberList = () => {
                                 if (transferor) {
                                   setWelcomeLogDetailOpen(false);
                                   setSelectedMember(transferor);
+                                  setDetailModalOpen(true);
                                 }
                               }}
                             >
