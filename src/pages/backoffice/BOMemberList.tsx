@@ -103,6 +103,7 @@ interface Member {
   phone: string;
   joinDate: string;
   welcomeLogCount: number;
+  transferorId?: number; // 비회원일 경우 양도자 ID
 }
 
 interface WelcomeLog {
@@ -139,7 +140,7 @@ const mockMembers: Member[] = [
   { id: 3, name: "백승훈", email: "baeksh@daum.net", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "라이트", status: "활성", phone: "01098763456", joinDate: "2025-12-02 12:35", welcomeLogCount: 5 },
   { id: 4, name: "웨딩마스터", email: "info@weddingmaster.kr", memberType: "기업", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "휴면", phone: "0313334567", joinDate: "2025-11-28 11:20", welcomeLogCount: 0 },
   { id: 5, name: "백민지", email: "baekmj@gmail.com", memberType: "개인", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "활성", phone: "01055675678", joinDate: "2025-12-01 15:55", welcomeLogCount: 1 },
-  { id: 6, name: "김양수", email: "yangsu.kim@example.com", memberType: "비회원", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "활성", phone: "", joinDate: "2025-12-15 10:30", welcomeLogCount: 1 },
+  { id: 6, name: "김양수", email: "yangsu.kim@example.com", memberType: "비회원", subscriptionStatus: "일반", subscriptionPlan: "없음", status: "활성", phone: "", joinDate: "2025-12-15 10:30", welcomeLogCount: 1, transferorId: 1 },
 ];
 
 const mockWelcomeLogs: WelcomeLog[] = [
@@ -503,9 +504,25 @@ const BOMemberList = () => {
                         <p className="font-medium">{selectedMember.phone}</p>
                       </div>
                       <div>
-                        <p className="text-muted-foreground mb-1">가입일</p>
+                        <p className="text-muted-foreground mb-1">가입일 또는 양수일</p>
                         <p className="font-medium">{selectedMember.joinDate}</p>
                       </div>
+                      {selectedMember.memberType === "비회원" && selectedMember.transferorId && (
+                        <div>
+                          <p className="text-muted-foreground mb-1">양도자명</p>
+                          <p 
+                            className="font-medium text-primary cursor-pointer hover:underline"
+                            onClick={() => {
+                              const transferor = mockMembers.find(m => m.id === selectedMember.transferorId);
+                              if (transferor) {
+                                setSelectedMember(transferor);
+                              }
+                            }}
+                          >
+                            {mockMembers.find(m => m.id === selectedMember.transferorId)?.name || "-"}
+                          </p>
+                        </div>
+                      )}
                       <div>
                         <p className="text-muted-foreground mb-1">구독 여부</p>
                         <p className="font-medium">{selectedMember.subscriptionStatus}</p>
