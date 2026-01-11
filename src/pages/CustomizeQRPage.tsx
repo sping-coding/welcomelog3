@@ -86,18 +86,6 @@ const QR_STYLE_OPTIONS = [
   { id: "dots", label: "원형", description: "도트가 원형인 스타일" },
 ];
 
-/**
- * QR 코드 테두리 모양 옵션
- * - 각 모양은 고유한 ID, 레이블, 아이콘을 가짐
- */
-const QR_BORDER_SHAPE_OPTIONS = [
-  { id: "square", label: "사각형", icon: "□" },
-  { id: "rounded", label: "둥근 사각형", icon: "▢" },
-  { id: "circle", label: "원형", icon: "○" },
-  { id: "heart", label: "하트", icon: "♥" },
-  { id: "house", label: "집 모양", icon: "⌂" },
-];
-
 const HORIZONTAL_POSITIONS = [
   { value: "left", label: "왼쪽", position: 0 },
   { value: "center", label: "가운데", position: 50 },
@@ -149,7 +137,6 @@ const CustomizeQRPage = () => {
   const [qrBorderWidth, setQrBorderWidth] = useState(2); // 테두리 두께 (px 단위)
   const [qrBorderColor, setQrBorderColor] = useState("#000000"); // 테두리 색상
   const [qrStyle, setQrStyle] = useState("default"); // QR 코드 스타일 (default, rounded, dots, smooth)
-  const [qrBorderShape, setQrBorderShape] = useState("square"); // QR 코드 테두리 모양
   const [logoEnabled, setLogoEnabled] = useState(false); // 로고 삽입 활성화 여부
   const [logoImage, setLogoImage] = useState<string | null>(null);
   const [logoSize, setLogoSize] = useState(50);
@@ -225,7 +212,6 @@ const CustomizeQRPage = () => {
       setQrBorderEnabled(false);
       setQrBorderWidth(2);
       setQrBorderColor("#000000");
-      setQrBorderShape("square"); // 테두리 모양도 초기화
       setQrStyle("default"); // 스타일도 기본형으로 초기화
       setLogoEnabled(false);
       setLogoImage(null);
@@ -308,39 +294,6 @@ const CustomizeQRPage = () => {
       top: `${qrVerticalPosition}%`,
       transform: "translate(-50%, -50%)",
     };
-  };
-
-  /**
-   * 테두리 모양에 따른 CSS 스타일 반환
-   */
-  const getQRBorderStyle = (): React.CSSProperties => {
-    const baseSize = Math.min(qrSize, 200) + 16 + (qrBorderWidth * 2); // QR 크기 + 패딩 + 테두리
-    
-    switch (qrBorderShape) {
-      case "rounded":
-        return {
-          borderRadius: "20px",
-        };
-      case "circle":
-        return {
-          borderRadius: "50%",
-          width: `${baseSize}px`,
-          height: `${baseSize}px`,
-        };
-      case "heart":
-        return {
-          clipPath: "path('M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z')",
-          transform: "translate(-50%, -50%) scale(1.2)",
-        };
-      case "house":
-        return {
-          clipPath: "polygon(50% 0%, 100% 35%, 100% 100%, 0% 100%, 0% 35%)",
-        };
-      default: // square
-        return {
-          borderRadius: `${qrCornerRadius}px`,
-        };
-    }
   };
 
   // 위치 조절 슬라이더 렌더링
@@ -759,25 +712,6 @@ const CustomizeQRPage = () => {
                   
                   {qrBorderEnabled && !isFreePlan && (
                     <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
-                      {/* 테두리 모양 선택 */}
-                      <div className="space-y-2">
-                        <Label className="text-xs">테두리 모양</Label>
-                        <div className="grid grid-cols-5 gap-2">
-                          {QR_BORDER_SHAPE_OPTIONS.map((shape) => (
-                            <Button
-                              key={shape.id}
-                              type="button"
-                              variant={qrBorderShape === shape.id ? "default" : "outline"}
-                              size="sm"
-                              className="flex flex-col items-center justify-center h-14 p-1"
-                              onClick={() => setQrBorderShape(shape.id)}
-                            >
-                              <span className="text-lg">{shape.icon}</span>
-                              <span className="text-[10px] mt-0.5">{shape.label}</span>
-                            </Button>
-                          ))}
-                        </div>
-                      </div>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
                           <Label className="text-xs">테두리 두께</Label>
@@ -1066,22 +1000,15 @@ const CustomizeQRPage = () => {
                     ...getQRPositionStyle(),
                     padding: qrBorderEnabled ? `${qrBorderWidth}px` : 0,
                     backgroundColor: qrBorderEnabled ? qrBorderColor : "transparent",
-                    ...getQRBorderStyle(),
+                    borderRadius: `${qrCornerRadius}px`,
                   }}
                 >
                   <div 
                     style={{ 
                       backgroundColor: "#ffffff",
                       padding: "8px",
-                      borderRadius: qrBorderShape === "square" ? `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px` : 
-                                   qrBorderShape === "rounded" ? "16px" :
-                                   qrBorderShape === "circle" ? "50%" : "0px",
+                      borderRadius: `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px`,
                       overflow: "hidden",
-                      width: "100%",
-                      height: "100%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
                     }}
                   >
                     <StyledQRCode
