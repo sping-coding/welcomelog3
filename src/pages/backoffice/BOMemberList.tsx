@@ -808,23 +808,23 @@ const BOMemberList = () => {
                       </div>
                     </div>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                      <table className="w-full text-sm table-fixed">
                         <thead className="bg-muted/50">
                           <tr className="border-b border-border">
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제유형</th>
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">내용</th>
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제금액</th>
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">상태</th>
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제수단</th>
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제일시</th>
-                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">거래번호</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[80px]">결제유형</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[200px]">내용</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[100px]">결제금액</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[80px]">상태</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[140px]">결제수단</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[150px]">결제일시</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[180px]">거래번호</th>
                           </tr>
                         </thead>
                         <tbody>
                           {mockPayments.map((payment) => (
                             <tr key={payment.id} className="border-b border-border/50 hover:bg-muted/30">
                               <td className="py-3 px-4">
-                                <span className={`px-2 py-0.5 rounded text-xs ${
+                                <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
                                   payment.type === "웰컴록"
                                     ? "bg-purple-100 text-purple-700"
                                     : "bg-blue-100 text-blue-700"
@@ -832,10 +832,10 @@ const BOMemberList = () => {
                                   {payment.type}
                                 </span>
                               </td>
-                              <td className="py-3 px-4">{payment.description}</td>
-                              <td className="py-3 px-4 font-medium">₩{payment.amount.toLocaleString()}</td>
+                              <td className="py-3 px-4 truncate" title={payment.description}>{payment.description}</td>
+                              <td className="py-3 px-4 font-medium whitespace-nowrap">₩{payment.amount.toLocaleString()}</td>
                               <td className="py-3 px-4">
-                                <span className={`px-2 py-0.5 rounded text-xs ${
+                                <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
                                   payment.status === "결제완료"
                                     ? "bg-green-100 text-green-700"
                                     : payment.status === "환불완료"
@@ -845,9 +845,9 @@ const BOMemberList = () => {
                                   {payment.status}
                                 </span>
                               </td>
-                              <td className="py-3 px-4 text-muted-foreground">{payment.paymentMethod}</td>
-                              <td className="py-3 px-4 text-muted-foreground">{payment.paymentDate}</td>
-                              <td className="py-3 px-4 text-muted-foreground font-mono text-xs">{payment.transactionId}</td>
+                              <td className="py-3 px-4 text-muted-foreground truncate" title={payment.paymentMethod}>{payment.paymentMethod}</td>
+                              <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{payment.paymentDate}</td>
+                              <td className="py-3 px-4 text-muted-foreground font-mono text-xs truncate" title={payment.transactionId}>{payment.transactionId}</td>
                             </tr>
                           ))}
                         </tbody>
