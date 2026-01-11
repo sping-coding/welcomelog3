@@ -1006,7 +1006,7 @@ const CustomizeQRPage = () => {
                   <div 
                     style={{ 
                       backgroundColor: "#ffffff",
-                      padding: "8px",
+                      padding: "4px",
                       borderRadius: `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px`,
                       overflow: "hidden",
                     }}
