@@ -207,7 +207,7 @@ const mockTransferHistory: TransferHistory[] = [
 ];
 
 const activityTypes = [
-  "회원가입", "로그인", "결제", "구독", "정보 수정", "환불", "웰컴록 삭제", "권한 양도", "권한 양수"
+  "회원가입", "로그인", "결제", "구독", "정보 수정", "환불", "웰컴록 생성", "웰컴록 삭제", "권한 양도", "권한 양수"
 ];
 
 const mockActivities: Activity[] = [
@@ -261,19 +261,25 @@ const BOMemberList = () => {
   const [activityTypeFilter, setActivityTypeFilter] = useState("all");
   const [activityStartDate, setActivityStartDate] = useState<Date | undefined>(undefined);
   const [activityEndDate, setActivityEndDate] = useState<Date | undefined>(undefined);
+  const [activitySearchQuery, setActivitySearchQuery] = useState("");
 
   // 활동 기록 필터링
   const filteredActivities = useMemo(() => {
     return mockActivities.filter((activity) => {
       const matchesType = activityTypeFilter === "all" || activity.type === activityTypeFilter;
       
+      const matchesSearch = activitySearchQuery === "" || 
+        activity.description.toLowerCase().includes(activitySearchQuery.toLowerCase()) ||
+        activity.type.toLowerCase().includes(activitySearchQuery.toLowerCase()) ||
+        activity.ip.includes(activitySearchQuery);
+      
       const activityDate = new Date(activity.date.replace(" ", "T"));
       const matchesStartDate = !activityStartDate || activityDate >= activityStartDate;
       const matchesEndDate = !activityEndDate || activityDate <= new Date(activityEndDate.getTime() + 24 * 60 * 60 * 1000 - 1);
       
-      return matchesType && matchesStartDate && matchesEndDate;
+      return matchesType && matchesSearch && matchesStartDate && matchesEndDate;
     });
-  }, [activityTypeFilter, activityStartDate, activityEndDate]);
+  }, [activityTypeFilter, activitySearchQuery, activityStartDate, activityEndDate]);
 
   const handleViewWelcomeLogDetail = (log: WelcomeLog) => {
     setSelectedWelcomeLog(log);
@@ -1007,6 +1013,7 @@ const BOMemberList = () => {
                           setActivityTypeFilter("all");
                           setActivityStartDate(undefined);
                           setActivityEndDate(undefined);
+                          setActivitySearchQuery("");
                         }}
                         className="text-muted-foreground"
                       >
@@ -1017,7 +1024,19 @@ const BOMemberList = () => {
                     
                     {/* 활동 검색 필터 */}
                     <div className="flex flex-wrap gap-3 p-4 bg-muted/30 rounded-lg">
-                      <div className="flex-1 min-w-[150px]">
+                      <div className="flex-1 min-w-[200px]">
+                        <label className="text-xs text-muted-foreground mb-1 block">검색</label>
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input
+                            placeholder="활동 내용, IP 주소 검색..."
+                            value={activitySearchQuery}
+                            onChange={(e) => setActivitySearchQuery(e.target.value)}
+                            className="pl-9 bg-background"
+                          />
+                        </div>
+                      </div>
+                      <div className="min-w-[150px]">
                         <label className="text-xs text-muted-foreground mb-1 block">활동 유형</label>
                         <Select value={activityTypeFilter} onValueChange={setActivityTypeFilter}>
                           <SelectTrigger className="bg-background">
