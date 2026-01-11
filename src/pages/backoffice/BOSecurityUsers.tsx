@@ -50,7 +50,7 @@
  */
 
 import { useState } from "react";
-import { Search, Plus, Edit, Trash2 } from "lucide-react";
+import { Search, Plus, Edit, Trash2, Key } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -86,6 +86,7 @@ interface BOUser {
   accessibleMenus: string[];
   lastLogin: string;
   createdAt: string;
+  secondaryPin: string;
 }
 
 const allMenus = [
@@ -116,6 +117,7 @@ const mockUsers: BOUser[] = [
     accessibleMenus: ["dashboard", "members", "welcomelogs", "subscriptions", "contents", "support", "security"],
     lastLogin: "2025-12-21 09:30",
     createdAt: "2024-01-01",
+    secondaryPin: "0000",
   },
   {
     id: 2,
@@ -127,6 +129,7 @@ const mockUsers: BOUser[] = [
     accessibleMenus: ["dashboard", "members", "welcomelogs", "contents", "support"],
     lastLogin: "2025-12-20 14:22",
     createdAt: "2024-06-15",
+    secondaryPin: "0000",
   },
   {
     id: 3,
@@ -138,6 +141,7 @@ const mockUsers: BOUser[] = [
     accessibleMenus: ["dashboard", "support"],
     lastLogin: "2025-12-19 17:45",
     createdAt: "2024-09-01",
+    secondaryPin: "0000",
   },
 ];
 
@@ -153,6 +157,7 @@ const BOSecurityUsers = () => {
   const [formName, setFormName] = useState("");
   const [formEmail, setFormEmail] = useState("");
   const [formPassword, setFormPassword] = useState("");
+  const [formSecondaryPin, setFormSecondaryPin] = useState("");
   const [formRole, setFormRole] = useState("");
   const [formCanUnmask, setFormCanUnmask] = useState(false);
   const [formMenus, setFormMenus] = useState<string[]>([]);
@@ -169,6 +174,7 @@ const BOSecurityUsers = () => {
     setFormName("");
     setFormEmail("");
     setFormPassword("");
+    setFormSecondaryPin("");
     setFormRole("");
     setFormCanUnmask(false);
     setFormMenus([]);
@@ -184,6 +190,7 @@ const BOSecurityUsers = () => {
     setFormName(user.name);
     setFormEmail(user.email);
     setFormPassword("");
+    setFormSecondaryPin("");
     setFormRole(user.role);
     setFormCanUnmask(user.canUnmask);
     setFormMenus(user.accessibleMenus);
@@ -214,6 +221,10 @@ const BOSecurityUsers = () => {
   const isAllMenusSelected = formMenus.length === allMenus.length;
 
   const handleSubmitAdd = () => {
+    if (!formSecondaryPin || formSecondaryPin.length !== 4) {
+      toast({ title: "2차 비밀번호 4자리를 입력해주세요.", variant: "destructive" });
+      return;
+    }
     const newUser: BOUser = {
       id: users.length + 1,
       name: formName,
@@ -224,6 +235,7 @@ const BOSecurityUsers = () => {
       accessibleMenus: formMenus,
       lastLogin: "-",
       createdAt: new Date().toISOString().split("T")[0],
+      secondaryPin: formSecondaryPin,
     };
     setUsers([...users, newUser]);
     setIsAddDialogOpen(false);
@@ -242,6 +254,7 @@ const BOSecurityUsers = () => {
               role: formRole,
               canUnmask: formCanUnmask,
               accessibleMenus: formMenus,
+              ...(formSecondaryPin.length === 4 && { secondaryPin: formSecondaryPin }),
             }
           : u
       )
@@ -295,13 +308,30 @@ const BOSecurityUsers = () => {
         />
       </div>
       <div className="space-y-2">
-        <Label>비밀번호 {isEditDialogOpen && "(변경 시에만 입력)"}</Label>
+        <Label>1차 비밀번호 {isEditDialogOpen && "(변경 시에만 입력)"}</Label>
         <Input
           type="password"
           value={formPassword}
           onChange={(e) => setFormPassword(e.target.value)}
-          placeholder="비밀번호 입력"
+          placeholder="1차 비밀번호 입력"
         />
+      </div>
+      <div className="space-y-2">
+        <Label className="flex items-center gap-2">
+          <Key className="h-4 w-4" />
+          2차 비밀번호 (4자리 숫자) {isEditDialogOpen && "(변경 시에만 입력)"}
+        </Label>
+        <Input
+          type="password"
+          maxLength={4}
+          value={formSecondaryPin}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, '');
+            setFormSecondaryPin(value);
+          }}
+          placeholder="4자리 숫자 입력"
+        />
+        <p className="text-xs text-muted-foreground">백오피스 접근 시 필요한 2차 인증 비밀번호입니다.</p>
       </div>
       
       <div className="space-y-3 pt-4 border-t">
