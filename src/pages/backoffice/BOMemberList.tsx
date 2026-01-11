@@ -1104,9 +1104,9 @@ const BOMemberList = () => {
                       </div>
                     </div>
 
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto max-h-[300px] overflow-y-auto border border-border rounded-lg">
                       <table className="w-full text-sm">
-                        <thead className="bg-muted/50">
+                        <thead className="bg-muted/50 sticky top-0 z-10">
                           <tr className="border-b border-border">
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">유형</th>
                             <th className="text-left py-3 px-4 font-medium text-muted-foreground">내용</th>
@@ -1138,6 +1138,10 @@ const BOMemberList = () => {
                                       ? "bg-purple-100 text-purple-700"
                                       : activity.type === "권한 양수"
                                       ? "bg-violet-100 text-violet-700"
+                                      : activity.type === "구독 취소"
+                                      ? "bg-orange-100 text-orange-700"
+                                      : activity.type === "웰컴록 생성"
+                                      ? "bg-teal-100 text-teal-700"
                                       : "bg-muted text-muted-foreground"
                                   }`}>
                                     {activity.type}
