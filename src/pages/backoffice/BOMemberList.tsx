@@ -145,6 +145,17 @@ interface Activity {
   ip: string;
 }
 
+interface Payment {
+  id: number;
+  type: "웰컴록" | "구독";
+  description: string;
+  amount: number;
+  status: "결제완료" | "환불완료" | "환불진행중";
+  paymentMethod: string;
+  paymentDate: string;
+  transactionId: string;
+}
+
 const mockMembers: Member[] = [
   { id: 1, name: "이성우", email: "leesung@naver.com", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "01012345131", joinDate: "2025-12-11 13:07", welcomeLogCount: 3 },
   { id: 2, name: "(주)이벤트플래닝", email: "contact@eventplanning.co.kr", memberType: "기업", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "0215552345", joinDate: "2025-12-02 14:22", welcomeLogCount: 12 },
@@ -177,6 +188,14 @@ const mockActivities: Activity[] = [
   { id: 3, type: "결제", description: "프리미엄 요금제 결제 완료 (₩29,000)", date: "2025-12-18 10:15:33", ip: "192.168.1.100" },
   { id: 4, type: "정보 수정", description: "연락처 정보 수정", date: "2025-12-17 09:22:45", ip: "192.168.1.101" },
   { id: 5, type: "로그인", description: "모바일 앱 로그인", date: "2025-12-16 18:05:12", ip: "10.0.0.55" },
+];
+
+const mockPayments: Payment[] = [
+  { id: 1, type: "웰컴록", description: "김우진 ♥ 이수아 결혼식 - 프리미엄", amount: 29000, status: "결제완료", paymentMethod: "신용카드 (****-1234)", paymentDate: "2025-12-10 14:30:00", transactionId: "TXN20251210143000001" },
+  { id: 2, type: "구독", description: "프리미엄 요금제 월간 결제", amount: 29000, status: "결제완료", paymentMethod: "신용카드 (****-1234)", paymentDate: "2025-12-01 10:00:00", transactionId: "TXN20251201100000002" },
+  { id: 3, type: "웰컴록", description: "2025 신년 모임 - 스탠다드", amount: 19000, status: "결제완료", paymentMethod: "카카오페이", paymentDate: "2025-11-15 09:22:00", transactionId: "TXN20251115092200003" },
+  { id: 4, type: "구독", description: "프리미엄 요금제 월간 결제", amount: 29000, status: "결제완료", paymentMethod: "신용카드 (****-1234)", paymentDate: "2025-11-01 10:00:00", transactionId: "TXN20251101100000004" },
+  { id: 5, type: "웰컴록", description: "이영희 생일파티 - 스탠다드", amount: 19000, status: "환불완료", paymentMethod: "네이버페이", paymentDate: "2025-09-20 11:15:00", transactionId: "TXN20250920111500005" },
 ];
 
 const BOMemberList = () => {
@@ -547,10 +566,11 @@ const BOMemberList = () => {
 
             {selectedMember && (
               <Tabs defaultValue="basic" className="mt-4">
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-5">
                   <TabsTrigger value="basic">기본정보</TabsTrigger>
                   <TabsTrigger value="welcomelogs">웰컴록</TabsTrigger>
                   <TabsTrigger value="subscription">구독정보</TabsTrigger>
+                  <TabsTrigger value="payments">결제내역</TabsTrigger>
                   <TabsTrigger value="activity">활동기록</TabsTrigger>
                 </TabsList>
 
@@ -776,6 +796,63 @@ const BOMemberList = () => {
                         <p>현재 구독 중인 요금제가 없습니다.</p>
                       </Card>
                     )}
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="payments" className="mt-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold">결제 내역 ({mockPayments.length}건)</h3>
+                      <div className="text-sm text-muted-foreground">
+                        총 결제 금액: <span className="font-semibold text-foreground">₩{mockPayments.filter(p => p.status === "결제완료").reduce((sum, p) => sum + p.amount, 0).toLocaleString()}</span>
+                      </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead className="bg-muted/50">
+                          <tr className="border-b border-border">
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제유형</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">내용</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제금액</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">상태</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제수단</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">결제일시</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground">거래번호</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {mockPayments.map((payment) => (
+                            <tr key={payment.id} className="border-b border-border/50 hover:bg-muted/30">
+                              <td className="py-3 px-4">
+                                <span className={`px-2 py-0.5 rounded text-xs ${
+                                  payment.type === "웰컴록"
+                                    ? "bg-purple-100 text-purple-700"
+                                    : "bg-blue-100 text-blue-700"
+                                }`}>
+                                  {payment.type}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4">{payment.description}</td>
+                              <td className="py-3 px-4 font-medium">₩{payment.amount.toLocaleString()}</td>
+                              <td className="py-3 px-4">
+                                <span className={`px-2 py-0.5 rounded text-xs ${
+                                  payment.status === "결제완료"
+                                    ? "bg-green-100 text-green-700"
+                                    : payment.status === "환불완료"
+                                    ? "bg-red-100 text-red-700"
+                                    : "bg-orange-100 text-orange-700"
+                                }`}>
+                                  {payment.status}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-muted-foreground">{payment.paymentMethod}</td>
+                              <td className="py-3 px-4 text-muted-foreground">{payment.paymentDate}</td>
+                              <td className="py-3 px-4 text-muted-foreground font-mono text-xs">{payment.transactionId}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </TabsContent>
 
