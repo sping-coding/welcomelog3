@@ -60,8 +60,10 @@
  */
 
 import { useState } from "react";
-import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn, UserX } from "lucide-react";
+import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn, UserX, CreditCard } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -194,6 +196,10 @@ const BOMemberList = () => {
   const [newPassword, setNewPassword] = useState("");
   const [welcomeLogDetailOpen, setWelcomeLogDetailOpen] = useState(false);
   const [selectedWelcomeLog, setSelectedWelcomeLog] = useState<WelcomeLog | null>(null);
+  const [planChangeOpen, setPlanChangeOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<string>("");
+  const [cancelSubscriptionOpen, setCancelSubscriptionOpen] = useState(false);
+  const [subscriptionData, setSubscriptionData] = useState(mockSubscription);
 
   const handleViewWelcomeLogDetail = (log: WelcomeLog) => {
     setSelectedWelcomeLog(log);
@@ -278,6 +284,30 @@ const BOMemberList = () => {
     toast({
       title: "복구 완료",
       description: `${welcomeLog.name} 웰컴록이 복구되었습니다.`,
+    });
+  };
+
+  const handleOpenPlanChange = () => {
+    setSelectedPlan(mockSubscription.plan === "프리미엄" ? "프리미엄" : "라이트");
+    setPlanChangeOpen(true);
+  };
+
+  const handlePlanChange = () => {
+    if (selectedPlan && selectedPlan !== mockSubscription.plan) {
+      toast({
+        title: "요금제 변경 완료",
+        description: `요금제가 ${selectedPlan}으로 변경되었습니다.`,
+      });
+    }
+    setPlanChangeOpen(false);
+  };
+
+  const handleCancelSubscription = () => {
+    setSubscriptionData(prev => ({ ...prev, status: "해지예정" }));
+    setCancelSubscriptionOpen(false);
+    toast({
+      title: "구독 해지 완료",
+      description: `구독이 해지되었습니다. ${subscriptionData.endDate}까지 이용이 가능합니다.`,
     });
   };
 
@@ -698,9 +728,27 @@ const BOMemberList = () => {
                           </div>
                         </div>
                         <div className="mt-6 pt-4 border-t border-border flex gap-2">
-                          <Button variant="outline" size="sm">요금제 변경</Button>
-                          <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">구독 해지</Button>
+                          <Button variant="outline" size="sm" onClick={handleOpenPlanChange} className="gap-2">
+                            <CreditCard className="h-4 w-4" />
+                            요금제 변경
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="text-red-600 hover:text-red-700"
+                            onClick={() => setCancelSubscriptionOpen(true)}
+                            disabled={subscriptionData.status === "해지예정"}
+                          >
+                            {subscriptionData.status === "해지예정" ? "해지 예정" : "구독 해지"}
+                          </Button>
                         </div>
+                        {subscriptionData.status === "해지예정" && (
+                          <div className="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-md">
+                            <p className="text-sm text-orange-700">
+                              ⚠️ 이 회원은 구독 해지가 예정되어 있습니다. <strong>{subscriptionData.endDate}</strong>까지 구독 혜택이 적용되며, 이후에는 구독 혜택이 적용되지 않습니다.
+                            </p>
+                          </div>
+                        )}
                       </Card>
                     ) : (
                       <Card className="p-6 text-center text-muted-foreground">
@@ -954,6 +1002,67 @@ const BOMemberList = () => {
             )}
           </DialogContent>
         </Dialog>
+
+        {/* Plan Change Modal */}
+        <Dialog open={planChangeOpen} onOpenChange={setPlanChangeOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>요금제 변경</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6 py-4">
+              <p className="text-sm text-muted-foreground">
+                변경할 요금제를 선택해주세요.
+              </p>
+              <RadioGroup value={selectedPlan} onValueChange={setSelectedPlan} className="space-y-4">
+                <div className="flex items-center space-x-3 p-4 border border-border rounded-lg hover:bg-muted/50 cursor-pointer">
+                  <RadioGroupItem value="프리미엄" id="premium" />
+                  <Label htmlFor="premium" className="flex-1 cursor-pointer">
+                    <div className="font-semibold">프리미엄 요금제</div>
+                    <div className="text-sm text-muted-foreground">₩29,000/월 - 모든 기능 이용 가능</div>
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-3 p-4 border border-border rounded-lg hover:bg-muted/50 cursor-pointer">
+                  <RadioGroupItem value="라이트" id="lite" />
+                  <Label htmlFor="lite" className="flex-1 cursor-pointer">
+                    <div className="font-semibold">라이트 요금제</div>
+                    <div className="text-sm text-muted-foreground">₩9,900/월 - 기본 기능 이용 가능</div>
+                  </Label>
+                </div>
+              </RadioGroup>
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setPlanChangeOpen(false)}>
+                  취소
+                </Button>
+                <Button onClick={handlePlanChange}>
+                  요금제 변경
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Cancel Subscription Alert Dialog */}
+        <AlertDialog open={cancelSubscriptionOpen} onOpenChange={setCancelSubscriptionOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>구독을 해지하시겠습니까?</AlertDialogTitle>
+              <AlertDialogDescription className="space-y-2">
+                <p>
+                  구독을 해지하시면 <strong>{subscriptionData.endDate}</strong>까지 구독 혜택을 이용하실 수 있습니다.
+                </p>
+                <p>
+                  구독 종료일 이후에는 구독 혜택이 적용되지 않으며, 다시 구독하시려면 새로운 결제가 필요합니다.
+                </p>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction onClick={handleCancelSubscription} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                구독 해지
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </BOLayout>
   );
