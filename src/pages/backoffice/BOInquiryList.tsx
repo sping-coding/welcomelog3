@@ -74,13 +74,15 @@ interface Inquiry {
   createdAt: string;
   answer?: string;
   answeredAt?: string;
+  answererName?: string;
+  answererEmail?: string;
 }
 
 const mockInquiries: Inquiry[] = [
   { id: 1, memberName: "김*우", email: "kim****@naver.com", subject: "결제 오류 문의", content: "결제 시 오류가 발생합니다. 확인 부탁드립니다.", status: "대기", createdAt: "2025-12-19 14:30" },
   { id: 2, memberName: "이*진", email: "lee****@gmail.com", subject: "구독 취소 방법", content: "구독을 취소하고 싶은데 어떻게 해야 하나요?", status: "대기", createdAt: "2025-12-19 11:20" },
-  { id: 3, memberName: "박*현", email: "park****@daum.net", subject: "방명록 삭제 요청", content: "악성 방명록이 있어서 삭제 요청드립니다.", status: "답변완료", createdAt: "2025-12-18 16:45", answer: "해당 방명록을 확인하여 삭제 처리하였습니다.", answeredAt: "2025-12-18 17:30" },
-  { id: 4, memberName: "최*영", email: "choi****@naver.com", subject: "QR코드 인쇄 문의", content: "QR코드를 인쇄하려고 하는데 해상도가 낮아요.", status: "답변완료", createdAt: "2025-12-17 09:15", answer: "고해상도 QR코드 다운로드 기능을 안내드렸습니다.", answeredAt: "2025-12-17 10:00" },
+  { id: 3, memberName: "박*현", email: "park****@daum.net", subject: "방명록 삭제 요청", content: "악성 방명록이 있어서 삭제 요청드립니다.", status: "답변완료", createdAt: "2025-12-18 16:45", answer: "해당 방명록을 확인하여 삭제 처리하였습니다.", answeredAt: "2025-12-18 17:30", answererName: "관리자", answererEmail: "admin@welcomelog.com" },
+  { id: 4, memberName: "최*영", email: "choi****@naver.com", subject: "QR코드 인쇄 문의", content: "QR코드를 인쇄하려고 하는데 해상도가 낮아요.", status: "답변완료", createdAt: "2025-12-17 09:15", answer: "고해상도 QR코드 다운로드 기능을 안내드렸습니다.", answeredAt: "2025-12-17 10:00", answererName: "홍길동", answererEmail: "hong@welcomelog.com" },
 ];
 
 const BOInquiryList = () => {
@@ -119,6 +121,8 @@ const BOInquiryList = () => {
                 status: "답변완료" as const,
                 answer: answerText,
                 answeredAt: new Date().toLocaleString("ko-KR"),
+                answererName: "관리자",
+                answererEmail: "admin@welcomelog.com",
               }
             : inq
         )
@@ -189,6 +193,7 @@ const BOInquiryList = () => {
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">이메일</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">제목</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">문의일시</th>
+                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">답변자</th>
                   <th className="text-center py-3 px-4 font-medium text-muted-foreground">답변</th>
                 </tr>
               </thead>
@@ -209,6 +214,13 @@ const BOInquiryList = () => {
                     <td className="py-3 px-4 text-muted-foreground">{inquiry.email}</td>
                     <td className="py-3 px-4 max-w-[250px] truncate">{inquiry.subject}</td>
                     <td className="py-3 px-4 text-muted-foreground">{inquiry.createdAt}</td>
+                    <td className="py-3 px-4 text-muted-foreground">
+                      {inquiry.answererName ? (
+                        <span>{inquiry.answererName} ({inquiry.answererEmail})</span>
+                      ) : (
+                        <span className="text-muted-foreground/50">-</span>
+                      )}
+                    </td>
                     <td className="py-3 px-4 text-center">
                       <Button
                         variant={inquiry.status === "대기" ? "default" : "outline"}
@@ -286,9 +298,12 @@ const BOInquiryList = () => {
                   {selectedInquiry.status === "답변완료" ? (
                     <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
                       <p className="whitespace-pre-wrap">{selectedInquiry.answer}</p>
-                      <p className="text-xs text-muted-foreground mt-2">
-                        답변일시: {selectedInquiry.answeredAt}
-                      </p>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground mt-2">
+                        <span>답변일시: {selectedInquiry.answeredAt}</span>
+                        {selectedInquiry.answererName && (
+                          <span>답변자: {selectedInquiry.answererName} ({selectedInquiry.answererEmail})</span>
+                        )}
+                      </div>
                     </div>
                   ) : (
                     <Textarea
