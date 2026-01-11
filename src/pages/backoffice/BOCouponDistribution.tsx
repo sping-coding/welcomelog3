@@ -85,9 +85,9 @@ interface Coupon {
 
 interface Member {
   id: number;
-  memberNo: string;
   name: string;
   email: string;
+  phone: string;
   memberType: "개인" | "기업";
   status: "활성" | "휴면" | "탈퇴";
 }
@@ -109,11 +109,11 @@ const mockCoupons: Coupon[] = [
 ];
 
 const mockMembers: Member[] = [
-  { id: 1, memberNo: "1037197650", name: "이성우", email: "leesung@naver.com", memberType: "개인", status: "활성" },
-  { id: 2, memberNo: "1047191874", name: "(주)이벤트플래닝", email: "contact@eventplanning.co.kr", memberType: "기업", status: "활성" },
-  { id: 3, memberNo: "1057186098", name: "백승훈", email: "baeksh@daum.net", memberType: "개인", status: "활성" },
-  { id: 4, memberNo: "1067180322", name: "웨딩마스터", email: "info@weddingmaster.kr", memberType: "기업", status: "휴면" },
-  { id: 5, memberNo: "1077174546", name: "백민지", email: "baekmj@gmail.com", memberType: "개인", status: "활성" },
+  { id: 1, name: "이성우", email: "leesung@naver.com", phone: "010-1234-5678", memberType: "개인", status: "활성" },
+  { id: 2, name: "(주)이벤트플래닝", email: "contact@eventplanning.co.kr", phone: "02-1234-5678", memberType: "기업", status: "활성" },
+  { id: 3, name: "백승훈", email: "baeksh@daum.net", phone: "010-2345-6789", memberType: "개인", status: "활성" },
+  { id: 4, name: "웨딩마스터", email: "info@weddingmaster.kr", phone: "02-9876-5432", memberType: "기업", status: "휴면" },
+  { id: 5, name: "백민지", email: "baekmj@gmail.com", phone: "010-3456-7890", memberType: "개인", status: "활성" },
 ];
 
 const mockHistory: DistributionHistory[] = [
@@ -136,7 +136,7 @@ const BOCouponDistribution = () => {
   const filteredMembers = mockMembers.filter(
     (m) =>
       m.status !== "탈퇴" &&
-      (m.name.includes(searchQuery) || m.email.includes(searchQuery) || m.memberNo.includes(searchQuery))
+      (m.name.includes(searchQuery) || m.email.includes(searchQuery) || m.phone.includes(searchQuery))
   );
 
   const handleOpenDistribute = () => {
@@ -434,9 +434,9 @@ const BOCouponDistribution = () => {
                   <thead className="bg-muted/50 sticky top-0">
                     <tr className="border-b border-border">
                       <th className="w-10 py-2 px-3"></th>
-                      <th className="text-left py-2 px-3 font-medium text-muted-foreground">회원번호</th>
                       <th className="text-left py-2 px-3 font-medium text-muted-foreground">회원명</th>
                       <th className="text-left py-2 px-3 font-medium text-muted-foreground">이메일</th>
+                      <th className="text-left py-2 px-3 font-medium text-muted-foreground">연락처</th>
                       <th className="text-left py-2 px-3 font-medium text-muted-foreground">유형</th>
                     </tr>
                   </thead>
@@ -453,9 +453,9 @@ const BOCouponDistribution = () => {
                             onCheckedChange={() => handleToggleMember(member.id)}
                           />
                         </td>
-                        <td className="py-2 px-3">{member.memberNo}</td>
                         <td className="py-2 px-3 font-medium">{member.name}</td>
                         <td className="py-2 px-3 text-muted-foreground">{member.email}</td>
+                        <td className="py-2 px-3 text-muted-foreground">{member.phone}</td>
                         <td className="py-2 px-3">
                           <Badge variant="outline">{member.memberType}</Badge>
                         </td>
