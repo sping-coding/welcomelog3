@@ -7,6 +7,47 @@
  * - 실시간 미리보기
  * - 무료 플랜 제한 기능 표시 (폰트 잠금)
  * - 체험 모드 지원
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. QR 코드 커스터마이징 데이터 저장 (Firestore)
+ *    - 임시 저장: users/{uid}/draftWelcomeLogs/{draftId}/qrCustomization
+ *    - 최종 저장: welcomeLogs/{welcomeLogId}/settings
+ *    {
+ *      qrCode: {
+ *        size: number,
+ *        color: string,
+ *        backgroundColor: string,
+ *        position: { x, y },
+ *        cornerRadius: number,
+ *        errorCorrection: "L" | "M" | "Q" | "H",
+ *        border: { enabled, color, width },
+ *        logoUrl?: string
+ *      },
+ *      background: {
+ *        type: "color" | "image",
+ *        color?: string,
+ *        imageUrl?: string,
+ *        mainText: { text, font, color, size },
+ *        welcomeText: { text, font, color, size },
+ *        border: { enabled, color, width, radius }
+ *      }
+ *    }
+ * 
+ * 2. 로고/배경 이미지 업로드 (Firebase Storage)
+ *    - ref(storage, `drafts/${draftId}/qr/${fileName}`)
+ *    - uploadBytes() 후 getDownloadURL()
+ * 
+ * 3. QR 코드 URL 생성
+ *    - 웰컴록 생성 완료 후 고유 URL 생성
+ *    - welcomeLogs/{welcomeLogId}의 publicUrl 필드
+ * 
+ * 4. 체험 모드
+ *    - 임시 저장 없이 세션 스토리지 사용
+ *    - 체험 종료 시 데이터 삭제
+ * ========================================
  */
 
 import { useState, useRef } from "react";

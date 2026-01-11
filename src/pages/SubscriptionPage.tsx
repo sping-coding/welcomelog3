@@ -6,6 +6,36 @@
  * - 월간/연간 결제 토글 (연간 20% 할인)
  * - 프리미엄 기능 소개
  * - Free/라이트/프리미엄 요금제 비교표
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. 사용자 로그인 상태 확인 (Firebase Auth)
+ *    - auth.currentUser로 로그인 여부 확인
+ *    - 비회원일 경우 로그인 페이지로 이동
+ * 
+ * 2. 현재 구독 상태 확인 (Firestore)
+ *    - users/{uid} 문서에서 subscriptionStatus 조회
+ *    - 이미 구독 중인 경우 다른 UI 표시 (업그레이드 안내 등)
+ *    {
+ *      subscriptionStatus: "일반" | "구독",
+ *      subscriptionPlan: "없음" | "라이트" | "프리미엄"
+ *    }
+ * 
+ * 3. 플랜 가격 정보 (선택사항 - Firestore)
+ *    - settings/pricing 문서에서 동적으로 가격 로드 가능
+ *    {
+ *      subscription: {
+ *        light: { monthly: 59000, annual: 47200 },
+ *        premium: { monthly: 99000, annual: 79000 }
+ *      }
+ *    }
+ * 
+ * 4. 플랜 선택 후 결제 페이지로 이동
+ *    - URL 파라미터로 plan, billing 정보 전달
+ *    - navigate(`/subscription/payment?plan=${plan}&billing=${billing}`)
+ * ========================================
  */
 
 import { useState } from "react";

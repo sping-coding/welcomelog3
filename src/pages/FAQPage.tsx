@@ -4,6 +4,44 @@
  * 고객센터 페이지
  * - FAQ 탭: 자주 묻는 질문 검색 및 카테고리 필터링
  * - 1:1 문의 탭: 새 문의 작성 및 문의 내역/답변 확인
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. Firestore - faqs 컬렉션 조회
+ *    - 카테고리별 FAQ 목록 조회
+ *    - where("isVisible", "==", true)
+ *    - orderBy("order", "asc")
+ *    {
+ *      id: string,
+ *      category: string,              // 카테고리
+ *      question: string,              // 질문
+ *      answer: string,                // 답변
+ *      order: number,                 // 순서
+ *      isVisible: boolean,            // 노출 여부
+ *      views: number                  // 조회수
+ *    }
+ * 
+ * 2. 1:1 문의 등록 (Firestore)
+ *    - inquiries 컬렉션에 문서 생성
+ *    {
+ *      userId: string,
+ *      title: string,
+ *      content: string,
+ *      status: "대기",
+ *      createdAt: Timestamp
+ *    }
+ * 
+ * 3. 내 문의 내역 조회
+ *    - inquiries 컬렉션에서 userId로 필터
+ *    - where("userId", "==", currentUser.uid)
+ *    - orderBy("createdAt", "desc")
+ * 
+ * 4. 검색 기능
+ *    - 클라이언트 사이드 필터링 (소규모 데이터)
+ *    - 또는 Algolia 등 검색 서비스 연동 (대규모)
+ * ========================================
  */
 
 import { useState } from "react";

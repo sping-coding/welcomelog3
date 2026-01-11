@@ -80,7 +80,20 @@ import Footer from "@/components/Footer";
 import { useToast } from "@/hooks/use-toast";
 import { useTransferMode } from "@/hooks/useTransferMode";
 
-// 예시 데이터
+/**
+ * 예시 데이터
+ * 
+ * ========================================
+ * 📌 정렬 기준: 최신 등록순 (createdAt DESC)
+ * ========================================
+ * 
+ * Firebase 연동 시:
+ * - 쿼리: orderBy("createdAt", "desc")
+ * - 실시간 정렬된 데이터를 받아오므로 클라이언트 정렬 불필요
+ * 
+ * 현재 목데이터는 배열 순서가 곧 최신 등록순임
+ * ========================================
+ */
 const initialWelcomeLogs = [
   // 양도됨 2개
   {
