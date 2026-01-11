@@ -8,9 +8,9 @@
  * - 모바일 반응형 지원
  */
 
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X, PlusCircle, ChevronDown, Crown } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Menu, X, PlusCircle, ChevronDown, Crown, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/welcomelog-logo.png";
 
@@ -19,8 +19,31 @@ interface AuthHeaderProps {
 }
 
 const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const userName = "User_Name"; // TODO: 실제 사용자 이름으로 대체
+
+  // 외부 클릭 시 드롭다운 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    // TODO: 실제 로그아웃 로직 구현
+    setIsUserMenuOpen(false);
+    navigate("/");
+  };
 
   const navItems = [
     { label: "나의 웰컴록", href: "/my-welcomelog", key: "my-welcomelog" },
@@ -72,12 +95,36 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
               웰컴록 생성하기
             </Button>
           </Link>
-          <Link 
-            to="/my-page" 
-            className="text-sm hover:text-primary transition-colors text-foreground"
-          >
-            {userName}님, 환영합니다.
-          </Link>
+          {/* 사용자 메뉴 드롭다운 */}
+          <div className="relative" ref={userMenuRef}>
+            <button
+              onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+              className="text-sm hover:text-primary transition-colors text-foreground flex items-center gap-1"
+            >
+              {userName}님, 환영합니다.
+              <ChevronDown className={`h-4 w-4 transition-transform ${isUserMenuOpen ? "rotate-180" : ""}`} />
+            </button>
+            
+            {isUserMenuOpen && (
+              <div className="absolute right-0 top-full mt-2 w-48 bg-card border border-border rounded-lg shadow-lg py-2 z-50">
+                <Link
+                  to="/my-page"
+                  onClick={() => setIsUserMenuOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+                >
+                  <User className="h-4 w-4" />
+                  마이페이지
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors w-full text-left"
+                >
+                  <LogOut className="h-4 w-4" />
+                  로그아웃
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Mobile Menu Button */}
@@ -130,8 +177,25 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
                 </Button>
               </Link>
             </div>
-            <div className="text-sm text-muted-foreground">
-              {userName}님, 환영합니다.
+            <div className="flex flex-col gap-2 pt-2 border-t border-border">
+              <Link 
+                to="/my-page" 
+                onClick={() => setIsMenuOpen(false)}
+                className="flex items-center gap-2 text-sm text-foreground hover:text-primary py-2"
+              >
+                <User className="h-4 w-4" />
+                마이페이지
+              </Link>
+              <button 
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  handleLogout();
+                }}
+                className="flex items-center gap-2 text-sm text-foreground hover:text-primary py-2"
+              >
+                <LogOut className="h-4 w-4" />
+                로그아웃
+              </button>
             </div>
           </nav>
         </div>
