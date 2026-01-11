@@ -50,12 +50,14 @@
  * ========================================
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock, Lock, Eye, EyeOff, Send, Undo2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -73,7 +75,6 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 import { useToast } from "@/hooks/use-toast";
@@ -240,9 +241,42 @@ const formatDateRange = (startDate: string, endDate: string) => {
 const MyWelcomeLogPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { transferredWelcomeLogs, receivedWelcomeLogs, cancelTransfer, getPendingTransferForWelcomeLog } = useTransferMode();
+  const { transferredWelcomeLogs, receivedWelcomeLogs, cancelTransfer, getPendingTransferForWelcomeLog, addTransfer, addTransferredWelcomeLog } = useTransferMode();
   const [searchQuery, setSearchQuery] = useState("");
   const [welcomeLogs, setWelcomeLogs] = useState(initialWelcomeLogs);
+  const [hideTransferred, setHideTransferred] = useState(false);
+
+  // 테스트용: 양도 취소 버튼이 보이도록 pending 상태의 양도 데이터 추가
+  useEffect(() => {
+    // id "1"과 "4" 웰컴록에 대해 pending 양도 데이터 생성 (이미 없는 경우에만)
+    const existingTransfer1 = getPendingTransferForWelcomeLog("1");
+    const existingTransfer4 = getPendingTransferForWelcomeLog("4");
+    
+    if (!existingTransfer1) {
+      addTransfer({
+        welcomeLogId: "1",
+        welcomeLogName: "2025 신년 워크숍",
+        fromUserName: "홍길동",
+        fromUserEmail: "user@example.com",
+        toUserEmail: "recipient1@example.com",
+        isNonMember: false,
+      });
+      addTransferredWelcomeLog("1");
+    }
+    
+    if (!existingTransfer4) {
+      addTransfer({
+        welcomeLogId: "4",
+        welcomeLogName: "팀 점심 모임",
+        fromUserName: "홍길동",
+        fromUserEmail: "user@example.com",
+        toUserEmail: "recipient2@example.com",
+        isNonMember: true,
+        tempPassword: "ABC123",
+      });
+      addTransferredWelcomeLog("4");
+    }
+  }, []);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
   
@@ -271,9 +305,17 @@ const MyWelcomeLogPage = () => {
   // 특정 웰컴록이 양도받음 (새 소유자 입장 - 권한 양도 버튼 미노출용)
   const isReceived = (logId: string) => receivedWelcomeLogs.includes(logId);
 
-  const filteredLogs = welcomeLogs.filter(log => 
-    log.eventName.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredLogs = welcomeLogs.filter(log => {
+    const matchesSearch = log.eventName.toLowerCase().includes(searchQuery.toLowerCase());
+    const transferred = isTransferred(log.id);
+    
+    // 양도된 웰컴록 숨기기 필터 적용
+    if (hideTransferred && transferred) {
+      return false;
+    }
+    
+    return matchesSearch;
+  });
 
   const handleCardClick = (log: typeof initialWelcomeLogs[0]) => {
     // 양도된 웰컴록은 클릭 불가
@@ -408,6 +450,17 @@ const MyWelcomeLogPage = () => {
               <span>전체</span>
               <ChevronDown className="h-4 w-4" />
             </button>
+            {/* 양도된 웰컴록 숨기기 토글 */}
+            <div className="flex items-center gap-2">
+              <Switch
+                id="hide-transferred"
+                checked={hideTransferred}
+                onCheckedChange={setHideTransferred}
+              />
+              <Label htmlFor="hide-transferred" className="text-sm text-muted-foreground cursor-pointer">
+                양도된 웰컴록 숨기기
+              </Label>
+            </div>
           </div>
           <div className="relative w-full sm:w-64">
             <Input
