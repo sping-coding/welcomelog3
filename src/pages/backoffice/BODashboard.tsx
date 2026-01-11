@@ -4,11 +4,166 @@
  * 백오피스 - 대시보드 페이지
  * - 5개 아코디언 섹션으로 구성된 통계 대시보드
  * - 회원 통계, 구독 통계, 매출 통계, 환불 통계, 1:1 문의 통계
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 가이드
+ * ========================================
+ * 
+ * 📌 1. Firestore 컬렉션 구조
+ * 
+ * [users 컬렉션] - 회원 정보
+ * /users/{userId}
+ * {
+ *   name: string,              // 회원명
+ *   email: string,             // 이메일
+ *   type: "개인" | "기업",      // 회원 유형
+ *   createdAt: Timestamp,      // 가입일
+ *   updatedAt: Timestamp       // 수정일
+ * }
+ * 
+ * [subscriptions 컬렉션] - 구독 정보
+ * /subscriptions/{subscriptionId}
+ * {
+ *   userId: string,            // 회원 ID (users 컬렉션 참조)
+ *   plan: "light" | "premium", // 요금제 유형
+ *   status: "활성" | "해지예정" | "해지",  // 구독 상태
+ *   startDate: Timestamp,      // 구독 시작일
+ *   endDate: Timestamp,        // 구독 종료일
+ *   createdAt: Timestamp       // 생성일
+ * }
+ * 
+ * [payments 컬렉션] - 결제 정보
+ * /payments/{paymentId}
+ * {
+ *   userId: string,            // 회원 ID
+ *   subscriptionId: string,    // 구독 ID (선택)
+ *   welcomeLogId: string,      // 웰컴록 ID (선택)
+ *   amount: number,            // 결제 금액
+ *   status: "완료" | "취소" | "환불",  // 결제 상태
+ *   paymentMethod: string,     // 결제 수단
+ *   createdAt: Timestamp       // 결제일
+ * }
+ * 
+ * [refunds 컬렉션] - 환불 정보
+ * /refunds/{refundId}
+ * {
+ *   paymentId: string,         // 원결제 ID
+ *   userId: string,            // 회원 ID
+ *   amount: number,            // 환불 금액
+ *   reason: string,            // 환불 사유
+ *   status: "처리중" | "완료", // 환불 상태
+ *   createdAt: Timestamp       // 환불 요청일
+ * }
+ * 
+ * [inquiries 컬렉션] - 1:1 문의
+ * /inquiries/{inquiryId}
+ * {
+ *   userId: string,            // 회원 ID
+ *   title: string,             // 문의 제목
+ *   content: string,           // 문의 내용
+ *   status: "대기" | "처리중" | "완료",  // 처리 상태
+ *   createdAt: Timestamp,      // 문의 등록일
+ *   answeredAt: Timestamp      // 답변일 (선택)
+ * }
+ * 
+ * 📌 2. 통계 데이터 집계 (Cloud Functions 권장)
+ * 
+ * [stats/dashboard 문서] - 대시보드 실시간 통계
+ * /stats/dashboard
+ * {
+ *   // 회원 통계
+ *   totalMembers: number,           // 전체 회원 수
+ *   thisMonthMembers: number,       // 이번 달 가입 회원 수
+ *   memberGrowthRate: number,       // 회원 증가율 (%)
+ *   
+ *   // 구독 통계
+ *   totalSubscribers: number,       // 전체 구독자 수
+ *   thisMonthSubscribers: number,   // 이번 달 신규 구독자 수
+ *   lightSubscribers: number,       // 라이트 요금제 구독자 수
+ *   premiumSubscribers: number,     // 프리미엄 요금제 구독자 수
+ *   
+ *   // 문의 통계
+ *   pendingInquiries: number,       // 미처리 문의 건수
+ *   
+ *   updatedAt: Timestamp            // 마지막 업데이트 시간
+ * }
+ * 
+ * [stats/monthly/{year}/{month}] - 월별 집계 데이터
+ * /stats/monthly/2025/01
+ * {
+ *   members: number,          // 해당 월 신규 회원 수
+ *   subscribers: {
+ *     light: number,          // 라이트 신규 구독
+ *     premium: number         // 프리미엄 신규 구독
+ *   },
+ *   revenue: number,          // 해당 월 매출액
+ *   refunds: {
+ *     count: number,          // 환불 건수
+ *     amount: number          // 환불 금액
+ *   },
+ *   inquiries: number         // 문의 건수
+ * }
+ * 
+ * [stats/yearly/{year}] - 연도별 집계 데이터
+ * /stats/yearly/2025
+ * {
+ *   members: number,          // 해당 연도 총 회원 수
+ *   subscribers: {
+ *     light: number,
+ *     premium: number
+ *   },
+ *   revenue: number,
+ *   refunds: {
+ *     count: number,
+ *     amount: number
+ *   },
+ *   inquiries: number
+ * }
+ * 
+ * 📌 3. 데이터 조회 예시 코드
+ * 
+ * // 대시보드 통계 조회
+ * const dashboardRef = doc(db, "stats", "dashboard");
+ * const dashboardSnap = await getDoc(dashboardRef);
+ * const stats = dashboardSnap.data();
+ * 
+ * // 월별 데이터 조회 (2025년)
+ * const monthlyRef = collection(db, "stats", "monthly", "2025");
+ * const monthlySnap = await getDocs(monthlyRef);
+ * const monthlyData = monthlySnap.docs.map(doc => ({
+ *   month: doc.id,
+ *   ...doc.data()
+ * }));
+ * 
+ * // 이번 달 가입 회원 수 직접 조회
+ * const startOfMonth = new Date(2025, 0, 1); // 1월 1일
+ * const endOfMonth = new Date(2025, 1, 0);   // 1월 마지막 날
+ * const usersRef = collection(db, "users");
+ * const q = query(usersRef, 
+ *   where("createdAt", ">=", startOfMonth),
+ *   where("createdAt", "<=", endOfMonth)
+ * );
+ * const usersSnap = await getDocs(q);
+ * const thisMonthMembers = usersSnap.size;
+ * 
+ * // 구독자 수 조회 (요금제별)
+ * const subsRef = collection(db, "subscriptions");
+ * const activeQuery = query(subsRef, where("status", "==", "활성"));
+ * const lightQuery = query(subsRef, 
+ *   where("status", "==", "활성"),
+ *   where("plan", "==", "light")
+ * );
+ * 
+ * // 미처리 문의 건수 조회
+ * const inquiriesRef = collection(db, "inquiries");
+ * const pendingQuery = query(inquiriesRef, where("status", "==", "대기"));
+ * 
+ * ========================================
  */
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Crown, CreditCard, RefreshCcw, MessageSquare, TrendingUp, TrendingDown, ChevronDown } from "lucide-react";
+import { Users, Crown, CreditCard, RefreshCcw, MessageSquare, TrendingUp, TrendingDown } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -34,6 +189,9 @@ import {
   Bar,
 } from "recharts";
 import BOLayout from "@/components/backoffice/BOLayout";
+
+// 현재 연도
+const CURRENT_YEAR = 2025;
 
 // Mock data for charts
 const monthlyMemberData = [
@@ -205,6 +363,14 @@ const BODashboard = () => {
     return `₩${value.toLocaleString()}`;
   };
 
+  // 차트 제목에 표시할 연도/기간 텍스트
+  const getChartTitle = (baseTitle: string, chartView: "monthly" | "yearly") => {
+    if (chartView === "monthly") {
+      return `${baseTitle} (${CURRENT_YEAR}년 월별)`;
+    }
+    return `${baseTitle} (2020~${CURRENT_YEAR}년)`;
+  };
+
   return (
     <BOLayout breadcrumb={["대시보드"]}>
       <div className="space-y-6">
@@ -254,7 +420,9 @@ const BODashboard = () => {
                 {/* Chart */}
                 <Card className="bg-muted/30">
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">회원 현황 그래프</CardTitle>
+                    <CardTitle className="text-sm font-medium">
+                      {getChartTitle("회원 현황 그래프", memberChartView)}
+                    </CardTitle>
                     <Select value={memberChartView} onValueChange={(v) => setMemberChartView(v as "monthly" | "yearly")}>
                       <SelectTrigger className="h-8 w-24">
                         <SelectValue />
@@ -359,7 +527,9 @@ const BODashboard = () => {
                 {/* Chart */}
                 <Card className="bg-muted/30">
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">구독자 현황 그래프</CardTitle>
+                    <CardTitle className="text-sm font-medium">
+                      {getChartTitle("구독자 현황 그래프", subscriberChartView)}
+                    </CardTitle>
                     <Select value={subscriberChartView} onValueChange={(v) => setSubscriberChartView(v as "monthly" | "yearly")}>
                       <SelectTrigger className="h-8 w-24">
                         <SelectValue />
@@ -445,7 +615,9 @@ const BODashboard = () => {
                 {/* Chart */}
                 <Card className="bg-muted/30">
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">매출 현황 그래프</CardTitle>
+                    <CardTitle className="text-sm font-medium">
+                      {getChartTitle("매출 현황 그래프", revenueChartView)}
+                    </CardTitle>
                     <Select value={revenueChartView} onValueChange={(v) => setRevenueChartView(v as "monthly" | "yearly")}>
                       <SelectTrigger className="h-8 w-24">
                         <SelectValue />
@@ -546,7 +718,9 @@ const BODashboard = () => {
                 {/* Chart */}
                 <Card className="bg-muted/30">
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">환불 현황 그래프</CardTitle>
+                    <CardTitle className="text-sm font-medium">
+                      {getChartTitle("환불 현황 그래프", refundChartView)}
+                    </CardTitle>
                     <Select value={refundChartView} onValueChange={(v) => setRefundChartView(v as "monthly" | "yearly")}>
                       <SelectTrigger className="h-8 w-24">
                         <SelectValue />
@@ -651,7 +825,9 @@ const BODashboard = () => {
                 {/* Chart */}
                 <Card className="bg-muted/30">
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">1:1 문의 현황 그래프</CardTitle>
+                    <CardTitle className="text-sm font-medium">
+                      {getChartTitle("1:1 문의 현황 그래프", inquiryChartView)}
+                    </CardTitle>
                     <Select value={inquiryChartView} onValueChange={(v) => setInquiryChartView(v as "monthly" | "yearly")}>
                       <SelectTrigger className="h-8 w-24">
                         <SelectValue />
