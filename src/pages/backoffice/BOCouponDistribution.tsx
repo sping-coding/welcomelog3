@@ -364,7 +364,7 @@ const BOCouponDistribution = () => {
               {/* Member Type Selection */}
               {distributionType === "memberType" && (
                 <div className="pl-6">
-                  <Select value={selectedMemberType} onValueChange={(value: "개인" | "기업") => setSelectedMemberType(value)}>
+                  <Select value={selectedMemberType} onValueChange={(value: "개인" | "기업" | "신규 등록" | "전환") => setSelectedMemberType(value as any)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -374,6 +374,12 @@ const BOCouponDistribution = () => {
                       </SelectItem>
                       <SelectItem value="기업">
                         기업 회원 ({mockMembers.filter((m) => m.memberType === "기업" && m.status !== "탈퇴").length}명)
+                      </SelectItem>
+                      <SelectItem value="신규 등록">
+                        신규 등록 회원 (이번 달 가입)
+                      </SelectItem>
+                      <SelectItem value="전환">
+                        전환 회원 (권한 양수로 정회원 전환)
                       </SelectItem>
                     </SelectContent>
                   </Select>
