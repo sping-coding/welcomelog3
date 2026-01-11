@@ -310,6 +310,39 @@ const CustomizeQRPage = () => {
     };
   };
 
+  /**
+   * 테두리 모양에 따른 CSS 스타일 반환
+   */
+  const getQRBorderStyle = (): React.CSSProperties => {
+    const baseSize = Math.min(qrSize, 200) + 16 + (qrBorderWidth * 2); // QR 크기 + 패딩 + 테두리
+    
+    switch (qrBorderShape) {
+      case "rounded":
+        return {
+          borderRadius: "20px",
+        };
+      case "circle":
+        return {
+          borderRadius: "50%",
+          width: `${baseSize}px`,
+          height: `${baseSize}px`,
+        };
+      case "heart":
+        return {
+          clipPath: "path('M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z')",
+          transform: "translate(-50%, -50%) scale(1.2)",
+        };
+      case "house":
+        return {
+          clipPath: "polygon(50% 0%, 100% 35%, 100% 100%, 0% 100%, 0% 35%)",
+        };
+      default: // square
+        return {
+          borderRadius: `${qrCornerRadius}px`,
+        };
+    }
+  };
+
   // 위치 조절 슬라이더 렌더링
   const renderPositionSliders = (
     hPos: number,
@@ -1033,15 +1066,22 @@ const CustomizeQRPage = () => {
                     ...getQRPositionStyle(),
                     padding: qrBorderEnabled ? `${qrBorderWidth}px` : 0,
                     backgroundColor: qrBorderEnabled ? qrBorderColor : "transparent",
-                    borderRadius: `${qrCornerRadius}px`,
+                    ...getQRBorderStyle(),
                   }}
                 >
                   <div 
                     style={{ 
                       backgroundColor: "#ffffff",
                       padding: "8px",
-                      borderRadius: `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px`,
+                      borderRadius: qrBorderShape === "square" ? `${Math.max(0, qrCornerRadius - (qrBorderEnabled ? qrBorderWidth : 0))}px` : 
+                                   qrBorderShape === "rounded" ? "16px" :
+                                   qrBorderShape === "circle" ? "50%" : "0px",
                       overflow: "hidden",
+                      width: "100%",
+                      height: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
                   >
                     <StyledQRCode
