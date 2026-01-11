@@ -146,7 +146,7 @@ interface TransferHistory {
   transfereeMemberType: "회원" | "비회원";
   transfereeEmail: string;
   transferDate: string;
-  status: "양도 완료" | "양도 실패" | "양도 취소";
+  status: "양수 대기" | "양도 완료" | "양도 실패" | "양도 취소";
 }
 
 interface Activity {
@@ -197,7 +197,7 @@ const mockSubscription: Subscription = {
 
 const mockTransferHistory: TransferHistory[] = [
   { id: 1, welcomeLogId: 1, welcomeLogName: "김우진 ♥ 이수아 결혼식", transfereeName: "김양수", transfereeMemberType: "비회원", transfereeEmail: "yangsu.kim@example.com", transferDate: "2025-12-15 10:30", status: "양도 완료" },
-  { id: 2, welcomeLogId: 2, welcomeLogName: "2025 신년 모임", transfereeName: "박민수", transfereeMemberType: "회원", transfereeEmail: "parkminsoo@naver.com", transferDate: "2025-12-18 14:22", status: "양도 완료" },
+  { id: 2, welcomeLogId: 2, welcomeLogName: "2025 신년 모임", transfereeName: "박민수", transfereeMemberType: "회원", transfereeEmail: "parkminsoo@naver.com", transferDate: "2025-12-18 14:22", status: "양수 대기" },
   { id: 3, welcomeLogId: 4, welcomeLogName: "이영희 생일파티", transfereeName: "최지원", transfereeMemberType: "비회원", transfereeEmail: "choijiwon@gmail.com", transferDate: "2025-09-25 09:15", status: "양도 취소" },
 ];
 
@@ -934,6 +934,8 @@ const BOMemberList = () => {
                                   <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
                                     transfer.status === "양도 완료"
                                       ? "bg-green-100 text-green-700"
+                                      : transfer.status === "양수 대기"
+                                      ? "bg-yellow-100 text-yellow-700"
                                       : transfer.status === "양도 취소"
                                       ? "bg-red-100 text-red-700"
                                       : "bg-orange-100 text-orange-700"
@@ -945,7 +947,7 @@ const BOMemberList = () => {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    disabled={transfer.status !== "양도 완료"}
+                                    disabled={transfer.status !== "양수 대기"}
                                     onClick={() => {
                                       setTargetTransfer(transfer);
                                       setCancelTransferAlertOpen(true);
