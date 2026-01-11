@@ -81,6 +81,9 @@ interface TransferModeContextType {
   rejectTransfer: (welcomeLogId: string) => void;
   cancelTransfer: (welcomeLogId: string) => void;
   
+  // 테스트용: 특정 웰컴록의 양도 상태를 pending으로 리셋
+  resetTransferToPending: (welcomeLogId: string) => void;
+  
   // 양도된 웰컴록 목록 (원래 소유자 기준)
   transferredWelcomeLogs: string[];
   addTransferredWelcomeLog: (welcomeLogId: string) => void;
@@ -192,6 +195,19 @@ export const TransferModeProvider = ({ children }: { children: ReactNode }) => {
     setTransferredWelcomeLogs((prev) => prev.filter((id) => id !== welcomeLogId));
   };
 
+  // 테스트용: 특정 웰컴록의 양도 상태를 pending으로 리셋
+  const resetTransferToPending = (welcomeLogId: string) => {
+    setPendingTransfers((prev) =>
+      prev.map((t) =>
+        t.welcomeLogId === welcomeLogId ? { ...t, status: "pending" as const } : t
+      )
+    );
+    // 양도된 목록에 없으면 추가
+    setTransferredWelcomeLogs((prev) => 
+      prev.includes(welcomeLogId) ? prev : [...prev, welcomeLogId]
+    );
+  };
+
   const addTransferredWelcomeLog = (welcomeLogId: string) => {
     setTransferredWelcomeLogs((prev) => [...prev, welcomeLogId]);
   };
@@ -230,6 +246,7 @@ export const TransferModeProvider = ({ children }: { children: ReactNode }) => {
         acceptTransfer,
         rejectTransfer,
         cancelTransfer,
+        resetTransferToPending,
         transferredWelcomeLogs,
         addTransferredWelcomeLog,
         removeTransferredWelcomeLog,
