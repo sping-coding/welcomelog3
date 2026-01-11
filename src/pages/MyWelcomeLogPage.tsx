@@ -316,9 +316,10 @@ const MyWelcomeLogPage = () => {
   const filteredLogs = welcomeLogs.filter(log => {
     const matchesSearch = log.eventName.toLowerCase().includes(searchQuery.toLowerCase());
     const transferred = isTransferred(log.id);
+    const pendingTransfer = isPendingTransfer(log.id);
     
-    // 양도된 웰컴록 숨기기 필터 적용
-    if (hideTransferred && transferred) {
+    // 양도된 웰컴록 숨기기 필터 적용 (단, 양도 대기중인 것은 제외)
+    if (hideTransferred && transferred && !pendingTransfer) {
       return false;
     }
     
