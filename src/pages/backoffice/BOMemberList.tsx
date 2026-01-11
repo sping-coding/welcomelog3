@@ -200,6 +200,9 @@ const BOMemberList = () => {
   const [selectedPlan, setSelectedPlan] = useState<string>("");
   const [cancelSubscriptionOpen, setCancelSubscriptionOpen] = useState(false);
   const [subscriptionData, setSubscriptionData] = useState(mockSubscription);
+  const [refundAlertOpen, setRefundAlertOpen] = useState(false);
+  const [restoreAlertOpen, setRestoreAlertOpen] = useState(false);
+  const [targetWelcomeLog, setTargetWelcomeLog] = useState<WelcomeLog | null>(null);
 
   const handleViewWelcomeLogDetail = (log: WelcomeLog) => {
     setSelectedWelcomeLog(log);
@@ -273,18 +276,36 @@ const BOMemberList = () => {
     }
   };
 
-  const handleRefund = (welcomeLog: WelcomeLog) => {
-    toast({
-      title: "환불 처리",
-      description: `${welcomeLog.name} 웰컴록 환불이 요청되었습니다.`,
-    });
+  const handleOpenRefundAlert = (welcomeLog: WelcomeLog) => {
+    setTargetWelcomeLog(welcomeLog);
+    setRefundAlertOpen(true);
   };
 
-  const handleRestore = (welcomeLog: WelcomeLog) => {
-    toast({
-      title: "복구 완료",
-      description: `${welcomeLog.name} 웰컴록이 복구되었습니다.`,
-    });
+  const handleOpenRestoreAlert = (welcomeLog: WelcomeLog) => {
+    setTargetWelcomeLog(welcomeLog);
+    setRestoreAlertOpen(true);
+  };
+
+  const handleRefund = () => {
+    if (targetWelcomeLog) {
+      toast({
+        title: "환불 처리 완료",
+        description: `${targetWelcomeLog.name} 웰컴록이 환불 처리되었습니다.`,
+      });
+      setRefundAlertOpen(false);
+      setTargetWelcomeLog(null);
+    }
+  };
+
+  const handleRestore = () => {
+    if (targetWelcomeLog) {
+      toast({
+        title: "복구 완료",
+        description: `${targetWelcomeLog.name} 웰컴록이 복구되었습니다.`,
+      });
+      setRestoreAlertOpen(false);
+      setTargetWelcomeLog(null);
+    }
   };
 
   const handleOpenPlanChange = () => {
@@ -659,7 +680,7 @@ const BOMemberList = () => {
                                     size="sm"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      handleRefund(log);
+                                      handleOpenRefundAlert(log);
                                     }}
                                     className="text-red-600 hover:text-red-700"
                                   >
@@ -671,7 +692,7 @@ const BOMemberList = () => {
                                       size="sm"
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        handleRestore(log);
+                                        handleOpenRestoreAlert(log);
                                       }}
                                       className="text-blue-600 hover:text-blue-700"
                                     >
@@ -1059,6 +1080,46 @@ const BOMemberList = () => {
               <AlertDialogCancel>취소</AlertDialogCancel>
               <AlertDialogAction onClick={handleCancelSubscription} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                 구독 해지
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Refund Alert Dialog */}
+        <AlertDialog open={refundAlertOpen} onOpenChange={setRefundAlertOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>환불 처리</AlertDialogTitle>
+              <AlertDialogDescription>
+                <strong>{targetWelcomeLog?.name}</strong> 웰컴록을 환불 처리하시겠습니까?
+                <br />
+                환불 처리 시 결제 금액 ₩{targetWelcomeLog?.price.toLocaleString()}이 환불됩니다.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction onClick={handleRefund} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                환불 처리
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Restore Alert Dialog */}
+        <AlertDialog open={restoreAlertOpen} onOpenChange={setRestoreAlertOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>웰컴록 복구</AlertDialogTitle>
+              <AlertDialogDescription>
+                <strong>{targetWelcomeLog?.name}</strong> 웰컴록을 복구하시겠습니까?
+                <br />
+                복구 시 삭제 상태가 해제되고 다시 사용할 수 있습니다.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction onClick={handleRestore}>
+                복구
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
