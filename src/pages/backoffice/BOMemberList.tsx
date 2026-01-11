@@ -207,7 +207,7 @@ const mockTransferHistory: TransferHistory[] = [
 ];
 
 const activityTypes = [
-  "회원가입", "로그인", "결제", "구독", "구독 취소", "정보 수정", "환불", "웰컴록 생성", "웰컴록 삭제", "권한 양도", "권한 양수"
+  "회원가입", "로그인", "결제", "구독", "구독 취소", "정보 수정", "환불", "웰컴록 생성", "웰컴록 삭제", "권한 양도", "권한 양수", "회원 전환"
 ];
 
 const mockActivities: Activity[] = [
@@ -1142,6 +1142,8 @@ const BOMemberList = () => {
                                       ? "bg-orange-100 text-orange-700"
                                       : activity.type === "웰컴록 생성"
                                       ? "bg-teal-100 text-teal-700"
+                                      : activity.type === "회원 전환"
+                                      ? "bg-emerald-100 text-emerald-700"
                                       : "bg-muted text-muted-foreground"
                                   }`}>
                                     {activity.type}
