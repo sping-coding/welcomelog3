@@ -544,7 +544,7 @@ const BOMemberList = () => {
               <tbody>
                 {filteredMembers.map((member) => (
                   <tr key={member.id} className="border-b border-border/50 hover:bg-muted/30">
-                    <td className="py-3 px-4 font-medium">{member.name}</td>
+                    <td className="py-3 px-4 font-medium">{member.memberType === "비회원" ? "-" : member.name}</td>
                     <td className="py-3 px-4 text-muted-foreground">{member.email}</td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded text-xs ${
@@ -616,7 +616,7 @@ const BOMemberList = () => {
                     <span className={`px-2 py-0.5 rounded text-xs ${
                       selectedMember.memberType === "기업" ? "bg-blue-100 text-blue-700" : "bg-muted text-muted-foreground"
                     }`}>{selectedMember.memberType}</span>
-                    <span className="font-medium">{selectedMember.name}</span>
+                    <span className="font-medium">{selectedMember.memberType === "비회원" ? "-" : selectedMember.name}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
                       selectedMember.status === "활성"
                         ? "bg-green-100 text-green-700"
@@ -648,7 +648,7 @@ const BOMemberList = () => {
                     <div className="grid grid-cols-3 gap-4 text-sm">
                       <div>
                         <p className="text-muted-foreground mb-1">회원명</p>
-                        <p className="font-medium">{selectedMember.name}</p>
+                        <p className="font-medium">{selectedMember.memberType === "비회원" ? "-" : selectedMember.name}</p>
                       </div>
                       <div>
                         <p className="text-muted-foreground mb-1">회원구분</p>
