@@ -241,18 +241,19 @@ const formatDateRange = (startDate: string, endDate: string) => {
 const MyWelcomeLogPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { transferredWelcomeLogs, receivedWelcomeLogs, cancelTransfer, getPendingTransferForWelcomeLog, addTransfer, addTransferredWelcomeLog } = useTransferMode();
+  const { transferredWelcomeLogs, receivedWelcomeLogs, cancelTransfer, getPendingTransferForWelcomeLog, addTransfer, addTransferredWelcomeLog, resetTransferToPending, pendingTransfers } = useTransferMode();
   const [searchQuery, setSearchQuery] = useState("");
   const [welcomeLogs, setWelcomeLogs] = useState(initialWelcomeLogs);
   const [hideTransferred, setHideTransferred] = useState(false);
 
-  // 테스트용: 양도 취소 버튼이 보이도록 pending 상태의 양도 데이터 추가
+  // 테스트용: 양도 취소 버튼이 보이도록 pending 상태의 양도 데이터 추가/리셋
   useEffect(() => {
-    // id "1"과 "4" 웰컴록에 대해 pending 양도 데이터 생성 (이미 없는 경우에만)
-    const existingTransfer1 = getPendingTransferForWelcomeLog("1");
-    const existingTransfer4 = getPendingTransferForWelcomeLog("4");
+    // id "1"과 "4" 웰컴록에 대해 pending 양도 데이터 생성 또는 리셋
+    const existingTransfer1 = pendingTransfers.find(t => t.welcomeLogId === "1");
+    const existingTransfer4 = pendingTransfers.find(t => t.welcomeLogId === "4");
     
     if (!existingTransfer1) {
+      // 새로 추가
       addTransfer({
         welcomeLogId: "1",
         welcomeLogName: "2025 신년 워크숍",
@@ -262,9 +263,13 @@ const MyWelcomeLogPage = () => {
         isNonMember: false,
       });
       addTransferredWelcomeLog("1");
+    } else if (existingTransfer1.status !== "pending") {
+      // 이미 있지만 pending이 아니면 리셋
+      resetTransferToPending("1");
     }
     
     if (!existingTransfer4) {
+      // 새로 추가
       addTransfer({
         welcomeLogId: "4",
         welcomeLogName: "팀 점심 모임",
@@ -275,6 +280,9 @@ const MyWelcomeLogPage = () => {
         tempPassword: "ABC123",
       });
       addTransferredWelcomeLog("4");
+    } else if (existingTransfer4.status !== "pending") {
+      // 이미 있지만 pending이 아니면 리셋
+      resetTransferToPending("4");
     }
   }, []);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
