@@ -100,7 +100,8 @@ import {
   Bell,
   ExternalLink,
   Undo2,
-  UserX
+  UserX,
+  Send
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -141,6 +142,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
+import { useTransferMode } from "@/hooks/useTransferMode";
 
 const securityQuestions = [
   "어린 시절 가장 친했던 친구의 이름은?",
@@ -212,6 +214,7 @@ const mockNotices = [
 const MyPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { pendingTransfers } = useTransferMode();
 
   // 내 정보
   const [userData, setUserData] = useState(mockUserData);
@@ -1152,6 +1155,59 @@ const MyPage = () => {
                     </Button>
                   </div>
                 </div>
+              </AccordionContent>
+            </AccordionItem>
+
+            {/* 권한 양도 내역 */}
+            <AccordionItem value="transfer-history" className="border rounded-xl px-6 bg-card">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center gap-2">
+                  <Send className="h-5 w-5 text-primary" />
+                  <span className="font-semibold">권한 양도 내역</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="pt-4 pb-6">
+                {pendingTransfers.length > 0 ? (
+                  <div className="space-y-3">
+                    {pendingTransfers.map((transfer, index) => (
+                      <div
+                        key={index}
+                        className="p-4 rounded-xl bg-muted/30 border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div className="space-y-1">
+                          <p className="font-medium text-foreground">{transfer.welcomeLogName}</p>
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                            <span className="flex items-center gap-1">
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs ${
+                                transfer.isNonMember 
+                                  ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400" 
+                                  : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                              }`}>
+                                {transfer.isNonMember ? "비회원" : "회원"}
+                              </span>
+                            </span>
+                            <span>양수자: {transfer.toUserEmail}</span>
+                            <span>양도일: {new Date(transfer.createdAt).toLocaleDateString("ko-KR")}</span>
+                          </div>
+                        </div>
+                        <span className={`text-xs px-3 py-1 rounded-full whitespace-nowrap ${
+                          transfer.status === "accepted" 
+                            ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" 
+                            : transfer.status === "rejected"
+                            ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                            : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+                        }`}>
+                          {transfer.status === "accepted" ? "수락됨" : transfer.status === "rejected" ? "거절됨" : "대기중"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Send className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
+                    <p className="text-muted-foreground">권한 양도 내역이 없습니다.</p>
+                  </div>
+                )}
               </AccordionContent>
             </AccordionItem>
 

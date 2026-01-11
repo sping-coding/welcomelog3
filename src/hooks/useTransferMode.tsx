@@ -79,16 +79,21 @@ interface TransferModeContextType {
   addTransfer: (data: Omit<TransferData, "status" | "createdAt">) => void;
   acceptTransfer: (welcomeLogId: string) => void;
   rejectTransfer: (welcomeLogId: string) => void;
+  cancelTransfer: (welcomeLogId: string) => void;
   
   // 양도된 웰컴록 목록 (원래 소유자 기준)
   transferredWelcomeLogs: string[];
   addTransferredWelcomeLog: (welcomeLogId: string) => void;
+  removeTransferredWelcomeLog: (welcomeLogId: string) => void;
   
   // 양도받은 웰컴록 목록 (새 소유자 기준)
   receivedWelcomeLogs: string[];
   
   // 현재 사용자에게 대기 중인 양도가 있는지
   getPendingTransferForUser: (email: string) => TransferData | undefined;
+  
+  // 특정 웰컴록의 대기 중인 양도 정보 가져오기
+  getPendingTransferForWelcomeLog: (welcomeLogId: string) => TransferData | undefined;
   
   // 임시 회원 여부
   isTemporaryMember: boolean;
@@ -177,13 +182,33 @@ export const TransferModeProvider = ({ children }: { children: ReactNode }) => {
     );
   };
 
+  const cancelTransfer = (welcomeLogId: string) => {
+    setPendingTransfers((prev) =>
+      prev.map((t) =>
+        t.welcomeLogId === welcomeLogId ? { ...t, status: "rejected" as const } : t
+      )
+    );
+    // 양도된 웰컴록 목록에서 제거
+    setTransferredWelcomeLogs((prev) => prev.filter((id) => id !== welcomeLogId));
+  };
+
   const addTransferredWelcomeLog = (welcomeLogId: string) => {
     setTransferredWelcomeLogs((prev) => [...prev, welcomeLogId]);
+  };
+
+  const removeTransferredWelcomeLog = (welcomeLogId: string) => {
+    setTransferredWelcomeLogs((prev) => prev.filter((id) => id !== welcomeLogId));
   };
 
   const getPendingTransferForUser = (email: string) => {
     return pendingTransfers.find(
       (t) => t.toUserEmail === email && t.status === "pending"
+    );
+  };
+
+  const getPendingTransferForWelcomeLog = (welcomeLogId: string) => {
+    return pendingTransfers.find(
+      (t) => t.welcomeLogId === welcomeLogId && t.status === "pending"
     );
   };
 
@@ -204,10 +229,13 @@ export const TransferModeProvider = ({ children }: { children: ReactNode }) => {
         addTransfer,
         acceptTransfer,
         rejectTransfer,
+        cancelTransfer,
         transferredWelcomeLogs,
         addTransferredWelcomeLog,
+        removeTransferredWelcomeLog,
         receivedWelcomeLogs,
         getPendingTransferForUser,
+        getPendingTransferForWelcomeLog,
         isTemporaryMember,
         setIsTemporaryMember,
         checkNonMemberLogin,
