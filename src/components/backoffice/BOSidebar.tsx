@@ -3,16 +3,11 @@ import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
-  FileText,
-  CreditCard,
   Megaphone,
   MessageSquare,
   ChevronDown,
   ChevronRight,
   Shield,
-  UserCog,
-  Activity,
-  ClipboardList,
   Ticket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -36,14 +31,6 @@ const menuItems: MenuItem[] = [
     icon: Users,
     children: [
       { label: "회원 통합 조회", href: "/backoffice/members" },
-    ],
-  },
-  {
-    label: "구독/결제 관리",
-    icon: CreditCard,
-    children: [
-      { label: "구독 현황", href: "/backoffice/subscriptions" },
-      { label: "결제 내역", href: "/backoffice/payments" },
     ],
   },
   {
