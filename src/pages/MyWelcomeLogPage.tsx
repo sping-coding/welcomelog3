@@ -52,7 +52,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock, Lock, Eye, EyeOff, Send } from "lucide-react";
+import { FileX, Search, PlusCircle, ChevronDown, Calendar, Filter, Plus, Users, Trash2, Clock, Lock, Eye, EyeOff, Send, Undo2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -240,7 +240,7 @@ const formatDateRange = (startDate: string, endDate: string) => {
 const MyWelcomeLogPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { transferredWelcomeLogs, receivedWelcomeLogs } = useTransferMode();
+  const { transferredWelcomeLogs, receivedWelcomeLogs, cancelTransfer, getPendingTransferForWelcomeLog } = useTransferMode();
   const [searchQuery, setSearchQuery] = useState("");
   const [welcomeLogs, setWelcomeLogs] = useState(initialWelcomeLogs);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -253,10 +253,19 @@ const MyWelcomeLogPage = () => {
   const [targetLogId, setTargetLogId] = useState<string | null>(null);
   const [passwordPurpose, setPasswordPurpose] = useState<"access" | "delete">("access");
 
+  // 양도 취소 다이얼로그 상태
+  const [cancelTransferDialogOpen, setCancelTransferDialogOpen] = useState(false);
+  const [cancelTransferLogId, setCancelTransferLogId] = useState<string | null>(null);
+
   // 특정 웰컴록이 양도됨 (원래 소유자 입장)
   const isTransferred = (logId: string) => {
     const log = welcomeLogs.find(l => l.id === logId);
     return log?.isTransferred || transferredWelcomeLogs.includes(logId);
+  };
+
+  // 특정 웰컴록의 양도가 대기 중인지 확인 (양수자가 아직 수락하지 않음)
+  const isPendingTransfer = (logId: string) => {
+    return !!getPendingTransferForWelcomeLog(logId);
   };
   
   // 특정 웰컴록이 양도받음 (새 소유자 입장 - 권한 양도 버튼 미노출용)
@@ -356,6 +365,28 @@ const MyWelcomeLogPage = () => {
     setSelectedLogId(null);
   };
 
+  const handleCancelTransferClick = (e: React.MouseEvent, logId: string) => {
+    e.stopPropagation();
+    setCancelTransferLogId(logId);
+    setCancelTransferDialogOpen(true);
+  };
+
+  const handleConfirmCancelTransfer = () => {
+    if (cancelTransferLogId) {
+      cancelTransfer(cancelTransferLogId);
+      // 로컬 상태에서도 양도 상태 업데이트
+      setWelcomeLogs(prev => prev.map(log => 
+        log.id === cancelTransferLogId ? { ...log, isTransferred: false } : log
+      ));
+      toast({
+        title: "양도 취소 완료",
+        description: "권한 양도가 취소되었습니다.",
+      });
+    }
+    setCancelTransferDialogOpen(false);
+    setCancelTransferLogId(null);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <AuthHeader currentPage="my-welcomelog" />
@@ -417,6 +448,7 @@ const MyWelcomeLogPage = () => {
             {/* 웰컴록 카드들 */}
             {filteredLogs.map((log) => {
               const transferred = isTransferred(log.id);
+              const pendingTransfer = isPendingTransfer(log.id);
               
               return (
                 <div 
@@ -483,6 +515,21 @@ const MyWelcomeLogPage = () => {
                           {log.retentionDays === null ? "무제한" : `${log.retentionDays}일 남음`}
                         </span>
                       </div>
+                    </div>
+                  )}
+
+                  {/* 양도 취소 버튼 - 양도 대기 중인 경우에만 표시 */}
+                  {transferred && pendingTransfer && (
+                    <div className="mt-3 pt-3 border-t border-border">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full gap-2 text-muted-foreground hover:text-foreground"
+                        onClick={(e) => handleCancelTransferClick(e, log.id)}
+                      >
+                        <Undo2 className="w-4 h-4" />
+                        양도 취소
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -604,6 +651,32 @@ const MyWelcomeLogPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* 양도 취소 확인 다이얼로그 */}
+      <AlertDialog open={cancelTransferDialogOpen} onOpenChange={setCancelTransferDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>권한 양도 취소</AlertDialogTitle>
+            <AlertDialogDescription>
+              {(() => {
+                const transfer = cancelTransferLogId ? getPendingTransferForWelcomeLog(cancelTransferLogId) : null;
+                if (transfer) {
+                  return `${transfer.toUserEmail}님에게 요청한 권한 양도를 취소하시겠습니까? 취소 후 해당 웰컴록에 다시 접근할 수 있습니다.`;
+                }
+                return "권한 양도를 취소하시겠습니까?";
+              })()}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>돌아가기</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleConfirmCancelTransfer}
+            >
+              양도 취소
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
