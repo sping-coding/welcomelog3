@@ -84,7 +84,6 @@ const QR_STYLE_OPTIONS = [
   { id: "default", label: "기본형", description: "기본 네모 모양" },
   { id: "rounded", label: "라운드형", description: "모서리가 둥근 스타일" },
   { id: "dots", label: "원형", description: "도트가 원형인 스타일" },
-  { id: "smooth", label: "부드러운형", description: "부드러운 곡선 스타일" },
 ];
 
 const HORIZONTAL_POSITIONS = [
@@ -552,19 +551,18 @@ const CustomizeQRPage = () => {
               </TabsList>
 
               <TabsContent value="qr" className="space-y-6">
-                {/* QR 코드 스타일 선택 - OPTION 1 */}
+                {/* QR 코드 스타일 선택 */}
                 <div className="space-y-3">
                   {/* 섹션 제목과 잠금 아이콘 (무료 플랜일 경우) */}
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded">OPTION 1</span>
                     <Label className="text-primary font-medium flex items-center gap-2">
                       코드 스타일 선택
                       {isFreePlan && <Lock className="w-4 h-4 text-muted-foreground" />}
                     </Label>
                   </div>
                   
-                  {/* 4가지 QR 스타일 선택 그리드 */}
-                  <div className="grid grid-cols-4 gap-3">
+                  {/* 3가지 QR 스타일 선택 그리드 */}
+                  <div className="grid grid-cols-3 gap-3">
                     {QR_STYLE_OPTIONS.map((style) => {
                       // 무료 플랜일 경우 기본형만 선택 가능
                       const isLocked = isFreePlan && style.id !== "default";
