@@ -547,10 +547,14 @@ const MyWelcomeLogPage = () => {
                     )}
                   </div>
 
-                  {/* 상태 배지 - 양도된 경우 "양도됨" 표시 */}
+                  {/* 상태 배지 - 양도 대기중/양도됨 표시 */}
                   <div className="flex items-start justify-between mb-3 pr-16">
                     {transferred ? (
-                      <Badge className="bg-muted hover:bg-muted text-muted-foreground">양도됨</Badge>
+                      pendingTransfer ? (
+                        <Badge className="bg-amber-500 hover:bg-amber-500 text-white">양도 대기중</Badge>
+                      ) : (
+                        <Badge className="bg-muted hover:bg-muted text-muted-foreground">양도됨</Badge>
+                      )
                     ) : (
                       getStatusBadge(log.status, log.daysUntil)
                     )}
