@@ -388,7 +388,7 @@ const BODashboard = () => {
             <AccordionContent className="pb-6">
               <div className="space-y-6">
                 {/* Stats Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Card className="bg-muted/30">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium text-muted-foreground">전체 회원 수</CardTitle>
@@ -411,6 +411,19 @@ const BODashboard = () => {
                       <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
                         <TrendingUp className="h-3 w-3 text-green-500" />
                         <span className="text-green-500">+15%</span>
+                        <span>지난 달 대비</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-muted/30">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-medium text-muted-foreground">이번 달 전환 회원 수</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-3xl font-bold">12</div>
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                        <TrendingUp className="h-3 w-3 text-green-500" />
+                        <span className="text-green-500">+8%</span>
                         <span>지난 달 대비</span>
                       </div>
                     </CardContent>
