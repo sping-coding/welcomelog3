@@ -7,6 +7,44 @@
  * - 실시간 미리보기
  * - 무료 플랜 제한 기능 표시 (폰트 잠금)
  * - 체험 모드 지원
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. 커스터마이징 데이터 저장 (Firestore)
+ *    - 임시 저장: users/{uid}/draftWelcomeLogs/{draftId}/customization
+ *    - 또는 Context/State로 다음 단계에 전달
+ *    {
+ *      loadingScreen: {
+ *        text: string,
+ *        textPosition: "top" | "center" | "bottom",
+ *        font: string,
+ *        textColor: string,
+ *        backgroundColor: string,
+ *        backgroundImage?: string,
+ *        emoticon: string
+ *      },
+ *      endingScreen: {
+ *        text: string,
+ *        textPosition: "top" | "center" | "bottom",
+ *        font: string,
+ *        textColor: string,
+ *        backgroundColor: string,
+ *        backgroundImage?: string,
+ *        emoticon: string,
+ *        showVisitorNumber: boolean
+ *      }
+ *    }
+ * 
+ * 2. 배경 이미지 업로드 (Firebase Storage)
+ *    - ref(storage, `drafts/${draftId}/backgrounds/${fileName}`)
+ *    - uploadBytes() 후 getDownloadURL()
+ * 
+ * 3. 체험 모드
+ *    - 임시 저장 없이 세션 스토리지 사용
+ *    - 체험 종료 시 데이터 삭제
+ * ========================================
  */
 
 import { useState, useRef } from "react";

@@ -9,6 +9,38 @@
  * - 실시간 미리보기
  * - 무료 플랜 제한 기능 표시
  * - 체험 모드 지원
+ * 
+ * ========================================
+ * 🔥 FIREBASE 연동 필요 항목
+ * ========================================
+ * 
+ * 1. 방명록 커스터마이징 데이터 저장 (Firestore)
+ *    - 임시 저장: users/{uid}/draftWelcomeLogs/{draftId}/guestbookCustomization
+ *    - 또는 Context/State로 다음 단계에 전달
+ *    {
+ *      sectionOrder: string[],          // 영역 순서
+ *      headerText: { text, font, color, size, align },
+ *      welcomeMessage: { text, font, color, size, align },
+ *      imageArea: { imageUrl, size, align },
+ *      inputFields: [
+ *        { id, type, label, required, options? }
+ *      ],
+ *      border: { enabled, color, width, radius },
+ *      backgroundColor: string
+ *    }
+ * 
+ * 2. 이미지 업로드 (Firebase Storage)
+ *    - ref(storage, `drafts/${draftId}/guestbook/${fileName}`)
+ *    - uploadBytes() 후 getDownloadURL()
+ * 
+ * 3. 입력 필드 설정
+ *    - 커스텀 필드는 welcomeLogs 문서에 저장
+ *    - 방문자 데이터 수집 시 해당 필드 구조 사용
+ * 
+ * 4. 체험 모드
+ *    - 임시 저장 없이 세션 스토리지 사용
+ *    - 체험 종료 시 데이터 삭제
+ * ========================================
  */
 
 import { useState, useRef } from "react";
