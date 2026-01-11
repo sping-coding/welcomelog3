@@ -86,6 +86,18 @@ const QR_STYLE_OPTIONS = [
   { id: "dots", label: "원형", description: "도트가 원형인 스타일" },
 ];
 
+/**
+ * QR 코드 테두리 모양 옵션
+ * - 각 모양은 고유한 ID, 레이블, 아이콘을 가짐
+ */
+const QR_BORDER_SHAPE_OPTIONS = [
+  { id: "square", label: "사각형", icon: "□" },
+  { id: "rounded", label: "둥근 사각형", icon: "▢" },
+  { id: "circle", label: "원형", icon: "○" },
+  { id: "heart", label: "하트", icon: "♥" },
+  { id: "house", label: "집 모양", icon: "⌂" },
+];
+
 const HORIZONTAL_POSITIONS = [
   { value: "left", label: "왼쪽", position: 0 },
   { value: "center", label: "가운데", position: 50 },
@@ -137,6 +149,7 @@ const CustomizeQRPage = () => {
   const [qrBorderWidth, setQrBorderWidth] = useState(2); // 테두리 두께 (px 단위)
   const [qrBorderColor, setQrBorderColor] = useState("#000000"); // 테두리 색상
   const [qrStyle, setQrStyle] = useState("default"); // QR 코드 스타일 (default, rounded, dots, smooth)
+  const [qrBorderShape, setQrBorderShape] = useState("square"); // QR 코드 테두리 모양
   const [logoEnabled, setLogoEnabled] = useState(false); // 로고 삽입 활성화 여부
   const [logoImage, setLogoImage] = useState<string | null>(null);
   const [logoSize, setLogoSize] = useState(50);
@@ -212,6 +225,7 @@ const CustomizeQRPage = () => {
       setQrBorderEnabled(false);
       setQrBorderWidth(2);
       setQrBorderColor("#000000");
+      setQrBorderShape("square"); // 테두리 모양도 초기화
       setQrStyle("default"); // 스타일도 기본형으로 초기화
       setLogoEnabled(false);
       setLogoImage(null);
@@ -712,6 +726,25 @@ const CustomizeQRPage = () => {
                   
                   {qrBorderEnabled && !isFreePlan && (
                     <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
+                      {/* 테두리 모양 선택 */}
+                      <div className="space-y-2">
+                        <Label className="text-xs">테두리 모양</Label>
+                        <div className="grid grid-cols-5 gap-2">
+                          {QR_BORDER_SHAPE_OPTIONS.map((shape) => (
+                            <Button
+                              key={shape.id}
+                              type="button"
+                              variant={qrBorderShape === shape.id ? "default" : "outline"}
+                              size="sm"
+                              className="flex flex-col items-center justify-center h-14 p-1"
+                              onClick={() => setQrBorderShape(shape.id)}
+                            >
+                              <span className="text-lg">{shape.icon}</span>
+                              <span className="text-[10px] mt-0.5">{shape.label}</span>
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
                           <Label className="text-xs">테두리 두께</Label>
