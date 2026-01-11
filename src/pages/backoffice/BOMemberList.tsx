@@ -59,8 +59,13 @@
  * ========================================
  */
 
-import { useState } from "react";
-import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn, UserX, CreditCard } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn, UserX, CreditCard, CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
+import { ko } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -201,12 +206,19 @@ const mockTransferHistory: TransferHistory[] = [
   { id: 3, welcomeLogId: 4, welcomeLogName: "이영희 생일파티", transfereeName: "최지원", transfereeMemberType: "비회원", transfereeEmail: "choijiwon@gmail.com", transferDate: "2025-09-25 09:15", status: "양도 취소" },
 ];
 
+const activityTypes = [
+  "회원가입", "로그인", "결제", "구독", "정보 수정", "환불", "웰컴록 삭제", "권한 양도", "권한 양수"
+];
+
 const mockActivities: Activity[] = [
   { id: 1, type: "로그인", description: "웹사이트 로그인", date: "2025-12-19 14:30:22", ip: "192.168.1.100" },
-  { id: 2, type: "웰컴록 생성", description: "김우진 ♥ 이수아 결혼식 웰컴록 생성", date: "2025-12-19 14:25:10", ip: "192.168.1.100" },
+  { id: 2, type: "웰컴록 삭제", description: "이영희 생일파티 웰컴록 삭제", date: "2025-12-19 14:25:10", ip: "192.168.1.100" },
   { id: 3, type: "결제", description: "프리미엄 요금제 결제 완료 (₩29,000)", date: "2025-12-18 10:15:33", ip: "192.168.1.100" },
   { id: 4, type: "정보 수정", description: "연락처 정보 수정", date: "2025-12-17 09:22:45", ip: "192.168.1.101" },
   { id: 5, type: "로그인", description: "모바일 앱 로그인", date: "2025-12-16 18:05:12", ip: "10.0.0.55" },
+  { id: 6, type: "권한 양도", description: "김우진 ♥ 이수아 결혼식 웰컴록 권한 양도", date: "2025-12-15 10:30:00", ip: "192.168.1.100" },
+  { id: 7, type: "구독", description: "프리미엄 요금제 구독 시작", date: "2025-11-01 10:00:00", ip: "192.168.1.100" },
+  { id: 8, type: "회원가입", description: "신규 회원가입 완료", date: "2025-10-20 09:15:00", ip: "192.168.1.100" },
 ];
 
 const mockPayments: Payment[] = [
@@ -244,6 +256,24 @@ const BOMemberList = () => {
   const [cancelTransferAlertOpen, setCancelTransferAlertOpen] = useState(false);
   const [targetTransfer, setTargetTransfer] = useState<TransferHistory | null>(null);
   const [immediateRefundAlertOpen, setImmediateRefundAlertOpen] = useState(false);
+  
+  // 활동 기록 검색 상태
+  const [activityTypeFilter, setActivityTypeFilter] = useState("all");
+  const [activityStartDate, setActivityStartDate] = useState<Date | undefined>(undefined);
+  const [activityEndDate, setActivityEndDate] = useState<Date | undefined>(undefined);
+
+  // 활동 기록 필터링
+  const filteredActivities = useMemo(() => {
+    return mockActivities.filter((activity) => {
+      const matchesType = activityTypeFilter === "all" || activity.type === activityTypeFilter;
+      
+      const activityDate = new Date(activity.date.replace(" ", "T"));
+      const matchesStartDate = !activityStartDate || activityDate >= activityStartDate;
+      const matchesEndDate = !activityEndDate || activityDate <= new Date(activityEndDate.getTime() + 24 * 60 * 60 * 1000 - 1);
+      
+      return matchesType && matchesStartDate && matchesEndDate;
+    });
+  }, [activityTypeFilter, activityStartDate, activityEndDate]);
 
   const handleViewWelcomeLogDetail = (log: WelcomeLog) => {
     setSelectedWelcomeLog(log);
@@ -968,7 +998,93 @@ const BOMemberList = () => {
 
                 <TabsContent value="activity" className="mt-6">
                   <div className="space-y-4">
-                    <h3 className="font-semibold">최근 활동 기록</h3>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold">최근 활동 기록 ({filteredActivities.length}건)</h3>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setActivityTypeFilter("all");
+                          setActivityStartDate(undefined);
+                          setActivityEndDate(undefined);
+                        }}
+                        className="text-muted-foreground"
+                      >
+                        <RefreshCw className="h-4 w-4 mr-1" />
+                        초기화
+                      </Button>
+                    </div>
+                    
+                    {/* 활동 검색 필터 */}
+                    <div className="flex flex-wrap gap-3 p-4 bg-muted/30 rounded-lg">
+                      <div className="flex-1 min-w-[150px]">
+                        <label className="text-xs text-muted-foreground mb-1 block">활동 유형</label>
+                        <Select value={activityTypeFilter} onValueChange={setActivityTypeFilter}>
+                          <SelectTrigger className="bg-background">
+                            <SelectValue placeholder="전체" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-popover">
+                            <SelectItem value="all">전체</SelectItem>
+                            {activityTypes.map((type) => (
+                              <SelectItem key={type} value={type}>{type}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="min-w-[150px]">
+                        <label className="text-xs text-muted-foreground mb-1 block">시작일</label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "w-full justify-start text-left font-normal bg-background",
+                                !activityStartDate && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {activityStartDate ? format(activityStartDate, "yyyy-MM-dd", { locale: ko }) : "시작일"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 bg-popover" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={activityStartDate}
+                              onSelect={setActivityStartDate}
+                              initialFocus
+                              className={cn("p-3 pointer-events-auto")}
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                      <div className="min-w-[150px]">
+                        <label className="text-xs text-muted-foreground mb-1 block">종료일</label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "w-full justify-start text-left font-normal bg-background",
+                                !activityEndDate && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {activityEndDate ? format(activityEndDate, "yyyy-MM-dd", { locale: ko }) : "종료일"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 bg-popover" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={activityEndDate}
+                              onSelect={setActivityEndDate}
+                              initialFocus
+                              className={cn("p-3 pointer-events-auto")}
+                            />
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                    </div>
+
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead className="bg-muted/50">
@@ -980,26 +1096,46 @@ const BOMemberList = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {mockActivities.map((activity) => (
-                            <tr key={activity.id} className="border-b border-border/50 hover:bg-muted/30">
-                              <td className="py-3 px-4">
-                                <span className={`px-2 py-0.5 rounded text-xs ${
-                                  activity.type === "로그인"
-                                    ? "bg-blue-100 text-blue-700"
-                                    : activity.type === "결제"
-                                    ? "bg-green-100 text-green-700"
-                                    : activity.type === "웰컴록 생성"
-                                    ? "bg-purple-100 text-purple-700"
-                                    : "bg-muted text-muted-foreground"
-                                }`}>
-                                  {activity.type}
-                                </span>
+                          {filteredActivities.length > 0 ? (
+                            filteredActivities.map((activity) => (
+                              <tr key={activity.id} className="border-b border-border/50 hover:bg-muted/30">
+                                <td className="py-3 px-4">
+                                  <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
+                                    activity.type === "로그인"
+                                      ? "bg-blue-100 text-blue-700"
+                                      : activity.type === "결제"
+                                      ? "bg-green-100 text-green-700"
+                                      : activity.type === "구독"
+                                      ? "bg-indigo-100 text-indigo-700"
+                                      : activity.type === "환불"
+                                      ? "bg-red-100 text-red-700"
+                                      : activity.type === "회원가입"
+                                      ? "bg-cyan-100 text-cyan-700"
+                                      : activity.type === "정보 수정"
+                                      ? "bg-yellow-100 text-yellow-700"
+                                      : activity.type === "웰컴록 삭제"
+                                      ? "bg-rose-100 text-rose-700"
+                                      : activity.type === "권한 양도"
+                                      ? "bg-purple-100 text-purple-700"
+                                      : activity.type === "권한 양수"
+                                      ? "bg-violet-100 text-violet-700"
+                                      : "bg-muted text-muted-foreground"
+                                  }`}>
+                                    {activity.type}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4">{activity.description}</td>
+                                <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{activity.date}</td>
+                                <td className="py-3 px-4 text-muted-foreground font-mono text-xs">{activity.ip}</td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={4} className="py-8 text-center text-muted-foreground">
+                                검색 결과가 없습니다.
                               </td>
-                              <td className="py-3 px-4">{activity.description}</td>
-                              <td className="py-3 px-4 text-muted-foreground">{activity.date}</td>
-                              <td className="py-3 px-4 text-muted-foreground font-mono text-xs">{activity.ip}</td>
                             </tr>
-                          ))}
+                          )}
                         </tbody>
                       </table>
                     </div>
