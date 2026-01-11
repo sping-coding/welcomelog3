@@ -135,6 +135,18 @@ interface Subscription {
   status: "활성" | "해지예정" | "만료";
   paymentMethod: string;
   monthlyPrice: number;
+  guestbookCountAfterSubscription: number; // 구독 후 생성된 방명록 개수
+}
+
+interface TransferHistory {
+  id: number;
+  welcomeLogId: number;
+  welcomeLogName: string;
+  transfereeName: string;
+  transfereeMemberType: "회원" | "비회원";
+  transfereeEmail: string;
+  transferDate: string;
+  status: "양도 완료" | "양도 실패" | "양도 취소";
 }
 
 interface Activity {
@@ -180,7 +192,14 @@ const mockSubscription: Subscription = {
   status: "활성",
   paymentMethod: "신용카드 (****-1234)",
   monthlyPrice: 29000,
+  guestbookCountAfterSubscription: 2, // 구독 후 생성된 방명록 개수
 };
+
+const mockTransferHistory: TransferHistory[] = [
+  { id: 1, welcomeLogId: 1, welcomeLogName: "김우진 ♥ 이수아 결혼식", transfereeName: "김양수", transfereeMemberType: "비회원", transfereeEmail: "yangsu.kim@example.com", transferDate: "2025-12-15 10:30", status: "양도 완료" },
+  { id: 2, welcomeLogId: 2, welcomeLogName: "2025 신년 모임", transfereeName: "박민수", transfereeMemberType: "회원", transfereeEmail: "parkminsoo@naver.com", transferDate: "2025-12-18 14:22", status: "양도 완료" },
+  { id: 3, welcomeLogId: 4, welcomeLogName: "이영희 생일파티", transfereeName: "최지원", transfereeMemberType: "비회원", transfereeEmail: "choijiwon@gmail.com", transferDate: "2025-09-25 09:15", status: "양도 취소" },
+];
 
 const mockActivities: Activity[] = [
   { id: 1, type: "로그인", description: "웹사이트 로그인", date: "2025-12-19 14:30:22", ip: "192.168.1.100" },
@@ -222,6 +241,9 @@ const BOMemberList = () => {
   const [refundAlertOpen, setRefundAlertOpen] = useState(false);
   const [restoreAlertOpen, setRestoreAlertOpen] = useState(false);
   const [targetWelcomeLog, setTargetWelcomeLog] = useState<WelcomeLog | null>(null);
+  const [cancelTransferAlertOpen, setCancelTransferAlertOpen] = useState(false);
+  const [targetTransfer, setTargetTransfer] = useState<TransferHistory | null>(null);
+  const [immediateRefundAlertOpen, setImmediateRefundAlertOpen] = useState(false);
 
   const handleViewWelcomeLogDetail = (log: WelcomeLog) => {
     setSelectedWelcomeLog(log);
@@ -343,6 +365,13 @@ const BOMemberList = () => {
   };
 
   const handleCancelSubscription = () => {
+    // 구독 후 생성된 방명록이 없으면 즉시 환불 모달 표시
+    if (subscriptionData.guestbookCountAfterSubscription === 0) {
+      setCancelSubscriptionOpen(false);
+      setImmediateRefundAlertOpen(true);
+      return;
+    }
+    
     setSubscriptionData(prev => ({ ...prev, status: "해지예정" }));
     setCancelSubscriptionOpen(false);
     toast({
@@ -566,11 +595,14 @@ const BOMemberList = () => {
 
             {selectedMember && (
               <Tabs defaultValue="basic" className="mt-4">
-                <TabsList className="grid w-full grid-cols-5">
+                <TabsList className={`grid w-full ${selectedMember.memberType !== "비회원" ? "grid-cols-6" : "grid-cols-5"}`}>
                   <TabsTrigger value="basic">기본정보</TabsTrigger>
                   <TabsTrigger value="welcomelogs">웰컴록</TabsTrigger>
                   <TabsTrigger value="subscription">구독정보</TabsTrigger>
                   <TabsTrigger value="payments">결제내역</TabsTrigger>
+                  {selectedMember.memberType !== "비회원" && (
+                    <TabsTrigger value="transfer">권한 양도 내역</TabsTrigger>
+                  )}
                   <TabsTrigger value="activity">활동기록</TabsTrigger>
                 </TabsList>
 
@@ -767,6 +799,15 @@ const BOMemberList = () => {
                             <p className="text-sm text-muted-foreground mb-1">결제 수단</p>
                             <p className="font-medium">{mockSubscription.paymentMethod}</p>
                           </div>
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">구독 후 생성된 방명록</p>
+                            <p className="font-semibold">
+                              {subscriptionData.guestbookCountAfterSubscription}건
+                              {subscriptionData.guestbookCountAfterSubscription === 0 && (
+                                <span className="ml-2 text-xs text-green-600 font-normal">(즉시 환불 가능)</span>
+                              )}
+                            </p>
+                          </div>
                         </div>
                         <div className="mt-6 pt-4 border-t border-border flex gap-2">
                           <Button variant="outline" size="sm" onClick={handleOpenPlanChange} className="gap-2">
@@ -855,6 +896,73 @@ const BOMemberList = () => {
                     </div>
                   </div>
                 </TabsContent>
+
+                {selectedMember.memberType !== "비회원" && (
+                  <TabsContent value="transfer" className="mt-6">
+                    <div className="space-y-4">
+                      <h3 className="font-semibold">권한 양도 내역 ({mockTransferHistory.length}건)</h3>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-sm table-fixed">
+                          <thead className="bg-muted/50">
+                            <tr className="border-b border-border">
+                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[180px]">웰컴록명</th>
+                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[100px]">양수인명</th>
+                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[80px]">회원구분</th>
+                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[180px]">양수인 이메일</th>
+                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[140px]">양도 일자</th>
+                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[100px]">양도 현황</th>
+                              <th className="text-center py-3 px-4 font-medium text-muted-foreground w-[100px]">관리</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {mockTransferHistory.map((transfer) => (
+                              <tr key={transfer.id} className="border-b border-border/50 hover:bg-muted/30">
+                                <td className="py-3 px-4 truncate" title={transfer.welcomeLogName}>{transfer.welcomeLogName}</td>
+                                <td className="py-3 px-4 font-medium">{transfer.transfereeName}</td>
+                                <td className="py-3 px-4">
+                                  <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
+                                    transfer.transfereeMemberType === "회원"
+                                      ? "bg-blue-100 text-blue-700"
+                                      : "bg-gray-100 text-gray-700"
+                                  }`}>
+                                    {transfer.transfereeMemberType}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4 text-muted-foreground truncate" title={transfer.transfereeEmail}>{transfer.transfereeEmail}</td>
+                                <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{transfer.transferDate}</td>
+                                <td className="py-3 px-4">
+                                  <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
+                                    transfer.status === "양도 완료"
+                                      ? "bg-green-100 text-green-700"
+                                      : transfer.status === "양도 취소"
+                                      ? "bg-red-100 text-red-700"
+                                      : "bg-orange-100 text-orange-700"
+                                  }`}>
+                                    {transfer.status}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4 text-center">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={transfer.status !== "양도 완료"}
+                                    onClick={() => {
+                                      setTargetTransfer(transfer);
+                                      setCancelTransferAlertOpen(true);
+                                    }}
+                                    className="text-red-600 hover:text-red-700 disabled:opacity-50"
+                                  >
+                                    양도 취소
+                                  </Button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </TabsContent>
+                )}
 
                 <TabsContent value="activity" className="mt-6">
                   <div className="space-y-4">
@@ -1197,6 +1305,70 @@ const BOMemberList = () => {
               <AlertDialogCancel>취소</AlertDialogCancel>
               <AlertDialogAction onClick={handleRestore}>
                 복구
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Cancel Transfer Alert Dialog */}
+        <AlertDialog open={cancelTransferAlertOpen} onOpenChange={setCancelTransferAlertOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>권한 양도 취소</AlertDialogTitle>
+              <AlertDialogDescription>
+                <strong>{targetTransfer?.welcomeLogName}</strong> 웰컴록에 대한 권한 양도를 취소하시겠습니까?
+                <br /><br />
+                양도 취소 시 양수인 <strong>{targetTransfer?.transfereeName}</strong>({targetTransfer?.transfereeEmail})의 해당 웰컴록 권한이 회수되고, 원래 소유자에게 권한이 반환됩니다.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={() => {
+                  if (targetTransfer) {
+                    toast({
+                      title: "권한 양도 취소 완료",
+                      description: `${targetTransfer.welcomeLogName} 웰컴록의 권한 양도가 취소되었습니다.`,
+                    });
+                    setCancelTransferAlertOpen(false);
+                    setTargetTransfer(null);
+                  }
+                }}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                양도 취소
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Immediate Refund Alert Dialog (구독 후 방명록 0건인 경우) */}
+        <AlertDialog open={immediateRefundAlertOpen} onOpenChange={setImmediateRefundAlertOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>즉시 환불 처리</AlertDialogTitle>
+              <AlertDialogDescription>
+                이 회원은 구독 후 생성한 방명록이 없어 <strong>즉시 환불</strong>이 가능합니다.
+                <br /><br />
+                구독을 해지하고 결제 금액 ₩{subscriptionData.monthlyPrice.toLocaleString()}을 즉시 환불 처리하시겠습니까?
+                <br /><br />
+                <span className="text-green-600 font-medium">✓ 즉시 환불 대상: 구독 후 방명록 생성 내역이 없음</span>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={() => {
+                  toast({
+                    title: "즉시 환불 처리 완료",
+                    description: `₩${subscriptionData.monthlyPrice.toLocaleString()}이 즉시 환불 처리되었습니다.`,
+                  });
+                  setImmediateRefundAlertOpen(false);
+                  setSubscriptionData(prev => ({ ...prev, status: "만료" }));
+                }}
+                className="bg-green-600 text-white hover:bg-green-700"
+              >
+                즉시 환불 처리
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
