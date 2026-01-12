@@ -1,3 +1,26 @@
+/**
+ * TrialEventInfoPage.tsx
+ * 
+ * 체험 모드 - 행사 정보 입력 페이지
+ * - 행사 이름 입력
+ * - 행사 기간 설정 (1~30일)
+ * - 캘린더로 행사 일정 선택
+ * - 가격 표시 (체험 모드이므로 0원)
+ * 
+ * ========================================
+ * 📝 체험 모드 안내
+ * ========================================
+ * 
+ * 이 페이지는 비로그인 사용자를 위한 체험 페이지입니다.
+ * 입력된 데이터는 useTrialMode 훅을 통해 localStorage에 임시 저장됩니다.
+ * 
+ * 실제 서비스와의 차이:
+ * - 결제 없이 무료 체험
+ * - 데이터는 브라우저 세션 동안만 유지
+ * - 회원가입 시 체험 데이터 초기화
+ * ========================================
+ */
+
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Minus, Plus, Calendar as CalendarIcon } from "lucide-react";
