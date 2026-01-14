@@ -801,7 +801,8 @@ const MyPage = () => {
               </AccordionContent>
             </AccordionItem>
 
-            {/* 구독 정보 */}
+            {/* [구독 기능 주석 처리] 구독 정보 아코디언 전체 비활성화 */}
+            {/*
             <AccordionItem value="subscription" className="border rounded-xl px-6 bg-card">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center gap-2">
@@ -810,108 +811,10 @@ const MyPage = () => {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4 pb-6">
-                {userData.subscriptionPlan ? (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label className="text-muted-foreground text-sm">현재 플랜</Label>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Crown className="h-5 w-5 text-primary" />
-                          <p className="text-foreground font-semibold text-lg">
-                            {userData.subscriptionPlan === "light" ? "라이트 플랜" : "프리미엄 플랜"}
-                          </p>
-                          {userData.subscriptionCancelled && (
-                            <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
-                              취소됨
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      {userData.subscriptionPlan === "light" && !userData.subscriptionCancelled && (
-                        <Button onClick={() => navigate("/subscription")} className="rounded-full">
-                          프리미엄 업그레이드
-                          <ChevronRight className="h-4 w-4 ml-1" />
-                        </Button>
-                      )}
-                    </div>
-                    <div>
-                      <Label className="text-muted-foreground text-sm">
-                        {userData.subscriptionCancelled ? "이용 가능 기간" : "구독 만료일"}
-                      </Label>
-                      <p className="text-foreground font-medium">{userData.subscriptionExpiry}</p>
-                      {userData.subscriptionCancelled && (
-                        <p className="text-sm text-muted-foreground mt-1">
-                          위 날짜 이후에는 서비스 이용이 중단됩니다.
-                        </p>
-                      )}
-                    </div>
-                    
-                    {userData.subscriptionPlan === "light" && !userData.subscriptionCancelled && (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <Label className="text-muted-foreground text-sm">이번 달 웰컴록 사용량</Label>
-                          <span className="text-sm font-semibold text-foreground">
-                            {userData.welcomeLogUsed} / {userData.welcomeLogLimit}개
-                          </span>
-                        </div>
-                        <div className="h-3 bg-muted rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-primary rounded-full transition-all duration-500"
-                            style={{ width: `${(userData.welcomeLogUsed / userData.welcomeLogLimit) * 100}%` }}
-                          />
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {userData.welcomeLogLimit - userData.welcomeLogUsed}개 남음
-                        </p>
-                      </div>
-                    )}
-
-                    {userData.subscriptionPlan === "premium" && !userData.subscriptionCancelled && (
-                      <div className="p-4 bg-muted/30 rounded-xl">
-                        <p className="text-sm text-muted-foreground">
-                          무제한으로 웰컴록을 생성할 수 있습니다.
-                        </p>
-                      </div>
-                    )}
-
-                    {/* 구독 취소/다시 구독하기 */}
-                    {userData.subscriptionCancelled ? (
-                      <div className="space-y-3 mt-4">
-                        <div className="p-4 bg-primary/5 border border-primary/20 rounded-xl">
-                          <p className="text-sm text-foreground">
-                            구독이 취소되었습니다. {getSubscriptionEndDate()}까지 현재 플랜의 모든 기능을 이용하실 수 있습니다.
-                          </p>
-                        </div>
-                        <Button 
-                          onClick={handleResubscribe} 
-                          className="w-full rounded-full"
-                        >
-                          다시 구독하기
-                          <ChevronRight className="h-4 w-4 ml-1" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex justify-end mt-2">
-                        <button 
-                          onClick={() => setCancelSubscriptionDialogOpen(true)}
-                          className="text-xs text-muted-foreground hover:text-destructive hover:underline transition-colors"
-                        >
-                          구독 취소
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-center py-6">
-                    <p className="text-muted-foreground mb-4">현재 구독 중인 플랜이 없습니다.</p>
-                    <Button onClick={() => navigate("/subscription")} className="rounded-full">
-                      구독하기
-                      <ChevronRight className="h-4 w-4 ml-1" />
-                    </Button>
-                  </div>
-                )}
+                ... 구독 정보 콘텐츠 ...
               </AccordionContent>
             </AccordionItem>
+            */}
 
             {/* 결제 내역 관리 */}
             <AccordionItem value="payment" className="border rounded-xl px-6 bg-card">

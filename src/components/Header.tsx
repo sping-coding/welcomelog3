@@ -9,7 +9,8 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, LogIn, Crown, User, LogOut, Settings, ChevronDown } from "lucide-react";
+// [구독 기능 주석 처리] Crown 아이콘 import 비활성화
+import { Menu, X, LogIn, User, LogOut, Settings, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -36,7 +37,8 @@ const Header = () => {
     { label: "웰컴록을 소개합니다", href: "/about", isLink: true },
     { label: "FAQ", href: "/faq", isLink: true },
     { label: "공지 및 이벤트", href: "/notice", isLink: true },
-    { label: "웰컴록 구독하기", href: "/subscription", isLink: true },
+    // [구독 기능 주석 처리] 구독하기 메뉴 비활성화
+    // { label: "웰컴록 구독하기", href: "/subscription", isLink: true },
   ];
 
   const handleLogout = () => {
@@ -53,27 +55,18 @@ const Header = () => {
         </Link>
 
         {/* Desktop Navigation */}
+        {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
           {navItems.map((item) => (
             item.isLink ? (
-              item.href === "/subscription" ? (
-                <Link
-                  key={item.label}
-                  to={item.href}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
-                >
-                  <Crown className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              ) : (
-                <Link
-                  key={item.label}
-                  to={item.href}
-                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-                >
-                  {item.label}
-                </Link>
-              )
+              // [구독 기능 주석 처리] 구독 링크 특별 스타일 조건 제거, 모든 링크 일반 스타일 적용
+              <Link
+                key={item.label}
+                to={item.href}
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              >
+                {item.label}
+              </Link>
             ) : (
               <a
                 key={item.label}
@@ -147,28 +140,17 @@ const Header = () => {
       {isMenuOpen && (
         <div className="md:hidden border-t border-border bg-card">
           <nav className="container py-4 flex flex-col gap-4">
+            {/* [구독 기능 주석 처리] 모바일 네비게이션에서도 구독 특별 스타일 제거 */}
             {navItems.map((item) => (
               item.isLink ? (
-                item.href === "/subscription" ? (
-                  <Link
-                    key={item.label}
-                    to={item.href}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80 py-2"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    <Crown className="h-4 w-4" />
-                    {item.label}
-                  </Link>
-                ) : (
-                  <Link
-                    key={item.label}
-                    to={item.href}
-                    className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary py-2"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                )
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary py-2"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
               ) : (
                 <a
                   key={item.label}

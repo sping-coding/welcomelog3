@@ -218,29 +218,30 @@ const yearlyMemberData = [
   { name: "2025", value: 2850 },
 ];
 
-const monthlySubscriberData = [
-  { name: "1월", light: 80, premium: 40 },
-  { name: "2월", light: 95, premium: 48 },
-  { name: "3월", light: 110, premium: 55 },
-  { name: "4월", light: 130, premium: 65 },
-  { name: "5월", light: 150, premium: 75 },
-  { name: "6월", light: 175, premium: 88 },
-  { name: "7월", light: 200, premium: 100 },
-  { name: "8월", light: 220, premium: 110 },
-  { name: "9월", light: 250, premium: 125 },
-  { name: "10월", light: 280, premium: 140 },
-  { name: "11월", light: 300, premium: 150 },
-  { name: "12월", light: 312, premium: 144 },
-];
+// [구독 기능 주석 처리] 구독자 월별 데이터 비활성화
+// const monthlySubscriberData = [
+//   { name: "1월", light: 80, premium: 40 },
+//   { name: "2월", light: 95, premium: 48 },
+//   { name: "3월", light: 110, premium: 55 },
+//   { name: "4월", light: 130, premium: 65 },
+//   { name: "5월", light: 150, premium: 75 },
+//   { name: "6월", light: 175, premium: 88 },
+//   { name: "7월", light: 200, premium: 100 },
+//   { name: "8월", light: 220, premium: 110 },
+//   { name: "9월", light: 250, premium: 125 },
+//   { name: "10월", light: 280, premium: 140 },
+//   { name: "11월", light: 300, premium: 150 },
+//   { name: "12월", light: 312, premium: 144 },
+// ];
 
-const yearlySubscriberData = [
-  { name: "2020", light: 120, premium: 60 },
-  { name: "2021", light: 220, premium: 110 },
-  { name: "2022", light: 350, premium: 175 },
-  { name: "2023", light: 520, premium: 260 },
-  { name: "2024", light: 750, premium: 375 },
-  { name: "2025", light: 980, premium: 490 },
-];
+// const yearlySubscriberData = [
+//   { name: "2020", light: 120, premium: 60 },
+//   { name: "2021", light: 220, premium: 110 },
+//   { name: "2022", light: 350, premium: 175 },
+//   { name: "2023", light: 520, premium: 260 },
+//   { name: "2024", light: 750, premium: 375 },
+//   { name: "2025", light: 980, premium: 490 },
+// ];
 
 const monthlyRevenueData = [
   { name: "1월", value: 8500000 },
@@ -325,7 +326,8 @@ const BODashboard = () => {
 
   // State for chart view type
   const [memberChartView, setMemberChartView] = useState<"monthly" | "yearly">("monthly");
-  const [subscriberChartView, setSubscriberChartView] = useState<"monthly" | "yearly">("monthly");
+  // [구독 기능 주석 처리] 구독자 차트 뷰 상태 비활성화
+  // const [subscriberChartView, setSubscriberChartView] = useState<"monthly" | "yearly">("monthly");
   const [revenueChartView, setRevenueChartView] = useState<"monthly" | "yearly">("monthly");
   const [refundChartView, setRefundChartView] = useState<"monthly" | "yearly">("monthly");
   const [inquiryChartView, setInquiryChartView] = useState<"monthly" | "yearly">("monthly");
@@ -376,7 +378,8 @@ const BODashboard = () => {
       <div className="space-y-6">
         <h1 className="text-2xl font-bold text-foreground">대시보드</h1>
 
-        <Accordion type="multiple" defaultValue={["members", "subscribers", "revenue", "refunds", "inquiries"]} className="space-y-4">
+        {/* [구독 기능 주석 처리] 구독 통계를 기본 열림에서 제거 */}
+        <Accordion type="multiple" defaultValue={["members", "revenue", "refunds", "inquiries"]} className="space-y-4">
           {/* 1. 회원 통계 */}
           <AccordionItem value="members" className="border rounded-lg bg-card px-4">
             <AccordionTrigger className="hover:no-underline py-4">
@@ -471,7 +474,9 @@ const BODashboard = () => {
             </AccordionContent>
           </AccordionItem>
 
+          {/* [구독 기능 주석 처리] 구독 통계 아코디언 전체 비활성화 */}
           {/* 2. 구독 통계 */}
+          {/*
           <AccordionItem value="subscribers" className="border rounded-lg bg-card px-4">
             <AccordionTrigger className="hover:no-underline py-4">
               <div className="flex items-center gap-3">
@@ -480,114 +485,10 @@ const BODashboard = () => {
               </div>
             </AccordionTrigger>
             <AccordionContent className="pb-6">
-              <div className="space-y-6">
-                {/* Stats Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <Card className="bg-muted/30">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium text-muted-foreground">전체 구독자 수</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold">456</div>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                        <TrendingUp className="h-3 w-3 text-green-500" />
-                        <span className="text-green-500">+18%</span>
-                        <span>지난 달 대비</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-muted/30">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium text-muted-foreground">이번 달 구독자 수</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold">32</div>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                        <TrendingUp className="h-3 w-3 text-green-500" />
-                        <span className="text-green-500">+25%</span>
-                        <span>지난 달 대비</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-muted/30">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium text-muted-foreground">라이트 요금제</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-blue-600">312</div>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                        <TrendingUp className="h-3 w-3 text-green-500" />
-                        <span className="text-green-500">+10%</span>
-                        <span>지난 달 대비</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-muted/30">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm font-medium text-muted-foreground">프리미엄 요금제</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-3xl font-bold text-amber-600">144</div>
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-                        <TrendingUp className="h-3 w-3 text-green-500" />
-                        <span className="text-green-500">+25%</span>
-                        <span>지난 달 대비</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Chart */}
-                <Card className="bg-muted/30">
-                  <CardHeader className="flex flex-row items-center justify-between pb-2">
-                    <CardTitle className="text-sm font-medium">
-                      {getChartTitle("구독자 현황 그래프", subscriberChartView)}
-                    </CardTitle>
-                    <Select value={subscriberChartView} onValueChange={(v) => setSubscriberChartView(v as "monthly" | "yearly")}>
-                      <SelectTrigger className="h-8 w-24">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="monthly">월별</SelectItem>
-                        <SelectItem value="yearly">년도별</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="h-[300px]">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={subscriberChartView === "monthly" ? monthlySubscriberData : yearlySubscriberData}>
-                          <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                          <XAxis dataKey="name" className="text-xs" />
-                          <YAxis className="text-xs" />
-                          <Tooltip 
-                            contentStyle={{ 
-                              backgroundColor: 'hsl(var(--popover))', 
-                              border: '1px solid hsl(var(--border))',
-                              borderRadius: '8px'
-                            }}
-                            formatter={(value: number, name: string) => [`${value}명`, name === 'light' ? '라이트' : '프리미엄']}
-                          />
-                          <Bar dataKey="light" fill="#3B82F6" name="라이트" radius={[4, 4, 0, 0]} />
-                          <Bar dataKey="premium" fill="#F59E0B" name="프리미엄" radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                    <div className="flex items-center justify-center gap-6 mt-4">
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded bg-blue-500"></div>
-                        <span className="text-sm text-muted-foreground">라이트</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded bg-amber-500"></div>
-                        <span className="text-sm text-muted-foreground">프리미엄</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+              ... 구독 통계 콘텐츠 ...
             </AccordionContent>
           </AccordionItem>
+          */}
 
           {/* 3. 매출 통계 */}
           <AccordionItem value="revenue" className="border rounded-lg bg-card px-4">

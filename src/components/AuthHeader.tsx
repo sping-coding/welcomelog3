@@ -10,7 +10,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, PlusCircle, ChevronDown, Crown, User, LogOut } from "lucide-react";
+// [구독 기능 주석 처리] Crown 아이콘 import 비활성화
+import { Menu, X, PlusCircle, ChevronDown, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/welcomelog-logo.png";
 
@@ -49,7 +50,8 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
     { label: "나의 웰컴록", href: "/my-welcomelog", key: "my-welcomelog" },
     { label: "FAQ", href: "/faq", key: "faq" },
     { label: "공지 및 이벤트", href: "/notice", key: "notice" },
-    { label: "웰컴록 구독하기", href: "/subscription", key: "subscription", isSubscription: true },
+    // [구독 기능 주석 처리] 구독하기 메뉴 비활성화
+    // { label: "웰컴록 구독하기", href: "/subscription", key: "subscription", isSubscription: true },
   ];
 
   return (
@@ -61,30 +63,21 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
         </Link>
 
         {/* Desktop Navigation */}
+        {/* Desktop Navigation */}
+        {/* [구독 기능 주석 처리] 구독 특별 스타일 조건 제거 */}
         <nav className="hidden md:flex items-center gap-8">
           {navItems.map((item) => (
-            item.isSubscription ? (
-              <Link
-                key={item.key}
-                to={item.href}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
-              >
-                <Crown className="h-4 w-4" />
-                {item.label}
-              </Link>
-            ) : (
-              <Link
-                key={item.key}
-                to={item.href}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  currentPage === item.key 
-                    ? "text-primary border-b-2 border-primary pb-1" 
-                    : "text-muted-foreground"
-                }`}
-              >
-                {item.label}
-              </Link>
-            )
+            <Link
+              key={item.key}
+              to={item.href}
+              className={`text-sm font-medium transition-colors hover:text-primary ${
+                currentPage === item.key 
+                  ? "text-primary border-b-2 border-primary pb-1" 
+                  : "text-muted-foreground"
+              }`}
+            >
+              {item.label}
+            </Link>
           ))}
         </nav>
 
@@ -144,30 +137,19 @@ const AuthHeader = ({ currentPage }: AuthHeaderProps) => {
       {/* Mobile Menu */}
       {isMenuOpen && (
         <div className="md:hidden border-t border-border bg-card">
+          {/* [구독 기능 주석 처리] 모바일 네비게이션에서도 구독 특별 스타일 제거 */}
           <nav className="container py-4 flex flex-col gap-4">
             {navItems.map((item) => (
-              item.isSubscription ? (
-                <Link
-                  key={item.key}
-                  to={item.href}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80 py-2"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  <Crown className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              ) : (
-                <Link
-                  key={item.key}
-                  to={item.href}
-                  className={`text-sm font-medium transition-colors hover:text-primary py-2 ${
-                    currentPage === item.key ? "text-primary" : "text-muted-foreground"
-                  }`}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              )
+              <Link
+                key={item.key}
+                to={item.href}
+                className={`text-sm font-medium transition-colors hover:text-primary py-2 ${
+                  currentPage === item.key ? "text-primary" : "text-muted-foreground"
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {item.label}
+              </Link>
             ))}
             <div className="pt-2 border-t border-border">
               <Link to="/create-welcomelog" onClick={() => setIsMenuOpen(false)}>
