@@ -884,7 +884,8 @@ const MyPage = () => {
               </AccordionContent>
             </AccordionItem>
 
-            {/* 쿠폰 관리 */}
+            {/* [쿠폰 기능 주석 처리] 쿠폰 관리 아코디언 전체 비활성화 */}
+            {/*
             <AccordionItem value="coupon" className="border rounded-xl px-6 bg-card">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center gap-2">
@@ -893,90 +894,10 @@ const MyPage = () => {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-4 pb-6 space-y-6">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="쿠폰 코드를 입력하세요"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value)}
-                    className="h-12 rounded-full px-5"
-                  />
-                  <Button onClick={handleCouponRegister} className="h-12 rounded-full px-6">
-                    등록
-                  </Button>
-                </div>
-
-                <div>
-                  <h4 className="text-sm font-medium text-foreground mb-3">보유 쿠폰</h4>
-                  {coupons.filter(c => !c.used).length > 0 ? (
-                    <div className="space-y-3">
-                      {coupons.filter(c => !c.used).map((coupon) => (
-                        <div
-                          key={coupon.id}
-                          className="p-4 rounded-xl bg-primary/5 border border-primary/20"
-                        >
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="font-medium text-foreground">{coupon.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                코드: {coupon.code} · 만료: {coupon.expiry}
-                              </p>
-                            </div>
-                            <p className="text-lg font-bold text-primary">{coupon.discount}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-center text-muted-foreground py-4">보유한 쿠폰이 없습니다.</p>
-                  )}
-                </div>
-
-                <Separator />
-
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-sm font-medium text-foreground">쿠폰 사용 내역</h4>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-primary hover:text-primary"
-                      onClick={() => setCouponUsageDialogOpen(true)}
-                    >
-                      더보기
-                      <ChevronRight className="h-4 w-4 ml-1" />
-                    </Button>
-                  </div>
-                  {couponUsageHistory.length > 0 ? (
-                    <div className="space-y-3">
-                      {couponUsageHistory.map((usage) => (
-                        <div
-                          key={usage.id}
-                          className="p-4 rounded-xl bg-muted/50 border border-muted"
-                        >
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="font-medium text-foreground">{usage.name}</p>
-                              <p className="text-sm text-muted-foreground">
-                                코드: {usage.code} · 사용일: {usage.usedDate}
-                              </p>
-                              <p className="text-xs text-muted-foreground mt-1">
-                                사용처: {usage.usedFor}
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <p className="text-lg font-bold text-muted-foreground">{usage.discount}</p>
-                              <p className="text-xs text-muted-foreground">사용완료</p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-center text-muted-foreground py-4">쿠폰 사용 내역이 없습니다.</p>
-                  )}
-                </div>
+                ... 쿠폰 관리 콘텐츠 ...
               </AccordionContent>
             </AccordionItem>
+            */}
 
             {/* 1:1 문의 관리 */}
             <AccordionItem value="inquiry" className="border rounded-xl px-6 bg-card">

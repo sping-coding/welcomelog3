@@ -33,14 +33,15 @@ const menuItems: MenuItem[] = [
       { label: "회원 통합 조회", href: "/backoffice/members" },
     ],
   },
-  {
-    label: "쿠폰 관리",
-    icon: Ticket,
-    children: [
-      { label: "쿠폰 목록", href: "/backoffice/coupons" },
-      { label: "쿠폰 배부", href: "/backoffice/coupon-distribution" },
-    ],
-  },
+  // [쿠폰 기능 주석 처리] 쿠폰 관리 메뉴 비활성화
+  // {
+  //   label: "쿠폰 관리",
+  //   icon: Ticket,
+  //   children: [
+  //     { label: "쿠폰 목록", href: "/backoffice/coupons" },
+  //     { label: "쿠폰 배부", href: "/backoffice/coupon-distribution" },
+  //   ],
+  // },
   {
     label: "콘텐츠 관리",
     icon: Megaphone,
