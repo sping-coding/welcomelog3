@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useWelcomeLogCreation } from "@/contexts/WelcomeLogCreationContext";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 
@@ -58,6 +59,8 @@ const EventInfoPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
+  const { setEventInfo, setPlanType } = useWelcomeLogCreation();
+  
   const plan = searchParams.get("plan") || "standard";
   const isStandard = plan === "standard";
 
@@ -149,15 +152,15 @@ const EventInfoPage = () => {
     );
   };
 
-  const handleNext = () => {
-    // 유효성 검사
+  // 유효성 검사 함수
+  const validateEventInfo = (): boolean => {
     if (!eventName.trim()) {
       toast({
         title: "입력 오류",
         description: "행사 이름을 입력해주세요.",
         variant: "destructive",
       });
-      return;
+      return false;
     }
 
     if (isStandard && selectedDates.length === 0) {
@@ -166,7 +169,7 @@ const EventInfoPage = () => {
         description: "행사 일정을 선택해주세요.",
         variant: "destructive",
       });
-      return;
+      return false;
     }
 
     if (isStandard && selectedDates.length < eventDays) {
@@ -175,7 +178,7 @@ const EventInfoPage = () => {
         description: `${eventDays}일간의 행사 일정을 모두 선택해주세요. (${selectedDates.length}/${eventDays}일 선택됨)`,
         variant: "destructive",
       });
-      return;
+      return false;
     }
 
     if (!isStandard && !freeDate) {
@@ -184,11 +187,42 @@ const EventInfoPage = () => {
         description: "행사 일정을 선택해주세요.",
         variant: "destructive",
       });
-      return;
+      return false;
     }
+
+    return true;
+  };
+
+  // Context에 행사 정보 저장
+  const saveEventInfoToContext = () => {
+    const eventDates = isStandard ? selectedDates : (freeDate ? [freeDate] : []);
+    
+    setPlanType(isStandard ? "standard" : "free");
+    setEventInfo({
+      eventName: eventName.trim(),
+      eventDays: isStandard ? eventDays : 1,
+      eventDates,
+    });
+  };
+
+  const handleNext = () => {
+    if (!validateEventInfo()) return;
+    
+    // Context에 저장
+    saveEventInfoToContext();
 
     // 다음 단계 (커스텀 페이지)로 이동
     navigate(`/customize-welcomelog?plan=${plan}`);
+  };
+
+  const handleUseTemplate = () => {
+    if (!validateEventInfo()) return;
+    
+    // Context에 저장
+    saveEventInfoToContext();
+
+    // 템플릿 선택 페이지로 이동
+    navigate(`/template-select?plan=${plan}`);
   };
 
   return (
@@ -430,16 +464,23 @@ const EventInfoPage = () => {
         </div>
 
         {/* 하단 버튼 영역 */}
-        <div className="flex justify-center gap-4 mt-8">
+        <div className="flex flex-col sm:flex-row justify-center gap-4 mt-8">
           <Button
             variant="outline"
-            className="w-40 h-12 rounded-full border-muted-foreground text-muted-foreground hover:bg-muted"
+            className="w-full sm:w-40 h-12 rounded-full border-muted-foreground text-muted-foreground hover:bg-muted"
             onClick={() => navigate("/create-welcomelog")}
           >
             뒤로가기
           </Button>
           <Button
-            className="w-40 h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground"
+            variant="outline"
+            className="w-full sm:w-40 h-12 rounded-full border-primary text-primary hover:bg-primary/10"
+            onClick={handleUseTemplate}
+          >
+            템플릿 사용
+          </Button>
+          <Button
+            className="w-full sm:w-40 h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground"
             onClick={handleNext}
           >
             다음 단계
