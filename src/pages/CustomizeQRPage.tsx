@@ -40,13 +40,16 @@
  *    - ref(storage, `drafts/${draftId}/qr/${fileName}`)
  *    - uploadBytes() 후 getDownloadURL()
  * 
- * 3. QR 코드 URL 생성
- *    - 웰컴록 생성 완료 후 고유 URL 생성
- *    - welcomeLogs/{welcomeLogId}의 publicUrl 필드
+ * 3. ⭐ QR 코드 URL 생성 (중요!)
+ *    - 웰컴록 생성 완료 후 고유 welcomeLogId 생성
+ *    - QR 코드에 인코딩될 URL: `${window.location.origin}/visitor/${welcomeLogId}`
+ *    - 방문자가 QR 스캔 → /visitor/:id 페이지로 이동 → 해당 웰컴록의 방명록 표시
+ *    - welcomeLogs/{welcomeLogId} 문서에 publicUrl 필드로 저장
  * 
  * 4. 체험 모드
  *    - 임시 저장 없이 세션 스토리지 사용
  *    - 체험 종료 시 데이터 삭제
+ *    - 체험 모드에서는 임시 ID(예: "trial-preview")로 미리보기 URL 생성
  * ========================================
  */
 
@@ -163,6 +166,26 @@ const CustomizeQRPage = () => {
 
   const handleFreePlanClick = () => {
     setShowPlanAlert(true);
+  };
+
+  /**
+   * ⭐ QR 코드에 인코딩될 방문자 페이지 URL
+   * 
+   * 🔥 Firebase 연동 시:
+   * - 웰컴록 생성 과정에서 임시로 draftId 사용
+   * - 생성 완료 후 실제 welcomeLogId로 교체
+   * - URL 형식: `${window.location.origin}/visitor/${welcomeLogId}`
+   * 
+   * 현재: 미리보기용 임시 URL (실제 저장 시 Firebase에서 생성된 ID로 교체됨)
+   */
+  const getVisitorPageUrl = () => {
+    // 체험 모드일 경우 체험용 임시 ID 사용
+    if (isTrialMode) {
+      return `${window.location.origin}/visitor/trial-preview`;
+    }
+    // 실제 생성 시에는 Firebase에서 생성된 welcomeLogId가 들어감
+    // 현재는 미리보기용 임시 ID
+    return `${window.location.origin}/visitor/preview-123`;
   };
 
   const [activeTab, setActiveTab] = useState("qr");
@@ -1052,8 +1075,12 @@ const CustomizeQRPage = () => {
                       overflow: "hidden",
                     }}
                   >
+                    {/* 
+                      ⭐ QR 코드에 방문자 페이지 URL 인코딩
+                      방문자가 이 QR을 스캔하면 /visitor/:id 페이지로 이동
+                    */}
                     <StyledQRCode
-                      value="https://welcomelog.example.com/guest/123"
+                      value={getVisitorPageUrl()}
                       size={Math.min(qrSize, 200)}
                       qrStyle={qrStyle as "default" | "rounded" | "dots" | "smooth"}
                       color={qrColor}

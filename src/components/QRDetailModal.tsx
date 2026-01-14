@@ -6,6 +6,20 @@
  * - 배경 설정 (색상, 이미지, 메인/환영 문구, 테두리)
  * - 체험 모드에서 다운로드 제한
  * - 커스텀 수정 모드 토글
+ * 
+ * ========================================
+ * ⭐ QR 코드 URL 구조
+ * ========================================
+ * 
+ * QR 코드 스캔 시 방문자 페이지로 이동:
+ * - URL 형식: /visitor/{welcomeLogId}
+ * - 예시: https://yourdomain.com/visitor/abc123xyz
+ * 
+ * 🔥 Firebase 연동 시:
+ * - welcomeLogId는 Firestore에서 자동 생성된 문서 ID
+ * - QR 코드 생성/수정 시 이 URL이 인코딩됨
+ * - 방문자가 스캔 → VisitorPage.tsx에서 해당 웰컴록 데이터 로드
+ * ========================================
  */
 
 import { useState, useRef } from "react";
@@ -94,21 +108,40 @@ interface TextSettings {
  * @property onOpenChange - 모달 상태 변경 핸들러
  * @property isTrialMode - 체험 모드 여부 (기본값: false)
  * @property isFreePlan - 무료 플랜 여부 (기본값: false)
+ * @property welcomeLogId - 웰컴록 ID (QR 코드 URL 생성용)
  */
 interface QRDetailModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isTrialMode?: boolean;
   isFreePlan?: boolean;
+  welcomeLogId?: string;
 }
 
-const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = false }: QRDetailModalProps) => {
+const QRDetailModal = ({ 
+  open, 
+  onOpenChange, 
+  isTrialMode = false, 
+  isFreePlan = false,
+  welcomeLogId = "sample-id"
+}: QRDetailModalProps) => {
   const { toast } = useToast();
   const previewRef = useRef<HTMLDivElement>(null);
   const logoImageRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState("qr"); // 현재 활성 탭 (qr 또는 background)
   const [isEditMode, setIsEditMode] = useState(false); // 커스텀 수정 모드 여부
   const [showPlanAlert, setShowPlanAlert] = useState(false); // 플랜 제한 알림 표시 여부
+
+  /**
+   * ⭐ QR 코드에 인코딩될 방문자 페이지 URL
+   * 
+   * 방문자가 QR 코드를 스캔하면 이 URL로 이동:
+   * - 형식: /visitor/{welcomeLogId}
+   * - VisitorPage.tsx에서 해당 웰컴록의 커스터마이징을 로드하여 표시
+   */
+  const getVisitorPageUrl = () => {
+    return `${window.location.origin}/visitor/${welcomeLogId}`;
+  };
 
   /**
    * handleFreePlanClick - 무료 플랜 제한 기능 클릭 시 알림 표시
@@ -765,8 +798,9 @@ const QRDetailModal = ({ open, onOpenChange, isTrialMode = false, isFreePlan = f
                       borderRadius: `${Math.max(0, qrCornerRadius - qrBorderWidth)}px`,
                     }}
                   >
+                    {/* ⭐ QR 코드에 방문자 페이지 URL 인코딩 */}
                     <StyledQRCode
-                      value="https://welcomelog.com/sample"
+                      value={getVisitorPageUrl()}
                       size={qrSize * 0.4}
                       qrStyle={qrStyle as "default" | "rounded" | "dots" | "smooth"}
                       color={qrColor}
