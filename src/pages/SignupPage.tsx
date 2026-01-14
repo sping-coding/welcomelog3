@@ -201,9 +201,9 @@ const SignupPage = () => {
       return;
     }
 
-    // 회원가입 성공 시 나의 웰컴록 페이지로 이동
+    // 회원가입 성공 시 회원가입 완료 페이지로 이동
     toast({ title: "회원가입이 완료되었습니다!" });
-    navigate("/my-welcomelog");
+    navigate("/signup-complete");
   };
 
   return (

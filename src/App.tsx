@@ -19,6 +19,7 @@ import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SignupPage from "./pages/SignupPage";
+import SignupCompletePage from "./pages/SignupCompletePage";
 import MyWelcomeLogPage from "./pages/MyWelcomeLogPage";
 import CreateWelcomeLogPage from "./pages/CreateWelcomeLogPage";
 import EventInfoPage from "./pages/EventInfoPage";
@@ -76,6 +77,7 @@ const App = () => (
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/signup" element={<SignupPage />} />
+                <Route path="/signup-complete" element={<SignupCompletePage />} />
                 <Route path="/my-welcomelog" element={<MyWelcomeLogPage />} />
                 <Route path="/my-welcomelog/:id" element={<WelcomeLogDetailPage />} />
                 <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
