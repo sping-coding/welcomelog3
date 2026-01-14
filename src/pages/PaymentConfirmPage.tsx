@@ -38,17 +38,27 @@ const PaymentConfirmPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const plan = searchParams.get("plan") || "standard";
+  const template = searchParams.get("template"); // 템플릿 사용 여부
   const { toast } = useToast();
   const { creationData, getFullWelcomeLogData, resetCreationData } = useWelcomeLogCreation();
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const steps = [
-    { id: 1, label: "플랜 선택", completed: true },
-    { id: 2, label: "행사 정보 입력", completed: true },
-    { id: 3, label: "웰컴록 커스텀", completed: true },
-    { id: 4, label: plan === "free" ? "최종 확인" : "결제", completed: false, active: true },
-    { id: 5, label: "생성 완료", completed: false },
-  ];
+  // 템플릿 사용 시 단계 표시 변경
+  const steps = template
+    ? [
+        { id: 1, label: "플랜 선택", completed: true },
+        { id: 2, label: "행사 정보 입력", completed: true },
+        { id: 3, label: "템플릿 선택", completed: true },
+        { id: 4, label: plan === "free" ? "최종 확인" : "결제", completed: false, active: true },
+        { id: 5, label: "생성 완료", completed: false },
+      ]
+    : [
+        { id: 1, label: "플랜 선택", completed: true },
+        { id: 2, label: "행사 정보 입력", completed: true },
+        { id: 3, label: "웰컴록 커스텀", completed: true },
+        { id: 4, label: plan === "free" ? "최종 확인" : "결제", completed: false, active: true },
+        { id: 5, label: "생성 완료", completed: false },
+      ];
 
   // Context에서 행사 정보 가져오기 (없으면 기본값)
   const eventInfo = creationData.eventInfo || {
@@ -77,7 +87,12 @@ const PaymentConfirmPage = () => {
   const totalPrice = calculatePrice();
 
   const handleGoBack = () => {
-    navigate(`/customize-qr?plan=${plan}`);
+    // 템플릿 사용 시 템플릿 선택 페이지로, 아니면 QR 커스텀 페이지로
+    if (template) {
+      navigate(`/template-select?plan=${plan}`);
+    } else {
+      navigate(`/customize-qr?plan=${plan}`);
+    }
   };
 
   /**
