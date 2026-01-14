@@ -3,6 +3,7 @@
  * 
  * 템플릿 선택 페이지
  * - 6가지 템플릿 중 하나 선택
+ * - 미리보기 기능
  * - 선택 후 결제 페이지로 이동
  * 
  * ========================================
@@ -11,14 +12,6 @@
  * 
  * 1. 템플릿 데이터 (Firestore - 선택사항)
  *    - templates 컬렉션에서 동적으로 템플릿 로드 가능
- *    {
- *      id: string,
- *      name: string,
- *      description: string,
- *      customization: WelcomeLogCustomization,
- *      qrSettings: QRSettings,
- *      guestbookSettings: GuestbookSettings
- *    }
  * 
  * 2. 사용자 선택 저장
  *    - WelcomeLogCreationContext에 템플릿 데이터 저장
@@ -28,199 +21,16 @@
 
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useWelcomeLogCreation } from "@/contexts/WelcomeLogCreationContext";
+import { templateConfigs, getTemplateConfigById, TemplateConfig } from "@/data/templateConfigs";
+import TemplatePreviewModal from "@/components/TemplatePreviewModal";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
-
-// 템플릿 타입 정의
-interface Template {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-}
-
-// 템플릿 목록
-const templates: Template[] = [
-  {
-    id: "default",
-    name: "기본 템플릿",
-    description: "모든 행사에 어울리는 깔끔한 기본 디자인",
-    icon: "📋",
-  },
-  {
-    id: "wedding",
-    name: "결혼식 템플릿",
-    description: "아름다운 결혼식을 위한 로맨틱한 디자인",
-    icon: "💒",
-  },
-  {
-    id: "funeral",
-    name: "장례식 템플릿",
-    description: "엄숙하고 정중한 추모를 위한 디자인",
-    icon: "🕯️",
-  },
-  {
-    id: "seminar",
-    name: "기업 세미나 템플릿",
-    description: "전문적인 비즈니스 행사를 위한 디자인",
-    icon: "🏢",
-  },
-  {
-    id: "birthday",
-    name: "돌잔치 템플릿",
-    description: "아기의 첫 생일을 축하하는 귀여운 디자인",
-    icon: "🎂",
-  },
-  {
-    id: "filial",
-    name: "효도 잔치 템플릿",
-    description: "부모님의 장수를 축하하는 따뜻한 디자인",
-    icon: "🎉",
-  },
-];
-
-// 템플릿별 기본 설정값 (추후 Firebase에서 가져올 수 있음)
-const getTemplateSettings = (templateId: string) => {
-  switch (templateId) {
-    case "wedding":
-      return {
-        customization: {
-          backgroundColor: "#FDF2F8",
-          primaryColor: "#EC4899",
-          titleText: "환영합니다",
-          subTitleText: "저희 결혼식에 오신 것을 환영합니다",
-          fontFamily: "serif",
-        },
-        qrSettings: {
-          dotColor: "#EC4899",
-          backgroundColor: "#FFFFFF",
-          dotStyle: "rounded" as const,
-          cornerStyle: "square" as const,
-          cornerDotStyle: "dot" as const,
-        },
-        guestbookSettings: {
-          isEnabled: true,
-          title: "축하 메시지를 남겨주세요",
-          placeholder: "신랑 신부에게 따뜻한 메시지를 남겨주세요.",
-        },
-      };
-    case "funeral":
-      return {
-        customization: {
-          backgroundColor: "#1F2937",
-          primaryColor: "#6B7280",
-          titleText: "삼가 조의를 표합니다",
-          subTitleText: "고인의 명복을 빕니다",
-          fontFamily: "serif",
-        },
-        qrSettings: {
-          dotColor: "#374151",
-          backgroundColor: "#FFFFFF",
-          dotStyle: "square" as const,
-          cornerStyle: "square" as const,
-          cornerDotStyle: "square" as const,
-        },
-        guestbookSettings: {
-          isEnabled: true,
-          title: "조문록",
-          placeholder: "고인에 대한 추모의 글을 남겨주세요.",
-        },
-      };
-    case "seminar":
-      return {
-        customization: {
-          backgroundColor: "#1E3A5F",
-          primaryColor: "#3B82F6",
-          titleText: "환영합니다",
-          subTitleText: "세미나에 참석해주셔서 감사합니다",
-          fontFamily: "sans-serif",
-        },
-        qrSettings: {
-          dotColor: "#1E40AF",
-          backgroundColor: "#FFFFFF",
-          dotStyle: "square" as const,
-          cornerStyle: "square" as const,
-          cornerDotStyle: "square" as const,
-        },
-        guestbookSettings: {
-          isEnabled: true,
-          title: "참석자 방명록",
-          placeholder: "세미나에 대한 의견을 남겨주세요.",
-        },
-      };
-    case "birthday":
-      return {
-        customization: {
-          backgroundColor: "#FEFCE8",
-          primaryColor: "#FBBF24",
-          titleText: "첫 번째 생일을 축하합니다",
-          subTitleText: "우리 아기의 돌잔치에 오신 것을 환영합니다",
-          fontFamily: "sans-serif",
-        },
-        qrSettings: {
-          dotColor: "#F59E0B",
-          backgroundColor: "#FFFFFF",
-          dotStyle: "dots" as const,
-          cornerStyle: "dot" as const,
-          cornerDotStyle: "dot" as const,
-        },
-        guestbookSettings: {
-          isEnabled: true,
-          title: "축하 메시지",
-          placeholder: "아기에게 축하의 말씀을 남겨주세요.",
-        },
-      };
-    case "filial":
-      return {
-        customization: {
-          backgroundColor: "#FEF3C7",
-          primaryColor: "#DC2626",
-          titleText: "장수를 축하합니다",
-          subTitleText: "효도 잔치에 오신 것을 환영합니다",
-          fontFamily: "serif",
-        },
-        qrSettings: {
-          dotColor: "#B91C1C",
-          backgroundColor: "#FFFFFF",
-          dotStyle: "rounded" as const,
-          cornerStyle: "square" as const,
-          cornerDotStyle: "dot" as const,
-        },
-        guestbookSettings: {
-          isEnabled: true,
-          title: "축하 인사",
-          placeholder: "건강과 장수를 기원하는 메시지를 남겨주세요.",
-        },
-      };
-    default:
-      return {
-        customization: {
-          backgroundColor: "#FFFFFF",
-          primaryColor: "#6366F1",
-          titleText: "환영합니다",
-          subTitleText: "방문해주셔서 감사합니다",
-          fontFamily: "sans-serif",
-        },
-        qrSettings: {
-          dotColor: "#4F46E5",
-          backgroundColor: "#FFFFFF",
-          dotStyle: "rounded" as const,
-          cornerStyle: "square" as const,
-          cornerDotStyle: "dot" as const,
-        },
-        guestbookSettings: {
-          isEnabled: true,
-          title: "방명록",
-          placeholder: "방문 소감을 남겨주세요.",
-        },
-      };
-  }
-};
 
 const TemplateSelectPage = () => {
   const navigate = useNavigate();
@@ -232,6 +42,8 @@ const TemplateSelectPage = () => {
   const isStandard = plan === "standard";
   
   const [selectedTemplate, setSelectedTemplate] = useState<string>("default");
+  const [previewTemplate, setPreviewTemplate] = useState<TemplateConfig | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // 가격 계산 (행사 일수 기반)
   const basePrice = 5900;
@@ -249,6 +61,14 @@ const TemplateSelectPage = () => {
     { label: "생성 완료", active: false },
   ];
 
+  const handlePreview = (templateId: string) => {
+    const template = getTemplateConfigById(templateId);
+    if (template) {
+      setPreviewTemplate(template);
+      setIsPreviewOpen(true);
+    }
+  };
+
   const handleSelectTemplate = () => {
     if (!selectedTemplate) {
       toast({
@@ -260,12 +80,20 @@ const TemplateSelectPage = () => {
     }
 
     // 선택한 템플릿의 설정값 가져오기
-    const templateSettings = getTemplateSettings(selectedTemplate);
+    const template = getTemplateConfigById(selectedTemplate);
+    if (!template) {
+      toast({
+        title: "오류",
+        description: "템플릿 정보를 찾을 수 없습니다.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     // Context에 템플릿 설정 저장
-    setCustomization(templateSettings.customization as any);
-    setQRSettings(templateSettings.qrSettings as any);
-    setGuestbookSettings(templateSettings.guestbookSettings as any);
+    setCustomization(template.customization as any);
+    setQRSettings(template.qrSettings as any);
+    setGuestbookSettings(template.guestbookSettings as any);
 
     // 결제 페이지로 이동
     navigate(`/payment-confirm?plan=${plan}&template=${selectedTemplate}`);
@@ -320,8 +148,8 @@ const TemplateSelectPage = () => {
             onValueChange={setSelectedTemplate}
             className="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
-            {templates.map((template) => (
-              <div key={template.id} className="relative">
+            {templateConfigs.map((template) => (
+              <div key={template.id} className="relative group">
                 <RadioGroupItem
                   value={template.id}
                   id={template.id}
@@ -335,16 +163,43 @@ const TemplateSelectPage = () => {
                       : "border-border hover:border-primary/50"
                     }`}
                 >
-                  <span className="text-3xl">{template.icon}</span>
-                  <div className="flex-1">
-                    <div className="font-medium text-foreground mb-1">
+                  {/* 템플릿 미니 프리뷰 */}
+                  <div 
+                    className="w-14 h-20 rounded-md flex items-center justify-center text-2xl shrink-0 shadow-sm"
+                    style={{ backgroundColor: template.customization.backgroundColor }}
+                  >
+                    {template.icon}
+                  </div>
+                  
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-foreground mb-1 flex items-center gap-2">
                       {template.name}
+                      {/* 컬러 인디케이터 */}
+                      <span 
+                        className="w-3 h-3 rounded-full inline-block"
+                        style={{ backgroundColor: template.customization.primaryColor }}
+                      />
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground line-clamp-2">
                       {template.description}
                     </p>
+                    {/* 미리보기 버튼 */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handlePreview(template.id);
+                      }}
+                      className="mt-2 text-xs text-primary hover:underline flex items-center gap-1"
+                    >
+                      <Eye className="w-3 h-3" />
+                      미리보기
+                    </button>
                   </div>
-                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center
+                  
+                  {/* 선택 표시 */}
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0
                     ${selectedTemplate === template.id 
                       ? "border-primary" 
                       : "border-muted-foreground"
@@ -379,6 +234,12 @@ const TemplateSelectPage = () => {
                 <span className="text-muted-foreground">선택된 플랜</span>
                 <span className="text-foreground font-medium">{isStandard ? "Standard" : "Free"}</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">선택된 템플릿</span>
+                <span className="text-foreground font-medium">
+                  {templateConfigs.find(t => t.id === selectedTemplate)?.name || "-"}
+                </span>
+              </div>
             </div>
           </div>
         )}
@@ -410,6 +271,13 @@ const TemplateSelectPage = () => {
       </main>
 
       <Footer />
+
+      {/* 미리보기 모달 */}
+      <TemplatePreviewModal
+        open={isPreviewOpen}
+        onOpenChange={setIsPreviewOpen}
+        template={previewTemplate}
+      />
     </div>
   );
 };
