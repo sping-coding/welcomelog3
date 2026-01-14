@@ -11,64 +11,36 @@
  * ========================================
  * 
  * 1. 이전 단계에서 저장한 임시 데이터 조회
- *    - Context/State에서 가져오거나
- *    - Firestore users/{uid}/draftWelcomeLogs/{draftId} 임시 저장 문서 조회
+ *    - WelcomeLogCreationContext에서 가져옴
+ *    - 또는 Firestore users/{uid}/draftWelcomeLogs/{draftId} 조회
  * 
  * 2. 결제 처리 (Cloud Functions + 결제 PG사 연동)
  *    - Cloud Functions 호출: /api/payments/create
  *    - PG사 결제 창 연동 (토스페이먼츠, 아임포트 등)
- *    
- *    결제 요청 데이터:
- *    {
- *      userId: string,
- *      planType: "standard" | "free",
- *      eventName: string,
- *      eventDays: number,
- *      amount: number,
- *      eventSchedule: Date[]
- *    }
  * 
  * 3. 결제 성공 시 Firestore 저장
+ *    - createWelcomeLog() 함수 호출
  *    - payments 컬렉션에 결제 기록 추가
- *    {
- *      id: string,
- *      userId: string,
- *      type: "웰컴록",
- *      productName: string,
- *      amount: number,
- *      paymentMethod: string,
- *      status: "완료",
- *      paidAt: Timestamp,
- *      welcomeLogId: string      // 생성된 웰컴록 ID
- *    }
- *    
- *    - welcomeLogs 컬렉션에 웰컴록 문서 생성
- *    {
- *      ownerId: string,
- *      eventName: string,
- *      eventDates: Timestamp[],
- *      planType: "standard" | "free",
- *      status: "진행 준비중",
- *      visitorCount: 0,
- *      createdAt: Timestamp
- *    }
- * 
- * 4. 무료 플랜인 경우
- *    - 결제 없이 바로 welcomeLogs 컬렉션에 문서 생성
- *    - payments 컬렉션에는 amount: 0으로 기록 (선택사항)
  * ========================================
  */
 
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, CreditCard } from "lucide-react";
+import { ArrowLeft, CreditCard, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useWelcomeLogCreation } from "@/contexts/WelcomeLogCreationContext";
+import { createWelcomeLog } from "@/services/welcomeLogService";
 
 const PaymentConfirmPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const plan = searchParams.get("plan") || "standard";
+  const { toast } = useToast();
+  const { creationData, getFullWelcomeLogData, resetCreationData } = useWelcomeLogCreation();
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const steps = [
     { id: 1, label: "플랜 선택", completed: true },
@@ -78,20 +50,26 @@ const PaymentConfirmPage = () => {
     { id: 5, label: "생성 완료", completed: false },
   ];
 
-  // TODO: 실제 데이터는 상태 관리나 API에서 가져와야 함
-  const eventInfo = {
-    plan: plan === "standard" ? "스탠다드" : "무료",
+  // Context에서 행사 정보 가져오기 (없으면 기본값)
+  const eventInfo = creationData.eventInfo || {
     eventName: "행사 이름 정보",
-    eventDuration: plan === "standard" ? "3일" : "1일",
-    eventSchedule: plan === "standard" 
-      ? ["2024년 1월 15일 (1일차)", "2024년 1월 16일 (2일차)", "2024년 1월 17일 (3일차)"]
-      : ["2024년 1월 15일"],
+    eventDays: plan === "standard" ? 3 : 1,
+    eventDates: plan === "standard" 
+      ? [new Date("2024-01-15"), new Date("2024-01-16"), new Date("2024-01-17")]
+      : [new Date("2024-01-15")],
+  };
+
+  const formatEventSchedule = () => {
+    return eventInfo.eventDates.map((date, index) => {
+      const d = new Date(date);
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${index + 1}일차)`;
+    });
   };
 
   // 가격 계산 (스탠다드: 5,900원 기본 + 추가일당 1,900원)
   const calculatePrice = () => {
     if (plan === "free") return 0;
-    const baseDays = parseInt(eventInfo.eventDuration) || 1;
+    const baseDays = eventInfo.eventDays || 1;
     if (baseDays === 1) return 5900;
     return 5900 + (baseDays - 1) * 1900;
   };
@@ -102,45 +80,108 @@ const PaymentConfirmPage = () => {
     navigate(`/customize-qr?plan=${plan}`);
   };
 
-  const handlePayment = () => {
-    /**
-     * ========================================
-     * 💳 PG 결제 연동 (스탠다드 플랜)
-     * ========================================
-     * 
-     * 1. PG사 결제 모듈 초기화
-     *    - 토스페이먼츠, 아임포트(포트원), NHN KCP 등
-     *    - SDK 초기화 및 결제창 호출
-     * 
-     * 2. 결제 요청 데이터:
-     *    {
-     *      orderId: string,           // 주문 고유 ID
-     *      orderName: "웰컴록 스탠다드 플랜",
-     *      amount: totalPrice,        // 결제 금액
-     *      customerEmail: string,
-     *      customerName: string,
-     *      successUrl: "/creation-complete",
-     *      failUrl: "/payment-confirm?plan=standard"
-     *    }
-     * 
-     * 3. 결제 성공 콜백:
-     *    - Cloud Functions /api/payments/verify 호출
-     *    - 결제 검증 후 Firestore에 결제 기록 저장
-     *    - welcomeLogs 컬렉션에 웰컴록 생성
-     *    - /creation-complete로 리다이렉트
-     * 
-     * 4. 결제 실패/취소 콜백:
-     *    - 에러 메시지 표시
-     *    - 결제 페이지 유지
-     * ========================================
-     */
-    console.log("결제 진행");
-    // 무료 플랜은 결제 없이 바로 생성
-    if (plan === "free") {
-      navigate("/creation-complete?plan=free");
-    } else {
-      // TODO: PG 결제 연동 후 성공 시 이동
-      navigate("/creation-complete?plan=standard");
+  /**
+   * 결제/생성 처리
+   * 
+   * ========================================
+   * 🔥 FIREBASE 연동 시 변경사항
+   * ========================================
+   * 
+   * 1. 스탠다드 플랜 (결제 필요):
+   *    - PG사 결제 모듈 호출
+   *    - 결제 성공 콜백에서 아래 로직 실행
+   * 
+   * 2. 무료 플랜 (결제 불필요):
+   *    - 바로 아래 로직 실행
+   * 
+   * 3. welcomeLogService.createWelcomeLog() 호출:
+   *    - 현재: localStorage에 저장
+   *    - Firebase 연동 후: Firestore에 저장
+   * ========================================
+   */
+  const handlePayment = async () => {
+    setIsProcessing(true);
+
+    try {
+      // 웰컴록 데이터 생성
+      const welcomeLogData = getFullWelcomeLogData();
+      
+      if (!welcomeLogData) {
+        toast({
+          title: "오류",
+          description: "행사 정보가 없습니다. 처음부터 다시 시작해주세요.",
+          variant: "destructive",
+        });
+        navigate("/create-welcomelog");
+        return;
+      }
+
+      /**
+       * ========================================
+       * 💳 PG 결제 연동 포인트 (스탠다드 플랜)
+       * ========================================
+       * 
+       * if (plan === "standard") {
+       *   // 1. PG사 결제창 호출
+       *   const paymentResult = await callPaymentGateway({
+       *     orderId: `order_${Date.now()}`,
+       *     orderName: `웰컴록 스탠다드 플랜 - ${welcomeLogData.eventName}`,
+       *     amount: totalPrice,
+       *     customerEmail: currentUser.email,
+       *     customerName: currentUser.name,
+       *   });
+       *   
+       *   if (!paymentResult.success) {
+       *     throw new Error(paymentResult.message);
+       *   }
+       *   
+       *   // 2. 결제 검증 (Cloud Functions)
+       *   await verifyPayment(paymentResult.paymentKey);
+       *   
+       *   // 3. payments 컬렉션에 결제 기록 추가
+       *   await addDoc(collection(db, "payments"), {
+       *     userId: currentUser.uid,
+       *     type: "웰컴록",
+       *     productName: welcomeLogData.eventName,
+       *     amount: totalPrice,
+       *     paymentMethod: paymentResult.method,
+       *     status: "완료",
+       *     paidAt: Timestamp.now(),
+       *     welcomeLogId: newWelcomeLog.id,
+       *   });
+       * }
+       * ========================================
+       */
+
+      // 웰컴록 생성 (Firestore 또는 localStorage에 저장)
+      // TODO: Firebase 연동 시 ownerId를 실제 인증된 사용자 UID로 변경
+      const newWelcomeLog = await createWelcomeLog({
+        ...welcomeLogData,
+        ownerId: "user_temp_001", // Firebase Auth UID로 대체 필요
+      });
+
+      console.log("✅ 웰컴록 생성 완료:", newWelcomeLog);
+
+      // 생성 데이터 초기화
+      resetCreationData();
+
+      toast({
+        title: "웰컴록 생성 완료!",
+        description: "웰컴록이 성공적으로 생성되었습니다.",
+      });
+
+      // 생성 완료 페이지로 이동 (생성된 웰컴록 ID 전달)
+      navigate(`/creation-complete?plan=${plan}&id=${newWelcomeLog.id}`);
+
+    } catch (error) {
+      console.error("웰컴록 생성 실패:", error);
+      toast({
+        title: "생성 실패",
+        description: "웰컴록 생성 중 오류가 발생했습니다. 다시 시도해주세요.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -196,7 +237,9 @@ const PaymentConfirmPage = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center py-2 border-b">
                 <span className="text-muted-foreground">선택하신 플랜</span>
-                <span className="font-medium">{eventInfo.plan} 플랜</span>
+                <span className="font-medium">
+                  {plan === "standard" ? "스탠다드" : plan === "subscription" ? "구독" : "무료"} 플랜
+                </span>
               </div>
               <div className="flex justify-between items-center py-2">
                 <span className="text-muted-foreground">행사 이름</span>
@@ -214,12 +257,12 @@ const PaymentConfirmPage = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center py-2 border-b">
                 <span className="text-muted-foreground">행사 기간</span>
-                <span className="font-medium">{eventInfo.eventDuration}</span>
+                <span className="font-medium">{eventInfo.eventDays}일</span>
               </div>
               <div className="py-2">
                 <span className="text-muted-foreground block mb-2">행사 일정 상세</span>
                 <div className="space-y-1 mt-2">
-                  {eventInfo.eventSchedule.map((date, index) => (
+                  {formatEventSchedule().map((date, index) => (
                     <div key={index} className="text-sm py-1 px-3 bg-muted rounded">
                       {date}
                     </div>
@@ -237,9 +280,9 @@ const PaymentConfirmPage = () => {
                 {plan === "free" ? "무료" : `₩${totalPrice.toLocaleString()}`}
               </span>
             </div>
-            {plan === "standard" && (
+            {plan === "standard" && eventInfo.eventDays > 1 && (
               <p className="text-sm text-muted-foreground mt-2">
-                기본 ₩5,900 + 추가일({parseInt(eventInfo.eventDuration) - 1}일) × ₩1,900
+                기본 ₩5,900 + 추가일({eventInfo.eventDays - 1}일) × ₩1,900
               </p>
             )}
           </div>
@@ -251,6 +294,7 @@ const PaymentConfirmPage = () => {
             variant="outline"
             className="flex-1 h-12"
             onClick={handleGoBack}
+            disabled={isProcessing}
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             뒤로가기
@@ -258,9 +302,19 @@ const PaymentConfirmPage = () => {
           <Button
             className="flex-1 h-12"
             onClick={handlePayment}
+            disabled={isProcessing}
           >
-            {plan !== "free" && <CreditCard className="w-4 h-4 mr-2" />}
-            {plan === "free" ? "웰컴록 생성" : "결제 진행"}
+            {isProcessing ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                처리 중...
+              </>
+            ) : (
+              <>
+                {plan !== "free" && <CreditCard className="w-4 h-4 mr-2" />}
+                {plan === "free" ? "웰컴록 생성" : "결제 진행"}
+              </>
+            )}
           </Button>
         </div>
       </main>
