@@ -56,6 +56,7 @@
 import { useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import StyledQRCode from "@/components/StyledQRCode";
+import HeartQRCode from "@/components/HeartQRCode";
 import QRStylePreview from "@/components/QRStylePreview";
 import AuthHeader from "@/components/AuthHeader";
 import Header from "@/components/Header";
@@ -128,6 +129,7 @@ const QR_STYLE_OPTIONS = [
   { id: "default", label: "기본형", description: "기본 네모 모양" },
   { id: "rounded", label: "라운드형", description: "모서리가 둥근 스타일" },
   { id: "dots", label: "원형", description: "도트가 원형인 스타일" },
+  { id: "heart", label: "하트형", description: "하트 모양 QR 코드" },
 ];
 
 const HORIZONTAL_POSITIONS = [
@@ -1079,16 +1081,28 @@ const CustomizeQRPage = () => {
                       ⭐ QR 코드에 방문자 페이지 URL 인코딩
                       방문자가 이 QR을 스캔하면 /visitor/:id 페이지로 이동
                     */}
-                    <StyledQRCode
-                      value={getVisitorPageUrl()}
-                      size={Math.min(qrSize, 200)}
-                      qrStyle={qrStyle as "default" | "rounded" | "dots" | "smooth"}
-                      color={qrColor}
-                      bgColor="#ffffff"
-                      errorLevel={qrErrorLevel}
-                      logoImage={logoEnabled ? logoImage : null}
-                      logoSize={logoSize}
-                    />
+                    {qrStyle === "heart" ? (
+                      <HeartQRCode
+                        value={getVisitorPageUrl()}
+                        size={Math.min(qrSize, 200)}
+                        fgColor={qrColor}
+                        bgColor="#ffffff"
+                        level={qrErrorLevel}
+                        logoImage={logoEnabled ? logoImage : null}
+                        logoSize={logoSize}
+                      />
+                    ) : (
+                      <StyledQRCode
+                        value={getVisitorPageUrl()}
+                        size={Math.min(qrSize, 200)}
+                        qrStyle={qrStyle as "default" | "rounded" | "dots" | "smooth"}
+                        color={qrColor}
+                        bgColor="#ffffff"
+                        errorLevel={qrErrorLevel}
+                        logoImage={logoEnabled ? logoImage : null}
+                        logoSize={logoSize}
+                      />
+                    )}
                   </div>
                 </div>
               </div>
