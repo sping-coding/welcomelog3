@@ -25,6 +25,7 @@ import SignupCompletePage from "./pages/SignupCompletePage";
 import MyWelcomeLogPage from "./pages/MyWelcomeLogPage";
 import CreateWelcomeLogPage from "./pages/CreateWelcomeLogPage";
 import EventInfoPage from "./pages/EventInfoPage";
+import TemplateSelectPage from "./pages/TemplateSelectPage";
 import CustomizeWelcomeLogPage from "./pages/CustomizeWelcomeLogPage";
 import CustomizeGuestbookPage from "./pages/CustomizeGuestbookPage";
 import CustomizeQRPage from "./pages/CustomizeQRPage";
@@ -89,6 +90,7 @@ const App = () => (
                   <Route path="/my-welcomelog/:id" element={<WelcomeLogDetailPage />} />
                   <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
                   <Route path="/event-info" element={<EventInfoPage />} />
+                  <Route path="/template-select" element={<TemplateSelectPage />} />
                   <Route path="/customize-welcomelog" element={<CustomizeWelcomeLogPage />} />
                   <Route path="/customize-guestbook" element={<CustomizeGuestbookPage />} />
                   <Route path="/customize-qr" element={<CustomizeQRPage />} />
