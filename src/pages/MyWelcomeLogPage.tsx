@@ -96,35 +96,35 @@ import { useToast } from "@/hooks/use-toast";
  * ========================================
  */
 const initialWelcomeLogs = [
-  // 양도됨 2개
-  {
-    id: "1",
-    eventName: "2025 신년 워크숍",
-    startDate: "2025-01-01",
-    endDate: "2025-01-02",
-    status: "upcoming" as const,
-    daysUntil: 11,
-    visitorCount: 0,
-    retentionDays: 30,
-    planType: "standard" as const,
-    hasPassword: false,
-    password: null,
-    isTransferred: true,
-  },
-  {
-    id: "2",
-    eventName: "가을 페스티벌",
-    startDate: "2024-11-15",
-    endDate: "2024-11-17",
-    status: "completed" as const,
-    daysUntil: -36,
-    visitorCount: 156,
-    retentionDays: 7,
-    planType: "standard" as const,
-    hasPassword: false,
-    password: null,
-    isTransferred: true,
-  },
+  // [권한 양도 기능 주석 처리] 양도됨 2개
+  // {
+  //   id: "1",
+  //   eventName: "2025 신년 워크숍",
+  //   startDate: "2025-01-01",
+  //   endDate: "2025-01-02",
+  //   status: "upcoming" as const,
+  //   daysUntil: 11,
+  //   visitorCount: 0,
+  //   retentionDays: 30,
+  //   planType: "standard" as const,
+  //   hasPassword: false,
+  //   password: null,
+  //   isTransferred: true,
+  // },
+  // {
+  //   id: "2",
+  //   eventName: "가을 페스티벌",
+  //   startDate: "2024-11-15",
+  //   endDate: "2024-11-17",
+  //   status: "completed" as const,
+  //   daysUntil: -36,
+  //   visitorCount: 156,
+  //   retentionDays: 7,
+  //   planType: "standard" as const,
+  //   hasPassword: false,
+  //   password: null,
+  //   isTransferred: true,
+  // },
   // 스탠다드 플랜 2개 (진행중 / 양도됨)
   {
     id: "3",
@@ -140,49 +140,50 @@ const initialWelcomeLogs = [
     password: null,
     isTransferred: false,
   },
-  {
-    id: "4",
-    eventName: "팀 점심 모임",
-    startDate: "2024-12-28",
-    endDate: "2024-12-28",
-    status: "upcoming" as const,
-    daysUntil: 7,
-    visitorCount: 0,
-    retentionDays: 7,
-    planType: "standard" as const,
-    hasPassword: false,
-    password: null,
-    isTransferred: true,
-  },
-  // 무료 플랜 2개 (양도됨)
-  {
-    id: "5",
-    eventName: "권한 양도된 이벤트 A",
-    startDate: "2024-12-15",
-    endDate: "2024-12-15",
-    status: "completed" as const,
-    daysUntil: -6,
-    visitorCount: 89,
-    retentionDays: 30,
-    planType: "free" as const,
-    hasPassword: false,
-    password: null,
-    isTransferred: true,
-  },
-  {
-    id: "6",
-    eventName: "권한 양도된 이벤트 B",
-    startDate: "2024-12-10",
-    endDate: "2024-12-10",
-    status: "completed" as const,
-    daysUntil: -11,
-    visitorCount: 45,
-    retentionDays: 30,
-    planType: "free" as const,
-    hasPassword: false,
-    password: null,
-    isTransferred: true,
-  },
+  // [권한 양도 기능 주석 처리] 양도된 스탠다드 플랜
+  // {
+  //   id: "4",
+  //   eventName: "팀 점심 모임",
+  //   startDate: "2024-12-28",
+  //   endDate: "2024-12-28",
+  //   status: "upcoming" as const,
+  //   daysUntil: 7,
+  //   visitorCount: 0,
+  //   retentionDays: 7,
+  //   planType: "standard" as const,
+  //   hasPassword: false,
+  //   password: null,
+  //   isTransferred: true,
+  // },
+  // [권한 양도 기능 주석 처리] 무료 플랜 2개 (양도됨)
+  // {
+  //   id: "5",
+  //   eventName: "권한 양도된 이벤트 A",
+  //   startDate: "2024-12-15",
+  //   endDate: "2024-12-15",
+  //   status: "completed" as const,
+  //   daysUntil: -6,
+  //   visitorCount: 89,
+  //   retentionDays: 30,
+  //   planType: "free" as const,
+  //   hasPassword: false,
+  //   password: null,
+  //   isTransferred: true,
+  // },
+  // {
+  //   id: "6",
+  //   eventName: "권한 양도된 이벤트 B",
+  //   startDate: "2024-12-10",
+  //   endDate: "2024-12-10",
+  //   status: "completed" as const,
+  //   daysUntil: -11,
+  //   visitorCount: 45,
+  //   retentionDays: 30,
+  //   planType: "free" as const,
+  //   hasPassword: false,
+  //   password: null,
+  //   isTransferred: true,
+  // },
   // 비밀번호 걸려있는 것 2개 (무료 플랜)
   {
     id: "7",
@@ -478,8 +479,8 @@ const MyWelcomeLogPage = () => {
               <span>전체</span>
               <ChevronDown className="h-4 w-4" />
             </button>
-            {/* 양도된 웰컴록 숨기기 토글 */}
-            <div className="flex items-center gap-2">
+            {/* [권한 양도 기능 주석 처리] 양도된 웰컴록 숨기기 토글 */}
+            {/* <div className="flex items-center gap-2">
               <Switch
                 id="hide-transferred"
                 checked={hideTransferred}
@@ -488,7 +489,7 @@ const MyWelcomeLogPage = () => {
               <Label htmlFor="hide-transferred" className="text-sm text-muted-foreground cursor-pointer">
                 양도된 웰컴록 숨기기
               </Label>
-            </div>
+            </div> */}
           </div>
           <div className="relative w-full sm:w-64">
             <Input
@@ -645,7 +646,7 @@ const MyWelcomeLogPage = () => {
             <AlertDialogDescription>
               {(() => {
                 const selectedLog = welcomeLogs.find(log => log.id === selectedLogId);
-                if (selectedLog?.planType === "standard" && selectedLog.status === "upcoming") {
+                if (selectedLog?.planType === "standard" && (selectedLog.status as string) === "upcoming") {
                   return "정말 삭제 하시겠습니까? 행사 시작 전이므로 결제하신 5,900원이 자동 환불 처리됩니다.";
                 }
                 return "정말 삭제 하시겠습니까?";
