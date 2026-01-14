@@ -29,9 +29,10 @@ import CustomizeQRPage from "./pages/CustomizeQRPage";
 import PaymentConfirmPage from "./pages/PaymentConfirmPage";
 import CreationCompletePage from "./pages/CreationCompletePage";
 import WelcomeLogDetailPage from "./pages/WelcomeLogDetailPage";
-import SubscriptionPage from "./pages/SubscriptionPage";
-import SubscriptionPaymentPage from "./pages/SubscriptionPaymentPage";
-import SubscriptionCompletePage from "./pages/SubscriptionCompletePage";
+// [구독 기능 주석 처리] 구독 관련 페이지 import 비활성화
+// import SubscriptionPage from "./pages/SubscriptionPage";
+// import SubscriptionPaymentPage from "./pages/SubscriptionPaymentPage";
+// import SubscriptionCompletePage from "./pages/SubscriptionCompletePage";
 import MyPage from "./pages/MyPage";
 import FAQPage from "./pages/FAQPage";
 import NoticePage from "./pages/NoticePage";
@@ -47,7 +48,8 @@ import TrialDetailPage from "./pages/trial/TrialDetailPage";
 import BODashboard from "./pages/backoffice/BODashboard";
 import BOMemberList from "./pages/backoffice/BOMemberList";
 import BOWelcomeLogList from "./pages/backoffice/BOWelcomeLogList";
-import BOSubscriptionList from "./pages/backoffice/BOSubscriptionList";
+// [구독 기능 주석 처리] BO 구독 관리 페이지 import 비활성화
+// import BOSubscriptionList from "./pages/backoffice/BOSubscriptionList";
 import BOPaymentList from "./pages/backoffice/BOPaymentList";
 import BONoticeList from "./pages/backoffice/BONoticeList";
 import BOPopupList from "./pages/backoffice/BOPopupList";
@@ -87,9 +89,10 @@ const App = () => (
                 <Route path="/customize-qr" element={<CustomizeQRPage />} />
                 <Route path="/payment-confirm" element={<PaymentConfirmPage />} />
                 <Route path="/creation-complete" element={<CreationCompletePage />} />
-                <Route path="/subscription" element={<SubscriptionPage />} />
-                <Route path="/subscription/payment" element={<SubscriptionPaymentPage />} />
-                <Route path="/subscription/complete" element={<SubscriptionCompletePage />} />
+                {/* [구독 기능 주석 처리] 구독 관련 라우트 비활성화 */}
+                {/* <Route path="/subscription" element={<SubscriptionPage />} /> */}
+                {/* <Route path="/subscription/payment" element={<SubscriptionPaymentPage />} /> */}
+                {/* <Route path="/subscription/complete" element={<SubscriptionCompletePage />} /> */}
                 <Route path="/my-page" element={<MyPage />} />
                 <Route path="/faq" element={<FAQPage />} />
                 <Route path="/notice" element={<NoticePage />} />
@@ -106,7 +109,8 @@ const App = () => (
                 <Route path="/backoffice" element={<BODashboard />} />
                 <Route path="/backoffice/members" element={<BOMemberList />} />
                 <Route path="/backoffice/welcomelogs" element={<BOWelcomeLogList />} />
-                <Route path="/backoffice/subscriptions" element={<BOSubscriptionList />} />
+                {/* [구독 기능 주석 처리] BO 구독 관리 라우트 비활성화 */}
+                {/* <Route path="/backoffice/subscriptions" element={<BOSubscriptionList />} /> */}
                 <Route path="/backoffice/payments" element={<BOPaymentList />} />
                 <Route path="/backoffice/notices" element={<BONoticeList />} />
                 <Route path="/backoffice/popups" element={<BOPopupList />} />
