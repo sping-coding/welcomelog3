@@ -268,7 +268,7 @@ const TemplateSelectPage = () => {
     setGuestbookSettings(templateSettings.guestbookSettings as any);
 
     // 결제 페이지로 이동
-    navigate(`/subscription-payment?plan=${plan}&template=${selectedTemplate}`);
+    navigate(`/payment-confirm?plan=${plan}&template=${selectedTemplate}`);
   };
 
   return (
