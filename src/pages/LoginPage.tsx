@@ -93,7 +93,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useTransferMode } from "@/hooks/useTransferMode";
+// [권한 양도 기능 주석 처리]
+// import { useTransferMode } from "@/hooks/useTransferMode";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -109,13 +110,19 @@ const securityQuestions = [
 const LoginPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { 
-    getPendingTransferForUser, 
-    checkNonMemberLogin, 
-    acceptTransfer, 
-    addTransferredWelcomeLog,
-    setIsTemporaryMember 
-  } = useTransferMode();
+  // [권한 양도 기능 주석 처리]
+  // const { 
+  //   getPendingTransferForUser, 
+  //   checkNonMemberLogin, 
+  //   acceptTransfer, 
+  //   addTransferredWelcomeLog,
+  //   setIsTemporaryMember 
+  // } = useTransferMode();
+  const getPendingTransferForUser = (_email: string) => null as any;
+  const checkNonMemberLogin = (_email: string, _password: string) => null as any;
+  const acceptTransfer = (_welcomeLogId: string) => {};
+  const addTransferredWelcomeLog = (_welcomeLogId: string) => {};
+  const setIsTemporaryMember = (_value: boolean) => {};
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -126,7 +133,7 @@ const LoginPage = () => {
   const [resetSecurityQuestion, setResetSecurityQuestion] = useState("");
   const [resetSecurityAnswer, setResetSecurityAnswer] = useState("");
 
-  // 양도 수락 관련 상태
+  // [권한 양도 기능 주석 처리] 양도 수락 관련 상태
   const [transferAlertOpen, setTransferAlertOpen] = useState(false);
   const [currentTransfer, setCurrentTransfer] = useState<{
     welcomeLogId: string;
@@ -135,7 +142,7 @@ const LoginPage = () => {
     isNonMember: boolean;
   } | null>(null);
 
-  // 비회원 비밀번호 변경 관련 상태
+  // [권한 양도 기능 주석 처리] 비회원 비밀번호 변경 관련 상태
   const [passwordChangeModalOpen, setPasswordChangeModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [newPasswordConfirm, setNewPasswordConfirm] = useState("");

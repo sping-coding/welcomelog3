@@ -13,7 +13,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { TrialModeProvider } from "@/hooks/useTrialMode";
-import { TransferModeProvider } from "@/hooks/useTransferMode";
+// [권한 양도 기능 주석 처리]
+// import { TransferModeProvider } from "@/hooks/useTransferMode";
 import { AdminAuthProvider } from "@/hooks/useAdminAuth";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
@@ -70,7 +71,8 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AdminAuthProvider>
-        <TransferModeProvider>
+        {/* [권한 양도 기능 주석 처리] */}
+        {/* <TransferModeProvider> */}
           <TrialModeProvider>
             <Toaster />
             <Sonner />
@@ -128,7 +130,7 @@ const App = () => (
               </Routes>
             </BrowserRouter>
           </TrialModeProvider>
-        </TransferModeProvider>
+        {/* </TransferModeProvider> */}
       </AdminAuthProvider>
     </TooltipProvider>
   </QueryClientProvider>

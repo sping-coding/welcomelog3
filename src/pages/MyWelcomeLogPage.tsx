@@ -78,7 +78,8 @@ import {
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 import { useToast } from "@/hooks/use-toast";
-import { useTransferMode } from "@/hooks/useTransferMode";
+// [권한 양도 기능 주석 처리]
+// import { useTransferMode } from "@/hooks/useTransferMode";
 
 /**
  * 예시 데이터
@@ -254,50 +255,52 @@ const formatDateRange = (startDate: string, endDate: string) => {
 const MyWelcomeLogPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { transferredWelcomeLogs, receivedWelcomeLogs, cancelTransfer, getPendingTransferForWelcomeLog, addTransfer, addTransferredWelcomeLog, resetTransferToPending, pendingTransfers } = useTransferMode();
+  // [권한 양도 기능 주석 처리]
+  // const { transferredWelcomeLogs, receivedWelcomeLogs, cancelTransfer, getPendingTransferForWelcomeLog, addTransfer, addTransferredWelcomeLog, resetTransferToPending, pendingTransfers } = useTransferMode();
+  const transferredWelcomeLogs: string[] = [];
+  const receivedWelcomeLogs: string[] = [];
+  const cancelTransfer = (_welcomeLogId: string) => {};
+  const getPendingTransferForWelcomeLog = (_welcomeLogId: string) => null as any;
+  
   const [searchQuery, setSearchQuery] = useState("");
   const [welcomeLogs, setWelcomeLogs] = useState(initialWelcomeLogs);
   const [hideTransferred, setHideTransferred] = useState(false);
 
-  // 테스트용: 양도 취소 버튼이 보이도록 pending 상태의 양도 데이터 추가/리셋
-  useEffect(() => {
-    // id "1"과 "4" 웰컴록에 대해 pending 양도 데이터 생성 또는 리셋
-    const existingTransfer1 = pendingTransfers.find(t => t.welcomeLogId === "1");
-    const existingTransfer4 = pendingTransfers.find(t => t.welcomeLogId === "4");
-    
-    if (!existingTransfer1) {
-      // 새로 추가
-      addTransfer({
-        welcomeLogId: "1",
-        welcomeLogName: "2025 신년 워크숍",
-        fromUserName: "홍길동",
-        fromUserEmail: "user@example.com",
-        toUserEmail: "recipient1@example.com",
-        isNonMember: false,
-      });
-      addTransferredWelcomeLog("1");
-    } else if (existingTransfer1.status !== "pending") {
-      // 이미 있지만 pending이 아니면 리셋
-      resetTransferToPending("1");
-    }
-    
-    if (!existingTransfer4) {
-      // 새로 추가
-      addTransfer({
-        welcomeLogId: "4",
-        welcomeLogName: "팀 점심 모임",
-        fromUserName: "홍길동",
-        fromUserEmail: "user@example.com",
-        toUserEmail: "recipient2@example.com",
-        isNonMember: true,
-        tempPassword: "ABC123",
-      });
-      addTransferredWelcomeLog("4");
-    } else if (existingTransfer4.status !== "pending") {
-      // 이미 있지만 pending이 아니면 리셋
-      resetTransferToPending("4");
-    }
-  }, []);
+  // [권한 양도 기능 주석 처리] 테스트용 양도 데이터 초기화
+  // useEffect(() => {
+  //   const existingTransfer1 = pendingTransfers.find(t => t.welcomeLogId === "1");
+  //   const existingTransfer4 = pendingTransfers.find(t => t.welcomeLogId === "4");
+  //   
+  //   if (!existingTransfer1) {
+  //     addTransfer({
+  //       welcomeLogId: "1",
+  //       welcomeLogName: "2025 신년 워크숍",
+  //       fromUserName: "홍길동",
+  //       fromUserEmail: "user@example.com",
+  //       toUserEmail: "recipient1@example.com",
+  //       isNonMember: false,
+  //     });
+  //     addTransferredWelcomeLog("1");
+  //   } else if (existingTransfer1.status !== "pending") {
+  //     resetTransferToPending("1");
+  //   }
+  //   
+  //   if (!existingTransfer4) {
+  //     addTransfer({
+  //       welcomeLogId: "4",
+  //       welcomeLogName: "팀 점심 모임",
+  //       fromUserName: "홍길동",
+  //       fromUserEmail: "user@example.com",
+  //       toUserEmail: "recipient2@example.com",
+  //       isNonMember: true,
+  //       tempPassword: "ABC123",
+  //     });
+  //     addTransferredWelcomeLog("4");
+  //   } else if (existingTransfer4.status !== "pending") {
+  //     resetTransferToPending("4");
+  //   }
+  // }, []);
+  
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
   
@@ -308,22 +311,25 @@ const MyWelcomeLogPage = () => {
   const [targetLogId, setTargetLogId] = useState<string | null>(null);
   const [passwordPurpose, setPasswordPurpose] = useState<"access" | "delete">("access");
 
-  // 양도 취소 다이얼로그 상태
+  // [권한 양도 기능 주석 처리] 양도 취소 다이얼로그 상태
+  // const [cancelTransferDialogOpen, setCancelTransferDialogOpen] = useState(false);
+  // const [cancelTransferLogId, setCancelTransferLogId] = useState<string | null>(null);
   const [cancelTransferDialogOpen, setCancelTransferDialogOpen] = useState(false);
   const [cancelTransferLogId, setCancelTransferLogId] = useState<string | null>(null);
 
-  // 특정 웰컴록이 양도됨 (원래 소유자 입장)
+  // [권한 양도 기능 주석 처리] 특정 웰컴록이 양도됨 (원래 소유자 입장)
   const isTransferred = (logId: string) => {
     const log = welcomeLogs.find(l => l.id === logId);
     return log?.isTransferred || transferredWelcomeLogs.includes(logId);
   };
 
-  // 특정 웰컴록의 양도가 대기 중인지 확인 (양수자가 아직 수락하지 않음)
-  const isPendingTransfer = (logId: string) => {
-    return !!getPendingTransferForWelcomeLog(logId);
+  // [권한 양도 기능 주석 처리] 특정 웰컴록의 양도가 대기 중인지 확인
+  const isPendingTransfer = (_logId: string) => {
+    // return !!getPendingTransferForWelcomeLog(logId);
+    return false;
   };
   
-  // 특정 웰컴록이 양도받음 (새 소유자 입장 - 권한 양도 버튼 미노출용)
+  // [권한 양도 기능 주석 처리] 특정 웰컴록이 양도받음
   const isReceived = (logId: string) => receivedWelcomeLogs.includes(logId);
 
   const filteredLogs = welcomeLogs.filter(log => {
