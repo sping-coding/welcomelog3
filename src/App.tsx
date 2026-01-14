@@ -54,8 +54,9 @@ import BOPaymentList from "./pages/backoffice/BOPaymentList";
 import BONoticeList from "./pages/backoffice/BONoticeList";
 import BOPopupList from "./pages/backoffice/BOPopupList";
 import BOFAQList from "./pages/backoffice/BOFAQList";
-import BOCouponList from "./pages/backoffice/BOCouponList";
-import BOCouponDistribution from "./pages/backoffice/BOCouponDistribution";
+// [쿠폰 기능 주석 처리] BO 쿠폰 관리 페이지 import 비활성화
+// import BOCouponList from "./pages/backoffice/BOCouponList";
+// import BOCouponDistribution from "./pages/backoffice/BOCouponDistribution";
 import BOInquiryList from "./pages/backoffice/BOInquiryList";
 import BOSecurityUsers from "./pages/backoffice/BOSecurityUsers";
 import BOActivityLogs from "./pages/backoffice/BOActivityLogs";
@@ -115,8 +116,9 @@ const App = () => (
                 <Route path="/backoffice/notices" element={<BONoticeList />} />
                 <Route path="/backoffice/popups" element={<BOPopupList />} />
                 <Route path="/backoffice/faqs" element={<BOFAQList />} />
-                <Route path="/backoffice/coupons" element={<BOCouponList />} />
-                <Route path="/backoffice/coupon-distribution" element={<BOCouponDistribution />} />
+                {/* [쿠폰 기능 주석 처리] BO 쿠폰 관리 라우트 비활성화 */}
+                {/* <Route path="/backoffice/coupons" element={<BOCouponList />} /> */}
+                {/* <Route path="/backoffice/coupon-distribution" element={<BOCouponDistribution />} /> */}
                 <Route path="/backoffice/inquiries" element={<BOInquiryList />} />
                 <Route path="/backoffice/security/users" element={<BOSecurityUsers />} />
                 <Route path="/backoffice/security/activity-logs" element={<BOActivityLogs />} />
