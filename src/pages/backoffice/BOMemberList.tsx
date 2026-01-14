@@ -438,6 +438,8 @@ const BOMemberList = () => {
                 </SelectContent>
               </Select>
             </div>
+            {/* [구독 기능 주석 처리] 구독 여부 필터 */}
+            {/*
             <div>
               <label className="text-xs text-muted-foreground mb-1 block">구독 여부</label>
               <Select value={subscriptionStatusFilter} onValueChange={setSubscriptionStatusFilter}>
@@ -464,6 +466,7 @@ const BOMemberList = () => {
                 </SelectContent>
               </Select>
             </div>
+            */}
             <div>
               <label className="text-xs text-muted-foreground mb-1 block">회원상태</label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -532,8 +535,9 @@ const BOMemberList = () => {
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원명</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">이메일</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원구분</th>
-                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">구독 여부</th>
-                  <th className="text-left py-3 px-4 font-medium text-muted-foreground">구독 유형</th>
+                  {/* [구독 기능 주석 처리] 구독 여부/유형 컬럼 */}
+                  {/* <th className="text-left py-3 px-4 font-medium text-muted-foreground">구독 여부</th> */}
+                  {/* <th className="text-left py-3 px-4 font-medium text-muted-foreground">구독 유형</th> */}
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">회원상태</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">연락처</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">웰컴록 수</th>
@@ -555,6 +559,8 @@ const BOMemberList = () => {
                         {member.memberType}
                       </span>
                     </td>
+                    {/* [구독 기능 주석 처리] 구독 여부/유형 셀 */}
+                    {/*
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded text-xs ${
                         member.subscriptionStatus === "구독"
@@ -575,6 +581,7 @@ const BOMemberList = () => {
                         {member.subscriptionPlan}
                       </span>
                     </td>
+                    */}
                     <td className="py-3 px-4">
                       <span className={`px-2 py-0.5 rounded text-xs ${
                         member.status === "활성"
@@ -634,11 +641,13 @@ const BOMemberList = () => {
                 <TabsList className={`grid w-full ${selectedMember.memberType !== "비회원" ? "grid-cols-6" : "grid-cols-5"}`}>
                   <TabsTrigger value="basic">기본정보</TabsTrigger>
                   <TabsTrigger value="welcomelogs">웰컴록</TabsTrigger>
-                  <TabsTrigger value="subscription">구독정보</TabsTrigger>
+                  {/* [구독 기능 주석 처리] 구독정보 탭 */}
+                  {/* <TabsTrigger value="subscription">구독정보</TabsTrigger> */}
                   <TabsTrigger value="payments">결제내역</TabsTrigger>
-                  {selectedMember.memberType !== "비회원" && (
+                  {/* [권한 양도 기능 주석 처리] 권한 양도 내역 탭 */}
+                  {/* {selectedMember.memberType !== "비회원" && (
                     <TabsTrigger value="transfer">권한 양도 내역</TabsTrigger>
-                  )}
+                  )} */}
                   <TabsTrigger value="activity">활동기록</TabsTrigger>
                 </TabsList>
 
@@ -686,6 +695,8 @@ const BOMemberList = () => {
                           </p>
                         </div>
                       )}
+                      {/* [구독 기능 주석 처리] 구독 여부/유형 표시 */}
+                      {/*
                       <div>
                         <p className="text-muted-foreground mb-1">구독 여부</p>
                         <p className="font-medium">{selectedMember.subscriptionStatus}</p>
@@ -694,6 +705,7 @@ const BOMemberList = () => {
                         <p className="text-muted-foreground mb-1">구독 유형</p>
                         <p className="font-medium">{selectedMember.subscriptionPlan}</p>
                       </div>
+                      */}
                     </div>
                   </div>
 
@@ -797,84 +809,15 @@ const BOMemberList = () => {
                   </div>
                 </TabsContent>
 
+                {/* [구독 기능 주석 처리] 구독정보 탭 콘텐츠 */}
+                {/*
                 <TabsContent value="subscription" className="mt-6">
                   <div className="space-y-6">
                     <h3 className="font-semibold">현재 구독 정보</h3>
-                    {selectedMember.subscriptionStatus === "구독" ? (
-                      <Card className="p-6">
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                          <div>
-                            <p className="text-sm text-muted-foreground mb-1">구독 요금제</p>
-                            <p className="font-semibold text-lg">{mockSubscription.plan}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-muted-foreground mb-1">구독 상태</p>
-                            <span className={`px-2 py-0.5 rounded text-xs ${
-                              mockSubscription.status === "활성"
-                                ? "bg-green-100 text-green-700"
-                                : mockSubscription.status === "해지예정"
-                                ? "bg-orange-100 text-orange-700"
-                                : "bg-muted text-muted-foreground"
-                            }`}>
-                              {mockSubscription.status}
-                            </span>
-                          </div>
-                          <div>
-                            <p className="text-sm text-muted-foreground mb-1">월 결제 금액</p>
-                            <p className="font-semibold">₩{mockSubscription.monthlyPrice.toLocaleString()}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-muted-foreground mb-1">구독 시작일</p>
-                            <p className="font-medium">{mockSubscription.startDate}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-muted-foreground mb-1">구독 종료일</p>
-                            <p className="font-medium">{mockSubscription.endDate}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-muted-foreground mb-1">결제 수단</p>
-                            <p className="font-medium">{mockSubscription.paymentMethod}</p>
-                          </div>
-                          <div>
-                            <p className="text-sm text-muted-foreground mb-1">구독 후 생성된 방명록</p>
-                            <p className="font-semibold">
-                              {subscriptionData.guestbookCountAfterSubscription}건
-                              {subscriptionData.guestbookCountAfterSubscription === 0 && (
-                                <span className="ml-2 text-xs text-green-600 font-normal">(즉시 환불 가능)</span>
-                              )}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="mt-6 pt-4 border-t border-border flex gap-2">
-                          <Button variant="outline" size="sm" onClick={handleOpenPlanChange} className="gap-2">
-                            <CreditCard className="h-4 w-4" />
-                            요금제 변경
-                          </Button>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="text-red-600 hover:text-red-700"
-                            onClick={() => setCancelSubscriptionOpen(true)}
-                            disabled={subscriptionData.status === "해지예정"}
-                          >
-                            {subscriptionData.status === "해지예정" ? "해지 예정" : "구독 해지"}
-                          </Button>
-                        </div>
-                        {subscriptionData.status === "해지예정" && (
-                          <div className="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-md">
-                            <p className="text-sm text-orange-700">
-                              ⚠️ 이 회원은 구독 해지가 예정되어 있습니다. <strong>{subscriptionData.endDate}</strong>까지 구독 혜택이 적용되며, 이후에는 구독 혜택이 적용되지 않습니다.
-                            </p>
-                          </div>
-                        )}
-                      </Card>
-                    ) : (
-                      <Card className="p-6 text-center text-muted-foreground">
-                        <p>현재 구독 중인 요금제가 없습니다.</p>
-                      </Card>
-                    )}
+                    ...
                   </div>
                 </TabsContent>
+                */}
 
                 <TabsContent value="payments" className="mt-6">
                   <div className="space-y-4">
@@ -933,74 +876,17 @@ const BOMemberList = () => {
                   </div>
                 </TabsContent>
 
+                {/* [권한 양도 기능 주석 처리] 권한 양도 내역 탭 콘텐츠 */}
+                {/*
                 {selectedMember.memberType !== "비회원" && (
                   <TabsContent value="transfer" className="mt-6">
                     <div className="space-y-4">
                       <h3 className="font-semibold">권한 양도 내역 ({mockTransferHistory.length}건)</h3>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm table-fixed">
-                          <thead className="bg-muted/50">
-                            <tr className="border-b border-border">
-                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[180px]">웰컴록명</th>
-                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[100px]">양수인명</th>
-                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[80px]">회원구분</th>
-                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[180px]">양수인 이메일</th>
-                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[140px]">양도 일자</th>
-                              <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[100px]">양도 현황</th>
-                              <th className="text-center py-3 px-4 font-medium text-muted-foreground w-[100px]">관리</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {mockTransferHistory.map((transfer) => (
-                              <tr key={transfer.id} className="border-b border-border/50 hover:bg-muted/30">
-                                <td className="py-3 px-4 truncate" title={transfer.welcomeLogName}>{transfer.welcomeLogName}</td>
-                                <td className="py-3 px-4 font-medium">{transfer.transfereeName}</td>
-                                <td className="py-3 px-4">
-                                  <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
-                                    transfer.transfereeMemberType === "회원"
-                                      ? "bg-blue-100 text-blue-700"
-                                      : "bg-gray-100 text-gray-700"
-                                  }`}>
-                                    {transfer.transfereeMemberType}
-                                  </span>
-                                </td>
-                                <td className="py-3 px-4 text-muted-foreground truncate" title={transfer.transfereeEmail}>{transfer.transfereeEmail}</td>
-                                <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{transfer.transferDate}</td>
-                                <td className="py-3 px-4">
-                                  <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
-                                    transfer.status === "양도 완료"
-                                      ? "bg-green-100 text-green-700"
-                                      : transfer.status === "양수 대기"
-                                      ? "bg-yellow-100 text-yellow-700"
-                                      : transfer.status === "양도 취소"
-                                      ? "bg-red-100 text-red-700"
-                                      : "bg-orange-100 text-orange-700"
-                                  }`}>
-                                    {transfer.status}
-                                  </span>
-                                </td>
-                                <td className="py-3 px-4 text-center">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={transfer.status !== "양수 대기"}
-                                    onClick={() => {
-                                      setTargetTransfer(transfer);
-                                      setCancelTransferAlertOpen(true);
-                                    }}
-                                    className="text-red-600 hover:text-red-700 disabled:opacity-50"
-                                  >
-                                    양도 취소
-                                  </Button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                      ...
                     </div>
                   </TabsContent>
                 )}
+                */}
 
                 <TabsContent value="activity" className="mt-6">
                   <div className="space-y-4">
