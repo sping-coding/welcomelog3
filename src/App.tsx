@@ -57,6 +57,8 @@ import BOInquiryList from "./pages/backoffice/BOInquiryList";
 import BOSecurityUsers from "./pages/backoffice/BOSecurityUsers";
 import BOActivityLogs from "./pages/backoffice/BOActivityLogs";
 import BOAuditLogs from "./pages/backoffice/BOAuditLogs";
+// 방문자 페이지 (외부 접근용)
+import VisitorPage from "./pages/VisitorPage";
 
 const queryClient = new QueryClient();
 
@@ -96,6 +98,8 @@ const App = () => (
                 <Route path="/trial/customize-guestbook" element={<TrialCustomizeGuestbookPage />} />
                 <Route path="/trial/customize-qr" element={<TrialCustomizeQRPage />} />
                 <Route path="/trial/detail" element={<TrialDetailPage />} />
+                {/* Visitor Page - 방문자가 접속하는 페이지 (웰컴록 ID로 식별) */}
+                <Route path="/visitor/:id" element={<VisitorPage />} />
                 {/* Back Office Routes */}
                 <Route path="/backoffice" element={<BODashboard />} />
                 <Route path="/backoffice/members" element={<BOMemberList />} />
