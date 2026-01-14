@@ -15,6 +15,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { TrialModeProvider } from "@/hooks/useTrialMode";
 import { TransferModeProvider } from "@/hooks/useTransferMode";
 import { AdminAuthProvider } from "@/hooks/useAdminAuth";
+import { SubscriptionProvider } from "@/hooks/useSubscription";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
@@ -67,62 +68,64 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AdminAuthProvider>
-        <TransferModeProvider>
-          <TrialModeProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
-                <Route path="/signup" element={<SignupPage />} />
-                <Route path="/signup-complete" element={<SignupCompletePage />} />
-                <Route path="/my-welcomelog" element={<MyWelcomeLogPage />} />
-                <Route path="/my-welcomelog/:id" element={<WelcomeLogDetailPage />} />
-                <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
-                <Route path="/event-info" element={<EventInfoPage />} />
-                <Route path="/customize-welcomelog" element={<CustomizeWelcomeLogPage />} />
-                <Route path="/customize-guestbook" element={<CustomizeGuestbookPage />} />
-                <Route path="/customize-qr" element={<CustomizeQRPage />} />
-                <Route path="/payment-confirm" element={<PaymentConfirmPage />} />
-                <Route path="/creation-complete" element={<CreationCompletePage />} />
-                <Route path="/subscription" element={<SubscriptionPage />} />
-                <Route path="/subscription/payment" element={<SubscriptionPaymentPage />} />
-                <Route path="/subscription/complete" element={<SubscriptionCompletePage />} />
-                <Route path="/my-page" element={<MyPage />} />
-                <Route path="/faq" element={<FAQPage />} />
-                <Route path="/notice" element={<NoticePage />} />
-                <Route path="/about" element={<AboutPage />} />
-                {/* Trial Mode Routes */}
-                <Route path="/trial/event-info" element={<TrialEventInfoPage />} />
-                <Route path="/trial/customize-welcomelog" element={<TrialCustomizeWelcomeLogPage />} />
-                <Route path="/trial/customize-guestbook" element={<TrialCustomizeGuestbookPage />} />
-                <Route path="/trial/customize-qr" element={<TrialCustomizeQRPage />} />
-                <Route path="/trial/detail" element={<TrialDetailPage />} />
-                {/* Visitor Page - 방문자가 접속하는 페이지 (웰컴록 ID로 식별) */}
-                <Route path="/visitor/:id" element={<VisitorPage />} />
-                {/* Back Office Routes */}
-                <Route path="/backoffice" element={<BODashboard />} />
-                <Route path="/backoffice/members" element={<BOMemberList />} />
-                <Route path="/backoffice/welcomelogs" element={<BOWelcomeLogList />} />
-                <Route path="/backoffice/subscriptions" element={<BOSubscriptionList />} />
-                <Route path="/backoffice/payments" element={<BOPaymentList />} />
-                <Route path="/backoffice/notices" element={<BONoticeList />} />
-                <Route path="/backoffice/popups" element={<BOPopupList />} />
-                <Route path="/backoffice/faqs" element={<BOFAQList />} />
-                <Route path="/backoffice/coupons" element={<BOCouponList />} />
-                <Route path="/backoffice/coupon-distribution" element={<BOCouponDistribution />} />
-                <Route path="/backoffice/inquiries" element={<BOInquiryList />} />
-                <Route path="/backoffice/security/users" element={<BOSecurityUsers />} />
-                <Route path="/backoffice/security/activity-logs" element={<BOActivityLogs />} />
-                <Route path="/backoffice/security/audit-logs" element={<BOAuditLogs />} />
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
-          </TrialModeProvider>
-        </TransferModeProvider>
+        <SubscriptionProvider>
+          <TransferModeProvider>
+            <TrialModeProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
+                  <Route path="/signup" element={<SignupPage />} />
+                  <Route path="/signup-complete" element={<SignupCompletePage />} />
+                  <Route path="/my-welcomelog" element={<MyWelcomeLogPage />} />
+                  <Route path="/my-welcomelog/:id" element={<WelcomeLogDetailPage />} />
+                  <Route path="/create-welcomelog" element={<CreateWelcomeLogPage />} />
+                  <Route path="/event-info" element={<EventInfoPage />} />
+                  <Route path="/customize-welcomelog" element={<CustomizeWelcomeLogPage />} />
+                  <Route path="/customize-guestbook" element={<CustomizeGuestbookPage />} />
+                  <Route path="/customize-qr" element={<CustomizeQRPage />} />
+                  <Route path="/payment-confirm" element={<PaymentConfirmPage />} />
+                  <Route path="/creation-complete" element={<CreationCompletePage />} />
+                  <Route path="/subscription" element={<SubscriptionPage />} />
+                  <Route path="/subscription/payment" element={<SubscriptionPaymentPage />} />
+                  <Route path="/subscription/complete" element={<SubscriptionCompletePage />} />
+                  <Route path="/my-page" element={<MyPage />} />
+                  <Route path="/faq" element={<FAQPage />} />
+                  <Route path="/notice" element={<NoticePage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  {/* Trial Mode Routes */}
+                  <Route path="/trial/event-info" element={<TrialEventInfoPage />} />
+                  <Route path="/trial/customize-welcomelog" element={<TrialCustomizeWelcomeLogPage />} />
+                  <Route path="/trial/customize-guestbook" element={<TrialCustomizeGuestbookPage />} />
+                  <Route path="/trial/customize-qr" element={<TrialCustomizeQRPage />} />
+                  <Route path="/trial/detail" element={<TrialDetailPage />} />
+                  {/* Visitor Page - 방문자가 접속하는 페이지 (웰컴록 ID로 식별) */}
+                  <Route path="/visitor/:id" element={<VisitorPage />} />
+                  {/* Back Office Routes */}
+                  <Route path="/backoffice" element={<BODashboard />} />
+                  <Route path="/backoffice/members" element={<BOMemberList />} />
+                  <Route path="/backoffice/welcomelogs" element={<BOWelcomeLogList />} />
+                  <Route path="/backoffice/subscriptions" element={<BOSubscriptionList />} />
+                  <Route path="/backoffice/payments" element={<BOPaymentList />} />
+                  <Route path="/backoffice/notices" element={<BONoticeList />} />
+                  <Route path="/backoffice/popups" element={<BOPopupList />} />
+                  <Route path="/backoffice/faqs" element={<BOFAQList />} />
+                  <Route path="/backoffice/coupons" element={<BOCouponList />} />
+                  <Route path="/backoffice/coupon-distribution" element={<BOCouponDistribution />} />
+                  <Route path="/backoffice/inquiries" element={<BOInquiryList />} />
+                  <Route path="/backoffice/security/users" element={<BOSecurityUsers />} />
+                  <Route path="/backoffice/security/activity-logs" element={<BOActivityLogs />} />
+                  <Route path="/backoffice/security/audit-logs" element={<BOAuditLogs />} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </BrowserRouter>
+            </TrialModeProvider>
+          </TransferModeProvider>
+        </SubscriptionProvider>
       </AdminAuthProvider>
     </TooltipProvider>
   </QueryClientProvider>

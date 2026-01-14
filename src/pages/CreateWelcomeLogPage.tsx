@@ -4,6 +4,7 @@
  * 웰컴록 생성 - 플랜 선택 페이지
  * - Standard / Free 플랜 선택
  * - 플랜별 기능 안내
+ * - 구독 회원의 경우 구독 혜택 안내
  * 
  * ========================================
  * 🔥 FIREBASE 연동 필요 항목
@@ -11,13 +12,17 @@
  * 
  * 1. 사용자 구독 상태 확인 (Firestore)
  *    - users 컬렉션에서 현재 사용자의 subscriptionStatus 확인
- *    - 구독 회원인 경우 다른 UI 또는 플로우 제공 가능
+ *    - useSubscription 훅에서 처리
  * 
- * 2. 선택한 플랜 정보는 다음 단계로 전달
+ * 2. 구독 회원별 혜택:
+ *    - 프리미엄: 스탠다드 플랜 무제한 무료
+ *    - 라이트: 스탠다드 플랜 35개까지 무료, 이후 정상 가격
+ * 
+ * 3. 선택한 플랜 정보는 다음 단계로 전달
  *    - URL 파라미터 또는 Context/State로 전달
  *    - 최종 결제 완료 시 Firestore에 저장
  * 
- * 3. 플랜 가격 정보 (Firestore - 선택사항)
+ * 4. 플랜 가격 정보 (Firestore - 선택사항)
  *    - settings/pricing 문서에서 동적으로 가격 정보 로드 가능
  *    {
  *      standard: {
@@ -34,14 +39,25 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, Crown, Zap, Sparkles, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
+import { useSubscription } from "@/hooks/useSubscription";
 
 const CreateWelcomeLogPage = () => {
   const navigate = useNavigate();
   const [selectedPlan, setSelectedPlan] = useState<"standard" | "free">("standard");
+  
+  // 구독 상태 가져오기
+  const { 
+    subscription,
+    isPremium, 
+    isLight, 
+    isSubscribed,
+    canCreateFreeWelcomeLog, 
+    remainingFreeCount 
+  } = useSubscription();
 
   const steps = [
     { label: "플랜 선택", active: true },
@@ -69,6 +85,25 @@ const CreateWelcomeLogPage = () => {
     navigate(`/event-info?plan=${selectedPlan}`);
   };
 
+  // 스탠다드 플랜 가격 표시 텍스트
+  const getStandardPriceText = () => {
+    if (isPremium) {
+      return "0원 (무제한)";
+    }
+    if (isLight && canCreateFreeWelcomeLog) {
+      return `0원 (남은 횟수: ${remainingFreeCount}개)`;
+    }
+    return "5,900원 / 1일";
+  };
+
+  // 스탠다드 플랜 추가 가격 표시
+  const getStandardSubPriceText = () => {
+    if (isPremium || (isLight && canCreateFreeWelcomeLog)) {
+      return null;
+    }
+    return "( 추가 행사일 1일 당 +1,900원 )";
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <AuthHeader />
@@ -79,6 +114,55 @@ const CreateWelcomeLogPage = () => {
           <h1 className="text-2xl font-bold text-foreground mb-2">웰컴록 플랜 선택</h1>
           <p className="text-muted-foreground">생성하실 웰컴록 플랜을 선택해주세요</p>
         </div>
+
+        {/* 구독 혜택 안내 배너 */}
+        {isSubscribed && (
+          <div className="mb-8 p-4 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20">
+            <div className="flex items-center gap-3">
+              {isPremium ? (
+                <Crown className="w-6 h-6 text-primary" />
+              ) : (
+                <Zap className="w-6 h-6 text-primary" />
+              )}
+              <div className="flex-1">
+                <h3 className="font-semibold text-foreground flex items-center gap-2">
+                  {isPremium ? "프리미엄" : "라이트"} 구독 혜택 적용 중
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {isPremium 
+                    ? "구독 기간 동안 스탠다드 플랜 웰컴록을 무제한으로 무료 생성할 수 있습니다." 
+                    : canCreateFreeWelcomeLog
+                      ? `구독 기간 동안 스탠다드 플랜 웰컴록을 35개까지 무료로 생성할 수 있습니다. (남은 횟수: ${remainingFreeCount}개)`
+                      : "이번 구독 기간의 무료 생성 한도(35개)를 모두 사용하셨습니다."
+                  }
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 라이트 구독 한도 초과 안내 */}
+        {isLight && !canCreateFreeWelcomeLog && (
+          <div className="mb-8 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
+            <div className="flex items-start gap-3">
+              <Info className="w-5 h-5 text-amber-500 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-foreground">무료 생성 한도 초과</h3>
+                <p className="text-sm text-muted-foreground">
+                  추가 웰컴록은 정상 가격이 적용됩니다.
+                  <Button 
+                    variant="link" 
+                    className="text-primary p-0 h-auto text-sm ml-1"
+                    onClick={() => navigate("/subscription")}
+                  >
+                    프리미엄으로 업그레이드하기 →
+                  </Button>
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* 진행 단계 표시 */}
         <div className="flex items-center justify-center mb-12">
@@ -111,13 +195,21 @@ const CreateWelcomeLogPage = () => {
         <div className="space-y-6">
           {/* Standard 플랜 */}
           <div
-            className={`border rounded-lg p-6 cursor-pointer transition-colors ${
+            className={`border rounded-lg p-6 cursor-pointer transition-colors relative ${
               selectedPlan === "standard"
                 ? "border-primary bg-primary/5"
                 : "border-border hover:border-primary/50"
             }`}
             onClick={() => setSelectedPlan("standard")}
           >
+            {/* 구독 혜택 배지 */}
+            {isSubscribed && canCreateFreeWelcomeLog && (
+              <div className="absolute top-0 right-0 px-3 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-bl-lg rounded-tr-lg flex items-center gap-1">
+                <Sparkles className="w-3 h-3" />
+                구독 혜택
+              </div>
+            )}
+            
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-start gap-4">
                 <div
@@ -139,8 +231,14 @@ const CreateWelcomeLogPage = () => {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xl font-bold text-foreground">5,900원 / 1일</p>
-                <p className="text-xs text-muted-foreground">( 추가 행사일 1일 당 +1,900원 )</p>
+                <p className={`text-xl font-bold ${
+                  isSubscribed && canCreateFreeWelcomeLog ? "text-primary" : "text-foreground"
+                }`}>
+                  {getStandardPriceText()}
+                </p>
+                {getStandardSubPriceText() && (
+                  <p className="text-xs text-muted-foreground">{getStandardSubPriceText()}</p>
+                )}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3 ml-9">
