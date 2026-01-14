@@ -23,9 +23,10 @@
  */
 
 import { useState, useRef } from "react";
+import html2canvas from "html2canvas";
 import StyledQRCode from "@/components/StyledQRCode";
 import QRStylePreview from "@/components/QRStylePreview";
-import { Download, Lock, Edit, Check, Image as ImageIcon } from "lucide-react";
+import { Download, Lock, Edit, Check, Image as ImageIcon, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -218,7 +219,26 @@ const QRDetailModal = ({
     };
   };
 
-  const handleDownload = () => {
+  // 다운로드 중 상태
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  /**
+   * handleDownload - QR 코드 및 배경 이미지 JPG 다운로드
+   * 
+   * html2canvas 라이브러리를 사용하여 미리보기 영역을 캡처하고
+   * JPG 이미지로 변환하여 다운로드합니다.
+   * 
+   * 동작 순서:
+   * 1. previewRef가 가리키는 DOM 요소를 html2canvas로 캡처
+   * 2. 캔버스를 JPG 형식의 데이터 URL로 변환
+   * 3. 가상의 <a> 태그를 생성하여 다운로드 트리거
+   * 
+   * 🔥 Firebase 연동 시:
+   * - 다운로드 로그를 Firestore에 기록할 수 있음
+   * - welcomeLogs/{id}/downloadLogs 서브컬렉션
+   */
+  const handleDownload = async () => {
+    // 체험 모드에서는 다운로드 제한
     if (isTrialMode) {
       toast({
         title: "체험 모드",
@@ -227,10 +247,54 @@ const QRDetailModal = ({
       });
       return;
     }
-    toast({
-      title: "다운로드",
-      description: "QR 코드 이미지가 다운로드됩니다.",
-    });
+
+    // previewRef가 없으면 다운로드 불가
+    if (!previewRef.current) {
+      toast({
+        title: "오류",
+        description: "미리보기 영역을 찾을 수 없습니다.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsDownloading(true);
+
+    try {
+      // html2canvas로 미리보기 영역을 캡처
+      const canvas = await html2canvas(previewRef.current, {
+        scale: 2, // 고해상도를 위해 2배 스케일
+        useCORS: true, // 외부 이미지 허용
+        allowTaint: true,
+        backgroundColor: null, // 투명 배경 유지
+        logging: false, // 콘솔 로그 비활성화
+      });
+
+      // 캔버스를 JPG 데이터 URL로 변환 (품질 0.95)
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+
+      // 가상의 <a> 태그를 생성하여 다운로드 트리거
+      const link = document.createElement("a");
+      link.download = `welcomelog-qr-${Date.now()}.jpg`; // 파일명
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast({
+        title: "다운로드 완료",
+        description: "QR 코드 이미지가 다운로드되었습니다.",
+      });
+    } catch (error) {
+      console.error("다운로드 실패:", error);
+      toast({
+        title: "다운로드 실패",
+        description: "이미지 생성 중 오류가 발생했습니다. 다시 시도해주세요.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -314,12 +378,16 @@ const QRDetailModal = ({
               </Button>
               <Button 
                 onClick={handleDownload} 
-                disabled={isTrialMode}
+                disabled={isTrialMode || isDownloading}
                 size="sm"
                 className="flex items-center gap-2"
               >
-                <Download className="w-4 h-4" />
-                QR 다운로드
+                {isDownloading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
+                {isDownloading ? "다운로드 중..." : "QR 다운로드"}
                 {isTrialMode && <Lock className="w-3 h-3" />}
               </Button>
             </div>
