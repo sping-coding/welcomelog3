@@ -2,11 +2,24 @@
  * EventInfoPage.tsx
  * 
  * 행사 정보 입력 페이지 (웰컴록 생성 2단계)
- * - 플랜 표시 (Standard/Free)
+ * - 플랜 표시 (Standard/Free/First-Free-Standard)
  * - 행사 이름 입력
- * - 행사 기간 설정 (Standard: 1~30일, Free: 1일 고정)
+ * - 행사 기간 설정 (Standard: 1~30일, Free/First-Free-Standard: 1일 고정)
  * - 캘린더로 행사 일정 선택 (오늘~90일 이내)
  * - 총 결제 금액 계산 (기본료 + 추가일 비용)
+ * 
+ * ========================================
+ * 🎁 첫 1회 무료 스탠다드 정책 적용
+ * ========================================
+ * 
+ * 1. plan="first-free-standard"인 경우:
+ *    - 행사 일정 1일만 선택 가능 (canSelectMultipleDays = false)
+ *    - 결제 금액 0원
+ *    - 나머지 커스텀 기능은 스탠다드와 동일
+ * 
+ * 2. 내부 저장 시:
+ *    - planType은 "standard"로 저장 (기능 동일)
+ *    - 첫 무료 혜택 사용 여부는 PaymentConfirmPage에서 처리
  * 
  * ========================================
  * 🔥 FIREBASE 연동 필요 항목

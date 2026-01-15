@@ -1,10 +1,24 @@
 /**
  * PaymentConfirmPage.tsx
  * 
- * 결제 확인 페이지
+ * 결제 확인 페이지 (웰컴록 생성 4단계)
  * - 선택한 플랜 및 행사 정보 확인
  * - 결제 금액 계산 및 표시
  * - 결제 진행 버튼
+ * 
+ * ========================================
+ * 🎁 첫 1회 무료 스탠다드 정책 적용
+ * ========================================
+ * 
+ * 1. plan="first-free-standard"인 경우:
+ *    - 결제 금액 0원 (isFree = true)
+ *    - 황금색 테마로 무료 혜택 강조 표시
+ *    - "🎁 신규 가입 첫 1회 무료 혜택이 적용되었습니다!" 메시지
+ * 
+ * 2. 웰컴록 생성 완료 시:
+ *    - markFirstFreeStandardUsed() 호출
+ *    - localStorage (추후 Firestore) 에 사용 완료 기록
+ *    - 이후 첫 무료 스탠다드 옵션 비활성화
  * 
  * ========================================
  * 🔥 FIREBASE 연동 필요 항목
@@ -21,6 +35,11 @@
  * 3. 결제 성공 시 Firestore 저장
  *    - createWelcomeLog() 함수 호출
  *    - payments 컬렉션에 결제 기록 추가
+ * 
+ * 4. 첫 무료 스탠다드 사용 처리 (Firestore)
+ *    - plan="first-free-standard"인 경우
+ *    - users/{uid}.hasUsedFirstFreeStandard = true 업데이트
+ *    - users/{uid}.firstFreeStandardUsedAt = Timestamp.now() 기록
  * ========================================
  */
 
