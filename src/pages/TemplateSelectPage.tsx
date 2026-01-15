@@ -91,9 +91,15 @@ const TemplateSelectPage = () => {
     }
     
     // Context에 템플릿 설정 저장
-    setCustomization(template.customization as any);
-    setQRSettings(template.qrSettings as any);
-    setGuestbookSettings(template.guestbookSettings as any);
+    // 새로운 템플릿 구조를 사용하여 저장
+    // TODO: Firebase 연동 시 이 설정들이 실제 웰컴록 생성에 사용됨
+    // 현재는 sessionStorage에 템플릿 ID를 저장하여 커스텀 페이지에서 초기값으로 사용
+    sessionStorage.setItem("selectedTemplateId", template.id);
+    sessionStorage.setItem("templateSettings", JSON.stringify({
+      welcomeLogSettings: template.welcomeLogSettings,
+      guestbookSettings: template.guestbookSettings,
+      qrSettings: template.qrSettings,
+    }));
 
     // 결제 페이지로 이동
     navigate(`/payment-confirm?plan=${plan}&template=${selectedTemplate}`);
@@ -166,7 +172,7 @@ const TemplateSelectPage = () => {
                   {/* 템플릿 미니 프리뷰 */}
                   <div 
                     className="w-14 h-20 rounded-md flex items-center justify-center text-2xl shrink-0 shadow-sm"
-                    style={{ backgroundColor: template.customization.backgroundColor }}
+                    style={{ backgroundColor: template.welcomeLogSettings.loading.bgColor }}
                   >
                     {template.icon}
                   </div>
@@ -177,7 +183,7 @@ const TemplateSelectPage = () => {
                       {/* 컬러 인디케이터 */}
                       <span 
                         className="w-3 h-3 rounded-full inline-block"
-                        style={{ backgroundColor: template.customization.primaryColor }}
+                        style={{ backgroundColor: template.welcomeLogSettings.loading.textColor }}
                       />
                     </div>
                     <p className="text-sm text-muted-foreground line-clamp-2">

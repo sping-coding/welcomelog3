@@ -2,9 +2,9 @@
  * TemplatePreviewModal.tsx
  * 
  * 템플릿 미리보기 모달 컴포넌트
- * - 로딩/엔딩 화면 미리보기
- * - 방명록 페이지 미리보기
- * - QR 코드 미리보기
+ * - 로딩/엔딩 화면 미리보기 (CustomizeWelcomeLogPage 구조와 일치)
+ * - 방명록 페이지 미리보기 (CustomizeGuestbookPage 구조와 일치)
+ * - QR 코드 미리보기 (CustomizeQRPage 구조와 일치)
  */
 
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TemplateConfig } from "@/data/templateConfigs";
+import { Loader2, Sparkles, Heart, Star, ThumbsUp, Smile, PartyPopper, Gift } from "lucide-react";
 
 interface TemplatePreviewModalProps {
   open: boolean;
@@ -22,10 +23,64 @@ interface TemplatePreviewModalProps {
   template: TemplateConfig | null;
 }
 
+// 이모티콘 아이콘 매핑
+const EMOTICON_ICONS: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
+  loader: Loader2,
+  sparkles: Sparkles,
+  heart: Heart,
+  star: Star,
+  thumbsUp: ThumbsUp,
+  smile: Smile,
+  party: PartyPopper,
+  gift: Gift,
+};
+
+// 기본 이미지 이모지 매핑
+const DEFAULT_IMAGES: Record<string, string> = {
+  flower: "🌸",
+  heart: "❤️",
+  star: "⭐",
+  ribbon: "🎀",
+};
+
 const TemplatePreviewModal = ({ open, onOpenChange, template }: TemplatePreviewModalProps) => {
   if (!template) return null;
 
-  const { customization, qrSettings, guestbookSettings } = template;
+  const { welcomeLogSettings, guestbookSettings, qrSettings } = template;
+
+  // 텍스트 위치 스타일 계산
+  const getPositionStyle = (position: "top" | "center" | "bottom") => {
+    switch (position) {
+      case "top":
+        return { justifyContent: "flex-start", paddingTop: "2rem" };
+      case "center":
+        return { justifyContent: "center" };
+      case "bottom":
+        return { justifyContent: "flex-end", paddingBottom: "2rem" };
+    }
+  };
+
+  // 배경 스타일 계산
+  const getBackgroundStyle = (bgColor: string, bgGradient: string | null, bgImage: string | null) => {
+    if (bgImage) {
+      return { backgroundImage: `url(${bgImage})`, backgroundSize: "cover", backgroundPosition: "center" };
+    }
+    if (bgGradient) {
+      return { background: bgGradient };
+    }
+    return { backgroundColor: bgColor };
+  };
+
+  // 이모티콘 렌더링
+  const renderEmoticon = (type: string, color: string, isLoading: boolean = false) => {
+    const IconComponent = EMOTICON_ICONS[type] || Sparkles;
+    return (
+      <IconComponent 
+        className={`w-8 h-8 ${isLoading && type === 'loader' ? 'animate-spin' : ''}`}
+        style={{ color }}
+      />
+    );
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -51,40 +106,36 @@ const TemplatePreviewModal = ({ open, onOpenChange, template }: TemplatePreviewM
               <div className="space-y-2">
                 <h4 className="text-sm font-medium text-center">로딩 화면</h4>
                 <div 
-                  className="aspect-[9/16] rounded-lg overflow-hidden flex flex-col items-center justify-center p-6 text-center shadow-lg"
+                  className="aspect-[9/16] rounded-lg overflow-hidden flex flex-col items-center p-4 text-center shadow-lg"
                   style={{ 
-                    backgroundColor: customization.backgroundColor,
-                    fontFamily: customization.fontFamily === "serif" ? "Georgia, serif" : "system-ui, sans-serif"
+                    ...getBackgroundStyle(
+                      welcomeLogSettings.loading.bgColor,
+                      welcomeLogSettings.loading.bgGradient,
+                      welcomeLogSettings.loading.bgImage
+                    ),
+                    ...getPositionStyle(welcomeLogSettings.loading.textPosition),
+                    fontFamily: welcomeLogSettings.loading.font,
                   }}
                 >
-                  {customization.loadingImageUrl && (
-                    <div className="text-6xl mb-4">{template.icon}</div>
-                  )}
-                  <h2 
-                    className="text-xl font-bold mb-2"
-                    style={{ color: customization.primaryColor }}
-                  >
-                    {customization.titleText}
-                  </h2>
-                  <p 
-                    className="text-sm opacity-80"
-                    style={{ color: customization.primaryColor }}
-                  >
-                    {customization.subTitleText}
-                  </p>
-                  <div className="mt-6 flex gap-2">
-                    <div 
-                      className="w-2 h-2 rounded-full animate-bounce"
-                      style={{ backgroundColor: customization.primaryColor, animationDelay: "0ms" }}
-                    />
-                    <div 
-                      className="w-2 h-2 rounded-full animate-bounce"
-                      style={{ backgroundColor: customization.primaryColor, animationDelay: "150ms" }}
-                    />
-                    <div 
-                      className="w-2 h-2 rounded-full animate-bounce"
-                      style={{ backgroundColor: customization.primaryColor, animationDelay: "300ms" }}
-                    />
+                  <div className="flex flex-col items-center gap-4">
+                    {welcomeLogSettings.loading.showEmoticon && (
+                      <div className="mb-2">
+                        {renderEmoticon(
+                          welcomeLogSettings.loading.emoticonType,
+                          welcomeLogSettings.loading.emoticonColor,
+                          true
+                        )}
+                      </div>
+                    )}
+                    <p 
+                      className="text-sm whitespace-pre-line"
+                      style={{ 
+                        color: welcomeLogSettings.loading.textColor,
+                        fontWeight: welcomeLogSettings.loading.fontBold ? "bold" : "normal",
+                      }}
+                    >
+                      {welcomeLogSettings.loading.text}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -93,25 +144,44 @@ const TemplatePreviewModal = ({ open, onOpenChange, template }: TemplatePreviewM
               <div className="space-y-2">
                 <h4 className="text-sm font-medium text-center">엔딩 화면</h4>
                 <div 
-                  className="aspect-[9/16] rounded-lg overflow-hidden flex flex-col items-center justify-center p-6 text-center shadow-lg"
+                  className="aspect-[9/16] rounded-lg overflow-hidden flex flex-col items-center p-4 text-center shadow-lg"
                   style={{ 
-                    backgroundColor: customization.backgroundColor,
-                    fontFamily: customization.fontFamily === "serif" ? "Georgia, serif" : "system-ui, sans-serif"
+                    ...getBackgroundStyle(
+                      welcomeLogSettings.ending.bgColor,
+                      welcomeLogSettings.ending.bgGradient,
+                      welcomeLogSettings.ending.bgImage
+                    ),
+                    ...getPositionStyle(welcomeLogSettings.ending.textPosition),
+                    fontFamily: welcomeLogSettings.ending.font,
                   }}
                 >
-                  <div className="text-6xl mb-4">{template.icon}</div>
-                  <h2 
-                    className="text-xl font-bold mb-2"
-                    style={{ color: customization.primaryColor }}
-                  >
-                    {customization.endingTitleText || "감사합니다"}
-                  </h2>
-                  <p 
-                    className="text-sm opacity-80"
-                    style={{ color: customization.primaryColor }}
-                  >
-                    {customization.endingSubTitleText || "방문해주셔서 감사합니다"}
-                  </p>
+                  <div className="flex flex-col items-center gap-4">
+                    {welcomeLogSettings.ending.showEmoticon && (
+                      <div className="mb-2">
+                        {renderEmoticon(
+                          welcomeLogSettings.ending.emoticonType,
+                          welcomeLogSettings.ending.emoticonColor
+                        )}
+                      </div>
+                    )}
+                    <p 
+                      className="text-sm whitespace-pre-line"
+                      style={{ 
+                        color: welcomeLogSettings.ending.textColor,
+                        fontWeight: welcomeLogSettings.ending.fontBold ? "bold" : "normal",
+                      }}
+                    >
+                      {welcomeLogSettings.ending.text}
+                    </p>
+                    {welcomeLogSettings.ending.showVisitorNumber && (
+                      <p 
+                        className="text-xs opacity-70 mt-2"
+                        style={{ color: welcomeLogSettings.ending.textColor }}
+                      >
+                        오늘의 123번째 방문자입니다
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -121,60 +191,143 @@ const TemplatePreviewModal = ({ open, onOpenChange, template }: TemplatePreviewM
           <TabsContent value="guestbook" className="mt-4">
             <div className="max-w-md mx-auto">
               <div 
-                className="aspect-[9/16] rounded-lg overflow-hidden flex flex-col p-6 shadow-lg"
+                className="aspect-[9/16] rounded-lg overflow-hidden flex flex-col shadow-lg"
                 style={{ 
-                  backgroundColor: customization.backgroundColor,
-                  fontFamily: customization.fontFamily === "serif" ? "Georgia, serif" : "system-ui, sans-serif"
+                  border: guestbookSettings.borderSettings.enabled 
+                    ? `${guestbookSettings.borderSettings.borderWidth}px solid ${guestbookSettings.borderSettings.borderColor}`
+                    : "none"
                 }}
               >
-                <h2 
-                  className="text-lg font-bold mb-4 text-center"
-                  style={{ color: customization.primaryColor }}
-                >
-                  {guestbookSettings.title}
-                </h2>
-                
-                {/* 샘플 방명록 항목 */}
-                <div className="flex-1 space-y-3 overflow-y-auto">
-                  {template.sampleGuestbookEntries?.map((entry, index) => (
-                    <div 
-                      key={index}
-                      className="p-3 rounded-lg"
-                      style={{ 
-                        backgroundColor: `${customization.primaryColor}15`,
-                        borderLeft: `3px solid ${customization.primaryColor}`
-                      }}
-                    >
-                      <p className="text-sm" style={{ color: customization.primaryColor }}>
-                        {entry.message}
-                      </p>
-                      <p className="text-xs mt-1 opacity-60" style={{ color: customization.primaryColor }}>
-                        - {entry.name}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* 입력 영역 */}
-                <div className="mt-4 space-y-2">
-                  <textarea
-                    placeholder={guestbookSettings.placeholder}
-                    className="w-full p-3 rounded-lg text-sm resize-none"
-                    style={{ 
-                      backgroundColor: `${customization.primaryColor}10`,
-                      border: `1px solid ${customization.primaryColor}30`,
-                      color: customization.primaryColor
-                    }}
-                    rows={2}
-                    readOnly
-                  />
-                  <button
-                    className="w-full py-2 rounded-lg text-sm font-medium text-white"
-                    style={{ backgroundColor: customization.primaryColor }}
-                  >
-                    {guestbookSettings.buttonText || "메시지 남기기"}
-                  </button>
-                </div>
+                {guestbookSettings.sectionOrder.map((sectionId) => {
+                  switch (sectionId) {
+                    case "header":
+                      if (!guestbookSettings.headerSection.enabled) return null;
+                      return (
+                        <div 
+                          key={sectionId}
+                          className="p-4 text-center"
+                          style={{ 
+                            backgroundColor: guestbookSettings.headerSection.bgColor,
+                            color: guestbookSettings.headerSection.textColor,
+                            fontSize: guestbookSettings.headerSection.fontSize,
+                            fontFamily: guestbookSettings.headerSection.font,
+                            textAlign: guestbookSettings.headerSection.alignment as any,
+                          }}
+                        >
+                          {guestbookSettings.headerSection.text}
+                        </div>
+                      );
+                    
+                    case "welcome":
+                      if (!guestbookSettings.welcomeSection.enabled) return null;
+                      return (
+                        <div 
+                          key={sectionId}
+                          className="p-4"
+                          style={{ 
+                            backgroundColor: guestbookSettings.welcomeSection.bgColor,
+                            color: guestbookSettings.welcomeSection.textColor,
+                            fontSize: guestbookSettings.welcomeSection.fontSize,
+                            fontFamily: guestbookSettings.welcomeSection.font,
+                            textAlign: guestbookSettings.welcomeSection.alignment as any,
+                          }}
+                        >
+                          {guestbookSettings.welcomeSection.text}
+                        </div>
+                      );
+                    
+                    case "image":
+                      if (!guestbookSettings.imageSection.enabled) return null;
+                      return (
+                        <div 
+                          key={sectionId}
+                          className="flex justify-center p-4"
+                          style={{ backgroundColor: guestbookSettings.headerSection.bgColor }}
+                        >
+                          {guestbookSettings.imageSection.imageType === "default" ? (
+                            <span className="text-4xl">
+                              {DEFAULT_IMAGES[guestbookSettings.imageSection.defaultImage] || "🌸"}
+                            </span>
+                          ) : guestbookSettings.imageSection.customImage ? (
+                            <img 
+                              src={guestbookSettings.imageSection.customImage} 
+                              alt="Custom" 
+                              className="w-16 h-16 object-cover rounded"
+                            />
+                          ) : null}
+                        </div>
+                      );
+                    
+                    case "input":
+                      if (!guestbookSettings.inputSection.enabled) return null;
+                      return (
+                        <div 
+                          key={sectionId}
+                          className="flex-1 p-4 space-y-3"
+                          style={{ 
+                            backgroundColor: guestbookSettings.inputSection.bgColor,
+                            color: guestbookSettings.inputSection.textColor,
+                            fontSize: guestbookSettings.inputSection.fontSize,
+                            fontFamily: guestbookSettings.inputSection.font,
+                          }}
+                        >
+                          {guestbookSettings.inputSection.fields.map((field) => (
+                            <div key={field.id} className="space-y-1">
+                              <label className="text-xs font-medium flex items-center gap-1">
+                                {field.title}
+                                {field.required && <span className="text-red-500">*</span>}
+                              </label>
+                              {field.type === "long" ? (
+                                <textarea 
+                                  placeholder={field.placeholder}
+                                  className="w-full p-2 border rounded text-xs resize-none"
+                                  rows={2}
+                                  style={{ 
+                                    backgroundColor: `${guestbookSettings.inputSection.bgColor}`,
+                                    borderColor: guestbookSettings.borderSettings.borderColor,
+                                  }}
+                                  readOnly
+                                />
+                              ) : field.type === "dropdown" ? (
+                                <select 
+                                  className="w-full p-2 border rounded text-xs"
+                                  style={{ 
+                                    backgroundColor: `${guestbookSettings.inputSection.bgColor}`,
+                                    borderColor: guestbookSettings.borderSettings.borderColor,
+                                  }}
+                                >
+                                  <option>{field.placeholder}</option>
+                                  {field.dropdownOptions.map((opt, i) => (
+                                    <option key={i}>{opt}</option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <input 
+                                  type={field.type === "number" ? "number" : "text"}
+                                  placeholder={field.placeholder}
+                                  className="w-full p-2 border rounded text-xs"
+                                  style={{ 
+                                    backgroundColor: `${guestbookSettings.inputSection.bgColor}`,
+                                    borderColor: guestbookSettings.borderSettings.borderColor,
+                                  }}
+                                  readOnly
+                                />
+                              )}
+                            </div>
+                          ))}
+                          <button
+                            className="w-full py-2 rounded text-xs font-medium text-white mt-4"
+                            style={{ backgroundColor: guestbookSettings.headerSection.textColor }}
+                          >
+                            메시지 남기기
+                          </button>
+                        </div>
+                      );
+                    
+                    default:
+                      return null;
+                  }
+                })}
               </div>
             </div>
           </TabsContent>
@@ -183,138 +336,96 @@ const TemplatePreviewModal = ({ open, onOpenChange, template }: TemplatePreviewM
           <TabsContent value="qr" className="mt-4">
             <div className="max-w-md mx-auto">
               <div 
-                className="aspect-[9/16] rounded-lg overflow-hidden flex flex-col items-center justify-center p-6 shadow-lg"
-                style={{ backgroundColor: qrSettings.pageBackgroundColor || customization.backgroundColor }}
+                className="aspect-[9/16] rounded-lg overflow-hidden flex flex-col items-center justify-center p-6 shadow-lg relative"
+                style={{ 
+                  backgroundColor: qrSettings.bgColor,
+                  border: qrSettings.borderEnabled 
+                    ? `${qrSettings.borderWidth}px solid ${qrSettings.borderColor}`
+                    : "none"
+                }}
               >
-                <h3 
-                  className="text-lg font-bold mb-6"
-                  style={{ color: customization.primaryColor }}
-                >
-                  QR 코드를 스캔해주세요
-                </h3>
+                {/* 메인 문구 */}
+                {qrSettings.mainText.enabled && (
+                  <div 
+                    className="absolute text-center px-4"
+                    style={{ 
+                      top: `${qrSettings.mainText.verticalPosition}%`,
+                      left: `${qrSettings.mainText.horizontalPosition}%`,
+                      transform: "translate(-50%, -50%)",
+                      color: qrSettings.mainText.color,
+                      fontSize: qrSettings.mainText.fontSize,
+                      fontFamily: qrSettings.mainText.font,
+                      fontWeight: qrSettings.mainText.bold ? "bold" : "normal",
+                    }}
+                  >
+                    {qrSettings.mainText.content}
+                  </div>
+                )}
                 
                 {/* QR 코드 시뮬레이션 */}
                 <div 
-                  className="p-4 rounded-xl shadow-lg"
-                  style={{ backgroundColor: qrSettings.backgroundColor }}
+                  className="absolute p-3 rounded-lg"
+                  style={{ 
+                    top: `${qrSettings.qrCode.verticalPosition}%`,
+                    left: `${qrSettings.qrCode.horizontalPosition}%`,
+                    transform: "translate(-50%, -50%)",
+                    backgroundColor: "#FFFFFF",
+                    border: qrSettings.qrCode.borderEnabled 
+                      ? `${qrSettings.qrCode.borderWidth}px solid ${qrSettings.qrCode.borderColor}`
+                      : "none",
+                    borderRadius: `${qrSettings.qrCode.cornerRadius}px`,
+                  }}
                 >
-                  <div className="relative">
-                    {/* QR 코드 패턴 시뮬레이션 */}
-                    <div 
-                      className="w-40 h-40 grid grid-cols-7 gap-0.5 p-2"
-                      style={{ backgroundColor: qrSettings.backgroundColor }}
-                    >
-                      {/* 좌상단 인식점 */}
-                      <div className="col-span-2 row-span-2 flex items-center justify-center">
+                  {/* QR 코드 패턴 시뮬레이션 */}
+                  <div 
+                    className="grid gap-0.5"
+                    style={{ 
+                      width: `${Math.min(qrSettings.qrCode.size * 0.6, 120)}px`,
+                      height: `${Math.min(qrSettings.qrCode.size * 0.6, 120)}px`,
+                      gridTemplateColumns: "repeat(7, 1fr)",
+                    }}
+                  >
+                    {Array.from({ length: 49 }).map((_, i) => {
+                      // QR 코드 패턴 시뮬레이션 (모서리와 랜덤 패턴)
+                      const row = Math.floor(i / 7);
+                      const col = i % 7;
+                      const isCorner = (row < 2 && col < 2) || 
+                                       (row < 2 && col > 4) || 
+                                       (row > 4 && col < 2);
+                      const isFilled = isCorner || Math.random() > 0.4;
+                      
+                      return (
                         <div 
-                          className="w-full h-full border-4 flex items-center justify-center"
+                          key={i}
                           style={{ 
-                            borderColor: qrSettings.dotColor,
-                            borderRadius: qrSettings.cornerStyle === "dot" ? "50%" : "4px"
+                            backgroundColor: isFilled ? qrSettings.qrCode.color : "transparent",
+                            borderRadius: qrSettings.qrCode.style === "dots" ? "50%" : 
+                                         qrSettings.qrCode.style === "rounded" ? "2px" : "0",
+                            aspectRatio: "1",
                           }}
-                        >
-                          <div 
-                            className="w-1/2 h-1/2"
-                            style={{ 
-                              backgroundColor: qrSettings.dotColor,
-                              borderRadius: qrSettings.cornerDotStyle === "dot" ? "50%" : "2px"
-                            }}
-                          />
-                        </div>
-                      </div>
-                      
-                      {/* 중앙 데이터 영역 */}
-                      <div className="col-span-3 row-span-2 grid grid-cols-6 gap-0.5 p-1">
-                        {Array.from({ length: 12 }).map((_, i) => (
-                          <div 
-                            key={i}
-                            className="aspect-square"
-                            style={{ 
-                              backgroundColor: Math.random() > 0.5 ? qrSettings.dotColor : "transparent",
-                              borderRadius: qrSettings.dotStyle === "dots" ? "50%" : 
-                                           qrSettings.dotStyle === "rounded" ? "2px" : "0"
-                            }}
-                          />
-                        ))}
-                      </div>
-                      
-                      {/* 우상단 인식점 */}
-                      <div className="col-span-2 row-span-2 flex items-center justify-center">
-                        <div 
-                          className="w-full h-full border-4 flex items-center justify-center"
-                          style={{ 
-                            borderColor: qrSettings.dotColor,
-                            borderRadius: qrSettings.cornerStyle === "dot" ? "50%" : "4px"
-                          }}
-                        >
-                          <div 
-                            className="w-1/2 h-1/2"
-                            style={{ 
-                              backgroundColor: qrSettings.dotColor,
-                              borderRadius: qrSettings.cornerDotStyle === "dot" ? "50%" : "2px"
-                            }}
-                          />
-                        </div>
-                      </div>
-                      
-                      {/* 중간 데이터 영역 */}
-                      <div className="col-span-7 row-span-3 grid grid-cols-14 gap-0.5 p-1">
-                        {Array.from({ length: 42 }).map((_, i) => (
-                          <div 
-                            key={i}
-                            className="aspect-square"
-                            style={{ 
-                              backgroundColor: Math.random() > 0.4 ? qrSettings.dotColor : "transparent",
-                              borderRadius: qrSettings.dotStyle === "dots" ? "50%" : 
-                                           qrSettings.dotStyle === "rounded" ? "1px" : "0"
-                            }}
-                          />
-                        ))}
-                      </div>
-                      
-                      {/* 좌하단 인식점 */}
-                      <div className="col-span-2 row-span-2 flex items-center justify-center">
-                        <div 
-                          className="w-full h-full border-4 flex items-center justify-center"
-                          style={{ 
-                            borderColor: qrSettings.dotColor,
-                            borderRadius: qrSettings.cornerStyle === "dot" ? "50%" : "4px"
-                          }}
-                        >
-                          <div 
-                            className="w-1/2 h-1/2"
-                            style={{ 
-                              backgroundColor: qrSettings.dotColor,
-                              borderRadius: qrSettings.cornerDotStyle === "dot" ? "50%" : "2px"
-                            }}
-                          />
-                        </div>
-                      </div>
-                      
-                      {/* 하단 데이터 영역 */}
-                      <div className="col-span-5 row-span-2 grid grid-cols-10 gap-0.5 p-1">
-                        {Array.from({ length: 20 }).map((_, i) => (
-                          <div 
-                            key={i}
-                            className="aspect-square"
-                            style={{ 
-                              backgroundColor: Math.random() > 0.5 ? qrSettings.dotColor : "transparent",
-                              borderRadius: qrSettings.dotStyle === "dots" ? "50%" : 
-                                           qrSettings.dotStyle === "rounded" ? "1px" : "0"
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
+                        />
+                      );
+                    })}
                   </div>
                 </div>
 
-                <p 
-                  className="text-sm mt-6 opacity-70"
-                  style={{ color: customization.primaryColor }}
-                >
-                  {template.qrDescription || "웰컴록에 입장해주세요"}
-                </p>
+                {/* 환영 문구 */}
+                {qrSettings.welcomeText.enabled && (
+                  <div 
+                    className="absolute text-center px-4"
+                    style={{ 
+                      top: `${qrSettings.welcomeText.verticalPosition}%`,
+                      left: `${qrSettings.welcomeText.horizontalPosition}%`,
+                      transform: "translate(-50%, -50%)",
+                      color: qrSettings.welcomeText.color,
+                      fontSize: qrSettings.welcomeText.fontSize,
+                      fontFamily: qrSettings.welcomeText.font,
+                      fontWeight: qrSettings.welcomeText.bold ? "bold" : "normal",
+                    }}
+                  >
+                    {qrSettings.welcomeText.content}
+                  </div>
+                )}
               </div>
             </div>
           </TabsContent>
