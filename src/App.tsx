@@ -18,6 +18,7 @@ import { TrialModeProvider } from "@/hooks/useTrialMode";
 import { AdminAuthProvider } from "@/hooks/useAdminAuth";
 import { WelcomeLogCreationProvider } from "@/contexts/WelcomeLogCreationContext";
 import { FirstFreeStandardProvider } from "@/hooks/useFirstFreeStandard";
+import { SurveyFreeStandardProvider } from "@/hooks/useSurveyFreeStandard";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
@@ -67,6 +68,8 @@ import BOActivityLogs from "./pages/backoffice/BOActivityLogs";
 import BOAuditLogs from "./pages/backoffice/BOAuditLogs";
 // 방문자 페이지 (외부 접근용)
 import VisitorPage from "./pages/VisitorPage";
+// 설문 조사 페이지
+import SurveyProgressPage from "./pages/SurveyProgressPage";
 
 const queryClient = new QueryClient();
 
@@ -78,8 +81,9 @@ const App = () => (
         {/* <TransferModeProvider> */}
           <TrialModeProvider>
             <FirstFreeStandardProvider>
-              <WelcomeLogCreationProvider>
-                <Toaster />
+              <SurveyFreeStandardProvider>
+                <WelcomeLogCreationProvider>
+                  <Toaster />
               <Sonner />
               <BrowserRouter>
                 <Routes>
@@ -98,6 +102,7 @@ const App = () => (
                   <Route path="/customize-qr" element={<CustomizeQRPage />} />
                   <Route path="/payment-confirm" element={<PaymentConfirmPage />} />
                   <Route path="/creation-complete" element={<CreationCompletePage />} />
+                  <Route path="/survey-progress" element={<SurveyProgressPage />} />
                   {/* [구독 기능 주석 처리] 구독 관련 라우트 비활성화 */}
                   {/* <Route path="/subscription" element={<SubscriptionPage />} /> */}
                   {/* <Route path="/subscription/payment" element={<SubscriptionPaymentPage />} /> */}
@@ -134,8 +139,9 @@ const App = () => (
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
-              </BrowserRouter>
-              </WelcomeLogCreationProvider>
+                </BrowserRouter>
+                </WelcomeLogCreationProvider>
+              </SurveyFreeStandardProvider>
             </FirstFreeStandardProvider>
           </TrialModeProvider>
         {/* </TransferModeProvider> */}

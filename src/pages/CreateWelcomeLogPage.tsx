@@ -2,9 +2,10 @@
  * CreateWelcomeLogPage.tsx
  * 
  * 웰컴록 생성 - 플랜 선택 페이지
- * - Standard / Free / First-Free-Standard(첫 무료) 플랜 선택
+ * - Standard / Free / First-Free-Standard(첫 무료) / Survey-Free-Standard(설문 무료) 플랜 선택
  * - 플랜별 기능 안내
  * - 신규 회원 첫 1회 스탠다드 무료 혜택 제공
+ * - 설문 조사 참여 시 스탠다드 1회 무료 혜택 제공
  * 
  * ========================================
  * 🎁 첫 1회 무료 스탠다드 정책
@@ -13,11 +14,16 @@
  * 1. 신규 회원에게 첫 1회 스탠다드 플랜 무료 제공
  * 2. 단, 행사 일정은 1일만 선택 가능 (무료 플랜과 동일)
  * 3. 나머지 커스텀 기능은 스탠다드와 동일
- *    - QR코드 무제한 스캔
- *    - 방명록 메시지 무제한 수집
- *    - 실시간 방명록 확인
- *    - 다양한 디자인 템플릿 제공
  * 4. useFirstFreeStandard Hook으로 사용 여부 관리
+ * 
+ * ========================================
+ * 📋 설문 조사 이벤트 정책
+ * ========================================
+ * 
+ * 1. 설문 조사 참여 시 스탠다드 플랜 1회 무료 제공
+ * 2. 행사 일정은 1일만 선택 가능 (무료 플랜과 동일)
+ * 3. 설문 완료 후에만 혜택 사용 가능
+ * 4. useSurveyFreeStandard Hook으로 사용 여부 관리
  * 
  * ========================================
  * 🔥 FIREBASE 연동 필요 항목
@@ -30,40 +36,36 @@
  * 2. 첫 무료 스탠다드 사용 여부 (Firestore)
  *    - users/{uid}.hasUsedFirstFreeStandard 필드 확인
  *    - true면 첫 무료 스탠다드 옵션 숨김
- *    - false면 첫 무료 스탠다드 옵션 표시 (기본 선택)
  * 
- * 3. 선택한 플랜 정보는 다음 단계로 전달
- *    - URL 파라미터 또는 Context/State로 전달
- *    - 최종 결제 완료 시 Firestore에 저장
+ * 3. 설문 무료 스탠다드 사용 여부 (Firestore)
+ *    - users/{uid}.hasUsedSurveyFreeStandard 필드 확인
+ *    - users/{uid}.surveyCompletedAt 필드 확인 (설문 완료 여부)
+ *    - 설문 완료 + 미사용 시 옵션 표시
  * 
  * 4. 플랜 가격 정보 (Firestore - 선택사항)
  *    - settings/pricing 문서에서 동적으로 가격 정보 로드 가능
- *    {
- *      standard: {
- *        basePrice: 5900,
- *        additionalDayPrice: 1900
- *      },
- *      subscription: {
- *        light: { monthly: 59000, annual: 47200 },
- *        premium: { monthly: 99000, annual: 79000 }
- *      }
- *    }
  * ========================================
  */
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle, Gift } from "lucide-react";
+import { CheckCircle, Gift, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFirstFreeStandard } from "@/hooks/useFirstFreeStandard";
+import { useSurveyFreeStandard } from "@/hooks/useSurveyFreeStandard";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 
 const CreateWelcomeLogPage = () => {
   const navigate = useNavigate();
   const { canUseFirstFreeStandard } = useFirstFreeStandard();
-  const [selectedPlan, setSelectedPlan] = useState<"standard" | "free" | "first-free-standard">(
-    canUseFirstFreeStandard ? "first-free-standard" : "standard"
+  const { canUseSurveyFreeStandard, hasUsedSurveyFreeStandard, hasSurveyCompleted } = useSurveyFreeStandard();
+  
+  // 설문 조사 이벤트 표시 조건: 설문 미완료 또는 (설문 완료 && 미사용)
+  const showSurveyOption = !hasSurveyCompleted || canUseSurveyFreeStandard;
+  
+  const [selectedPlan, setSelectedPlan] = useState<"standard" | "free" | "first-free-standard" | "survey-free-standard">(
+    canUseFirstFreeStandard ? "first-free-standard" : canUseSurveyFreeStandard ? "survey-free-standard" : "standard"
   );
 
   const steps = [
@@ -97,6 +99,11 @@ const CreateWelcomeLogPage = () => {
   ];
 
   const handlePlanSelect = () => {
+    // 설문 조사 이벤트 선택 시 설문 진행 페이지로 이동
+    if (selectedPlan === "survey-free-standard") {
+      navigate("/survey-progress");
+      return;
+    }
     navigate(`/event-info?plan=${selectedPlan}`);
   };
 
@@ -196,7 +203,61 @@ const CreateWelcomeLogPage = () => {
             </div>
           )}
 
-          {/* Standard 플랜 */}
+          {/* 설문 조사 이벤트 스탠다드 플랜 */}
+          {showSurveyOption && !hasUsedSurveyFreeStandard && (
+            <div
+              className={`border rounded-lg p-6 cursor-pointer transition-colors relative overflow-hidden ${
+                selectedPlan === "survey-free-standard"
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/50"
+              }`}
+              onClick={() => setSelectedPlan("survey-free-standard")}
+            >
+              {/* 설문 이벤트 배지 */}
+              <div className="absolute top-0 right-0 bg-gradient-to-r from-blue-500 to-indigo-500 text-white text-xs font-semibold px-3 py-1 rounded-bl-lg">
+                <ClipboardList className="inline h-3 w-3 mr-1" />
+                설문 이벤트
+              </div>
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-start gap-4">
+                  <div
+                    className={`w-5 h-5 rounded-full border-2 mt-1 flex items-center justify-center ${
+                      selectedPlan === "survey-free-standard"
+                        ? "border-primary"
+                        : "border-muted-foreground"
+                    }`}
+                  >
+                    {selectedPlan === "survey-free-standard" && (
+                      <div className="w-2.5 h-2.5 rounded-full bg-primary" />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold text-foreground">
+                      Standard <span className="text-blue-500">(설문 참여 시 무료)</span>
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      간단한 설문 조사에 참여하고 스탠다드 기능을 무료로 이용하세요!
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-xl font-bold text-foreground">
+                    <span className="line-through text-muted-foreground text-base mr-2">5,900원</span>
+                    0원
+                  </p>
+                  <p className="text-xs text-blue-600 font-medium">1일 행사 전용</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 ml-9">
+                {firstFreeStandardFeatures.map((feature) => (
+                  <div key={feature} className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-primary flex-shrink-0" />
+                    <span className="text-sm text-muted-foreground">{feature}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <div
             className={`border rounded-lg p-6 cursor-pointer transition-colors ${
               selectedPlan === "standard"
