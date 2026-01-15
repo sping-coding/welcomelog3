@@ -72,7 +72,7 @@ const EventInfoPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
-  const { setEventInfo, setPlanType } = useWelcomeLogCreation();
+  
   const { markFirstFreeStandardUsed } = useFirstFreeStandard();
   const { markSurveyFreeStandardUsed } = useSurveyFreeStandard();
   
@@ -84,10 +84,35 @@ const EventInfoPage = () => {
   // 다일 선택이 가능한지 (standard만 다일 가능, 나머지는 1일만)
   const canSelectMultipleDays = isStandard;
 
-  const [eventName, setEventName] = useState("");
-  const [eventDays, setEventDays] = useState(1);
-  const [selectedDates, setSelectedDates] = useState<Date[]>([]);
-  const [freeDate, setFreeDate] = useState<Date | undefined>(undefined);
+  const { setEventInfo, setPlanType, creationData } = useWelcomeLogCreation();
+  
+  /**
+   * ========================================
+   * 💾 행사 정보 저장/복원 로직
+   * ========================================
+   * 
+   * 현재 구현:
+   * - Context (WelcomeLogCreationContext)에 저장된 데이터를 초기값으로 사용
+   * - Context는 sessionStorage에 자동 저장되므로 페이지 이동 후에도 유지됨
+   * 
+   * 🔥 FIREBASE 연동 시:
+   * - users/{uid}/draftWelcomeLogs/{draftId} 에 임시 저장
+   * - 페이지 진입 시 해당 문서에서 로드
+   * - 입력 중 자동 저장 (debounce 적용 권장)
+   * ========================================
+   */
+  
+  // Context에서 저장된 행사 정보 복원
+  const savedEventInfo = creationData.eventInfo;
+  
+  const [eventName, setEventName] = useState(savedEventInfo?.eventName || "");
+  const [eventDays, setEventDays] = useState(savedEventInfo?.eventDays || 1);
+  const [selectedDates, setSelectedDates] = useState<Date[]>(
+    savedEventInfo?.eventDates || []
+  );
+  const [freeDate, setFreeDate] = useState<Date | undefined>(
+    savedEventInfo?.eventDates?.[0] || undefined
+  );
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isSingleCalendarOpen, setIsSingleCalendarOpen] = useState(false);
 
@@ -305,7 +330,13 @@ const EventInfoPage = () => {
               <div className="flex items-center">
                 <span className="text-sm text-muted-foreground w-32">• 선택하신 플랜</span>
                 <span className="text-sm font-semibold text-foreground">
-                  {isFirstFreeStandard ? "Standard (첫 1회 무료)" : isStandard ? "Standard" : "Free"}
+                  {isFirstFreeStandard 
+                    ? "Standard (첫 1회 무료)" 
+                    : isSurveyFreeStandard 
+                    ? "Standard (설문 참여 무료)" 
+                    : isStandard 
+                    ? "Standard" 
+                    : "Free"}
                 </span>
               </div>
               <div className="flex flex-col gap-2">
@@ -368,6 +399,12 @@ const EventInfoPage = () => {
               {isFirstFreeStandard && (
                 <p className="text-xs text-amber-600 text-center py-2 bg-amber-50 rounded-lg border border-amber-200">
                   🎁 첫 무료 혜택으로 1일 행사만 선택 가능합니다.
+                </p>
+              )}
+              {/* 설문 참여 무료 스탠다드 안내 메시지 */}
+              {isSurveyFreeStandard && (
+                <p className="text-xs text-blue-600 text-center py-2 bg-blue-50 rounded-lg border border-blue-200">
+                  📋 설문 참여 혜택으로 1일 행사만 선택 가능합니다.
                 </p>
               )}
 

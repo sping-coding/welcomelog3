@@ -348,10 +348,10 @@ const PaymentConfirmPage = () => {
           </div>
 
           {/* 총 결제 금액 */}
-          <div className={`border rounded-lg p-6 ${isFirstFreeStandard ? "bg-amber-50 border-amber-200" : "bg-primary/5 border-primary/20"}`}>
+          <div className={`border rounded-lg p-6 ${isFirstFreeStandard ? "bg-amber-50 border-amber-200" : isSurveyFreeStandard ? "bg-blue-50 border-blue-200" : "bg-primary/5 border-primary/20"}`}>
             <div className="flex justify-between items-center">
               <span className="text-lg font-semibold">총 결제하실 금액</span>
-              <span className={`text-2xl font-bold ${isFirstFreeStandard ? "text-amber-600" : "text-primary"}`}>
+              <span className={`text-2xl font-bold ${isFirstFreeStandard ? "text-amber-600" : isSurveyFreeStandard ? "text-blue-600" : "text-primary"}`}>
                 {isFree ? "무료" : `₩${totalPrice.toLocaleString()}`}
               </span>
             </div>
@@ -359,6 +359,12 @@ const PaymentConfirmPage = () => {
               <p className="text-sm text-amber-600 mt-2 flex items-center gap-1">
                 <Gift className="h-4 w-4" />
                 🎁 신규 가입 첫 1회 무료 혜택이 적용되었습니다!
+              </p>
+            )}
+            {isSurveyFreeStandard && (
+              <p className="text-sm text-blue-600 mt-2 flex items-center gap-1">
+                <ClipboardList className="h-4 w-4" />
+                📋 설문 조사에 참여해주셔서 감사합니다! 무료 혜택이 적용되었습니다.
               </p>
             )}
             {plan === "standard" && eventInfo.eventDays > 1 && (
