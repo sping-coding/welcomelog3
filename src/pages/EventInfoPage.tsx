@@ -75,6 +75,7 @@ const EventInfoPage = () => {
   const [selectedDates, setSelectedDates] = useState<Date[]>([]);
   const [freeDate, setFreeDate] = useState<Date | undefined>(undefined);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isSingleCalendarOpen, setIsSingleCalendarOpen] = useState(false);
 
   const MAX_EVENT_DAYS = 30;
 
@@ -424,7 +425,7 @@ const EventInfoPage = () => {
                       </PopoverContent>
                     </Popover>
                   ) : (
-                    <Popover>
+                    <Popover open={isSingleCalendarOpen} onOpenChange={setIsSingleCalendarOpen}>
                       <PopoverTrigger asChild>
                         <button className="flex items-center gap-1 text-sm text-primary hover:underline">
                           <CalendarIcon className="h-4 w-4" />
@@ -432,14 +433,28 @@ const EventInfoPage = () => {
                         </button>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="end">
-                        <Calendar
-                          mode="single"
-                          selected={freeDate}
-                          onSelect={setFreeDate}
-                          disabled={disabledDays}
-                          initialFocus
-                          className={cn("p-3 pointer-events-auto")}
-                        />
+                        <div className="p-3">
+                          <p className="text-xs text-muted-foreground mb-2 text-center">
+                            오늘로부터 90일 이내 일자만 지정 가능
+                          </p>
+                          <Calendar
+                            mode="single"
+                            selected={freeDate}
+                            onSelect={setFreeDate}
+                            disabled={disabledDays}
+                            initialFocus
+                            className={cn("pointer-events-auto")}
+                          />
+                          <div className="flex justify-end mt-2 pt-2 border-t">
+                            <Button 
+                              size="sm" 
+                              disabled={!freeDate}
+                              onClick={() => setIsSingleCalendarOpen(false)}
+                            >
+                              확인
+                            </Button>
+                          </div>
+                        </div>
                       </PopoverContent>
                     </Popover>
                   )}
