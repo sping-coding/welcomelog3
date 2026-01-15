@@ -52,6 +52,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useWelcomeLogCreation } from "@/contexts/WelcomeLogCreationContext";
+import { useFirstFreeStandard } from "@/hooks/useFirstFreeStandard";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 
@@ -60,9 +61,14 @@ const EventInfoPage = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { setEventInfo, setPlanType } = useWelcomeLogCreation();
+  const { markFirstFreeStandardUsed } = useFirstFreeStandard();
   
   const plan = searchParams.get("plan") || "standard";
+  // first-free-standard는 standard와 동일한 기능, 단 1일만 선택 가능
+  const isFirstFreeStandard = plan === "first-free-standard";
   const isStandard = plan === "standard";
+  // 다일 선택이 가능한지 (standard만 다일 가능, first-free-standard와 free는 1일만)
+  const canSelectMultipleDays = isStandard;
 
   const [eventName, setEventName] = useState("");
   const [eventDays, setEventDays] = useState(1);
@@ -76,12 +82,13 @@ const EventInfoPage = () => {
     { label: "플랜 선택", active: true },
     { label: "행사 정보 입력", active: true },
     { label: "웰컴록 커스텀", active: false },
-    { label: "결제", active: false },
+    { label: isFirstFreeStandard ? "최종 확인" : "결제", active: false },
     { label: "생성 완료", active: false },
   ];
 
   const basePrice = 5900;
   const additionalDayPrice = 1900;
+  // first-free-standard는 무료, free도 무료, standard만 유료
   const totalPrice = isStandard 
     ? basePrice + (eventDays - 1) * additionalDayPrice 
     : 0;
@@ -163,7 +170,8 @@ const EventInfoPage = () => {
       return false;
     }
 
-    if (isStandard && selectedDates.length === 0) {
+    // standard만 다일 선택 가능, first-free-standard와 free는 1일만
+    if (canSelectMultipleDays && selectedDates.length === 0) {
       toast({
         title: "입력 오류",
         description: "행사 일정을 선택해주세요.",
@@ -172,7 +180,7 @@ const EventInfoPage = () => {
       return false;
     }
 
-    if (isStandard && selectedDates.length < eventDays) {
+    if (canSelectMultipleDays && selectedDates.length < eventDays) {
       toast({
         title: "입력 오류",
         description: `${eventDays}일간의 행사 일정을 모두 선택해주세요. (${selectedDates.length}/${eventDays}일 선택됨)`,
@@ -181,7 +189,8 @@ const EventInfoPage = () => {
       return false;
     }
 
-    if (!isStandard && !freeDate) {
+    // first-free-standard와 free는 freeDate 사용
+    if (!canSelectMultipleDays && !freeDate) {
       toast({
         title: "입력 오류",
         description: "행사 일정을 선택해주세요.",
@@ -195,12 +204,19 @@ const EventInfoPage = () => {
 
   // Context에 행사 정보 저장
   const saveEventInfoToContext = () => {
-    const eventDates = isStandard ? selectedDates : (freeDate ? [freeDate] : []);
+    const eventDates = canSelectMultipleDays ? selectedDates : (freeDate ? [freeDate] : []);
     
-    setPlanType(isStandard ? "standard" : "free");
+    // first-free-standard는 내부적으로 standard로 저장 (기능은 동일)
+    // 단, 첫 무료 혜택 사용 처리는 결제 완료 시 진행
+    if (isFirstFreeStandard) {
+      setPlanType("standard");
+    } else {
+      setPlanType(isStandard ? "standard" : "free");
+    }
+    
     setEventInfo({
       eventName: eventName.trim(),
-      eventDays: isStandard ? eventDays : 1,
+      eventDays: canSelectMultipleDays ? eventDays : 1,
       eventDates,
     });
   };
@@ -274,7 +290,7 @@ const EventInfoPage = () => {
               <div className="flex items-center">
                 <span className="text-sm text-muted-foreground w-32">• 선택하신 플랜</span>
                 <span className="text-sm font-semibold text-foreground">
-                  {isStandard ? "Standard" : "Free"}
+                  {isFirstFreeStandard ? "Standard (첫 1회 무료)" : isStandard ? "Standard" : "Free"}
                 </span>
               </div>
               <div className="flex flex-col gap-2">
@@ -306,8 +322,8 @@ const EventInfoPage = () => {
               2. 행사 일정 입력
             </h2>
             <div className="space-y-4">
-              {/* 행사 기간 - Standard만 조절 가능 */}
-              {isStandard && (
+              {/* 행사 기간 - Standard만 조절 가능 (first-free-standard는 1일 고정) */}
+              {canSelectMultipleDays && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">• 행사 기간 :</span>
                   <div className="flex items-center gap-3">
@@ -328,9 +344,15 @@ const EventInfoPage = () => {
                   </div>
                 </div>
               )}
-              {isStandard && (
+              {canSelectMultipleDays && (
                 <p className="text-xs text-muted-foreground text-right">
                   ( 추가 행사 기간 1일 당 +1,900원)
+                </p>
+              )}
+              {/* 첫 무료 스탠다드 안내 메시지 */}
+              {isFirstFreeStandard && (
+                <p className="text-xs text-amber-600 text-center py-2 bg-amber-50 rounded-lg border border-amber-200">
+                  🎁 첫 무료 혜택으로 1일 행사만 선택 가능합니다.
                 </p>
               )}
 
@@ -338,7 +360,7 @@ const EventInfoPage = () => {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">• 행사 일정</span>
-                  {isStandard ? (
+                  {canSelectMultipleDays ? (
                     <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                       <PopoverTrigger asChild>
                         <button className="flex items-center gap-1 text-sm text-primary hover:underline">
@@ -424,7 +446,7 @@ const EventInfoPage = () => {
                 </div>
 
                 {/* 일정 입력 리스트 */}
-                {isStandard ? (
+                {canSelectMultipleDays ? (
                   // Standard: 정렬된 날짜 기준으로 표시
                   Array.from({ length: eventDays }).map((_, index) => (
                     <div
@@ -440,7 +462,7 @@ const EventInfoPage = () => {
                     </div>
                   ))
                 ) : (
-                  // Free: 1일만
+                  // Free / First Free Standard: 1일만
                   <div className="flex items-center justify-between border border-border rounded-lg p-3">
                     <span className="text-sm text-foreground">1일차 웰컴록</span>
                     <span className="text-sm text-muted-foreground">

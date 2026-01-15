@@ -17,6 +17,7 @@ import { TrialModeProvider } from "@/hooks/useTrialMode";
 // import { TransferModeProvider } from "@/hooks/useTransferMode";
 import { AdminAuthProvider } from "@/hooks/useAdminAuth";
 import { WelcomeLogCreationProvider } from "@/contexts/WelcomeLogCreationContext";
+import { FirstFreeStandardProvider } from "@/hooks/useFirstFreeStandard";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
@@ -76,8 +77,9 @@ const App = () => (
         {/* [권한 양도 기능 주석 처리] */}
         {/* <TransferModeProvider> */}
           <TrialModeProvider>
-            <WelcomeLogCreationProvider>
-              <Toaster />
+            <FirstFreeStandardProvider>
+              <WelcomeLogCreationProvider>
+                <Toaster />
               <Sonner />
               <BrowserRouter>
                 <Routes>
@@ -133,7 +135,8 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </BrowserRouter>
-            </WelcomeLogCreationProvider>
+              </WelcomeLogCreationProvider>
+            </FirstFreeStandardProvider>
           </TrialModeProvider>
         {/* </TransferModeProvider> */}
       </AdminAuthProvider>

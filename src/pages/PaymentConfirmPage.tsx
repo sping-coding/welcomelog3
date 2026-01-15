@@ -29,9 +29,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, CreditCard, Loader2 } from "lucide-react";
+import { ArrowLeft, CreditCard, Loader2, Gift } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useWelcomeLogCreation } from "@/contexts/WelcomeLogCreationContext";
+import { useFirstFreeStandard } from "@/hooks/useFirstFreeStandard";
 import { createWelcomeLog } from "@/services/welcomeLogService";
 
 const PaymentConfirmPage = () => {
@@ -41,7 +42,12 @@ const PaymentConfirmPage = () => {
   const template = searchParams.get("template"); // 템플릿 사용 여부
   const { toast } = useToast();
   const { creationData, getFullWelcomeLogData, resetCreationData } = useWelcomeLogCreation();
+  const { markFirstFreeStandardUsed } = useFirstFreeStandard();
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // first-free-standard는 무료로 처리
+  const isFirstFreeStandard = plan === "first-free-standard";
+  const isFree = plan === "free" || isFirstFreeStandard;
 
   // 템플릿 사용 시 단계 표시 변경
   const steps = template
@@ -49,14 +55,14 @@ const PaymentConfirmPage = () => {
         { id: 1, label: "플랜 선택", completed: true },
         { id: 2, label: "행사 정보 입력", completed: true },
         { id: 3, label: "템플릿 선택", completed: true },
-        { id: 4, label: plan === "free" ? "최종 확인" : "결제", completed: false, active: true },
+        { id: 4, label: isFree ? "최종 확인" : "결제", completed: false, active: true },
         { id: 5, label: "생성 완료", completed: false },
       ]
     : [
         { id: 1, label: "플랜 선택", completed: true },
         { id: 2, label: "행사 정보 입력", completed: true },
         { id: 3, label: "웰컴록 커스텀", completed: true },
-        { id: 4, label: plan === "free" ? "최종 확인" : "결제", completed: false, active: true },
+        { id: 4, label: isFree ? "최종 확인" : "결제", completed: false, active: true },
         { id: 5, label: "생성 완료", completed: false },
       ];
 
@@ -76,9 +82,9 @@ const PaymentConfirmPage = () => {
     });
   };
 
-  // 가격 계산 (스탠다드: 5,900원 기본 + 추가일당 1,900원)
+  // 가격 계산 (스탠다드: 5,900원 기본 + 추가일당 1,900원, first-free-standard와 free는 무료)
   const calculatePrice = () => {
-    if (plan === "free") return 0;
+    if (isFree) return 0;
     const baseDays = eventInfo.eventDays || 1;
     if (baseDays === 1) return 5900;
     return 5900 + (baseDays - 1) * 1900;
@@ -177,12 +183,20 @@ const PaymentConfirmPage = () => {
 
       console.log("✅ 웰컴록 생성 완료:", newWelcomeLog);
 
+      // 첫 무료 스탠다드 사용 처리
+      if (isFirstFreeStandard) {
+        markFirstFreeStandardUsed();
+        console.log("✅ 첫 무료 스탠다드 혜택 사용 완료");
+      }
+
       // 생성 데이터 초기화
       resetCreationData();
 
       toast({
         title: "웰컴록 생성 완료!",
-        description: "웰컴록이 성공적으로 생성되었습니다.",
+        description: isFirstFreeStandard 
+          ? "첫 무료 혜택으로 웰컴록이 성공적으로 생성되었습니다." 
+          : "웰컴록이 성공적으로 생성되었습니다.",
       });
 
       // 생성 완료 페이지로 이동 (생성된 웰컴록 ID 전달)
@@ -207,9 +221,9 @@ const PaymentConfirmPage = () => {
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8">
         {/* 페이지 제목 */}
         <div className="mb-6">
-          <h1 className="text-xl font-bold">{plan === "free" ? "최종 확인" : "결제 정보 확인"}</h1>
+          <h1 className="text-xl font-bold">{isFree ? "최종 확인" : "결제 정보 확인"}</h1>
           <p className="text-muted-foreground text-sm">
-            {plan === "free" ? "생성하기 전 정보를 확인해주세요." : "결제하기 전 정보를 확인해주세요."}
+            {isFree ? "생성하기 전 정보를 확인해주세요." : "결제하기 전 정보를 확인해주세요."}
           </p>
         </div>
 
@@ -252,8 +266,9 @@ const PaymentConfirmPage = () => {
             <div className="space-y-3">
               <div className="flex justify-between items-center py-2 border-b">
                 <span className="text-muted-foreground">선택하신 플랜</span>
-                <span className="font-medium">
-                  {plan === "standard" ? "스탠다드" : plan === "subscription" ? "구독" : "무료"} 플랜
+                <span className="font-medium flex items-center gap-2">
+                  {isFirstFreeStandard && <Gift className="h-4 w-4 text-amber-500" />}
+                  {isFirstFreeStandard ? "스탠다드 (첫 1회 무료)" : plan === "standard" ? "스탠다드" : plan === "subscription" ? "구독" : "무료"} 플랜
                 </span>
               </div>
               <div className="flex justify-between items-center py-2">
@@ -288,13 +303,19 @@ const PaymentConfirmPage = () => {
           </div>
 
           {/* 총 결제 금액 */}
-          <div className="border rounded-lg p-6 bg-primary/5 border-primary/20">
+          <div className={`border rounded-lg p-6 ${isFirstFreeStandard ? "bg-amber-50 border-amber-200" : "bg-primary/5 border-primary/20"}`}>
             <div className="flex justify-between items-center">
               <span className="text-lg font-semibold">총 결제하실 금액</span>
-              <span className="text-2xl font-bold text-primary">
-                {plan === "free" ? "무료" : `₩${totalPrice.toLocaleString()}`}
+              <span className={`text-2xl font-bold ${isFirstFreeStandard ? "text-amber-600" : "text-primary"}`}>
+                {isFree ? "무료" : `₩${totalPrice.toLocaleString()}`}
               </span>
             </div>
+            {isFirstFreeStandard && (
+              <p className="text-sm text-amber-600 mt-2 flex items-center gap-1">
+                <Gift className="h-4 w-4" />
+                🎁 신규 가입 첫 1회 무료 혜택이 적용되었습니다!
+              </p>
+            )}
             {plan === "standard" && eventInfo.eventDays > 1 && (
               <p className="text-sm text-muted-foreground mt-2">
                 기본 ₩5,900 + 추가일({eventInfo.eventDays - 1}일) × ₩1,900
@@ -326,8 +347,8 @@ const PaymentConfirmPage = () => {
               </>
             ) : (
               <>
-                {plan !== "free" && <CreditCard className="w-4 h-4 mr-2" />}
-                {plan === "free" ? "웰컴록 생성" : "결제 진행"}
+                {!isFree && <CreditCard className="w-4 h-4 mr-2" />}
+                {isFree ? "웰컴록 생성" : "결제 진행"}
               </>
             )}
           </Button>

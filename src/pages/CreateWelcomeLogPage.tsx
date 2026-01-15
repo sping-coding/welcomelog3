@@ -34,14 +34,18 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFirstFreeStandard } from "@/hooks/useFirstFreeStandard";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 
 const CreateWelcomeLogPage = () => {
   const navigate = useNavigate();
-  const [selectedPlan, setSelectedPlan] = useState<"standard" | "free">("standard");
+  const { canUseFirstFreeStandard } = useFirstFreeStandard();
+  const [selectedPlan, setSelectedPlan] = useState<"standard" | "free" | "first-free-standard">(
+    canUseFirstFreeStandard ? "first-free-standard" : "standard"
+  );
 
   const steps = [
     { label: "플랜 선택", active: true },
@@ -56,6 +60,14 @@ const CreateWelcomeLogPage = () => {
     "방명록 메시지 무제한 수집",
     "실시간 방명록 확인",
     "다양한 디자인 템플릿 제공",
+  ];
+
+  const firstFreeStandardFeatures = [
+    "QR코드 무제한 스캔",
+    "방명록 메시지 무제한 수집",
+    "실시간 방명록 확인",
+    "다양한 디자인 템플릿 제공",
+    "하루 행사 전용 (첫 무료 혜택)",
   ];
 
   const freeFeatures = [
@@ -109,6 +121,62 @@ const CreateWelcomeLogPage = () => {
 
         {/* 플랜 카드 영역 */}
         <div className="space-y-6">
+          {/* 첫 무료 스탠다드 플랜 (가능한 경우에만 표시) */}
+          {canUseFirstFreeStandard && (
+            <div
+              className={`border rounded-lg p-6 cursor-pointer transition-colors relative overflow-hidden ${
+                selectedPlan === "first-free-standard"
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/50"
+              }`}
+              onClick={() => setSelectedPlan("first-free-standard")}
+            >
+              {/* 무료 혜택 배지 */}
+              <div className="absolute top-0 right-0 bg-gradient-to-r from-amber-400 to-amber-500 text-white text-xs font-semibold px-3 py-1 rounded-bl-lg">
+                <Gift className="inline h-3 w-3 mr-1" />
+                첫 가입 혜택
+              </div>
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-start gap-4">
+                  <div
+                    className={`w-5 h-5 rounded-full border-2 mt-1 flex items-center justify-center ${
+                      selectedPlan === "first-free-standard"
+                        ? "border-primary"
+                        : "border-muted-foreground"
+                    }`}
+                  >
+                    {selectedPlan === "first-free-standard" && (
+                      <div className="w-2.5 h-2.5 rounded-full bg-primary" />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold text-foreground">
+                      Standard <span className="text-amber-500">(첫 1회 무료)</span>
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      신규 회원을 위한 특별 무료 혜택! 스탠다드 기능을 무료로 체험하세요.
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-xl font-bold text-foreground">
+                    <span className="line-through text-muted-foreground text-base mr-2">5,900원</span>
+                    0원
+                  </p>
+                  <p className="text-xs text-amber-600 font-medium">1일 행사 전용</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 ml-9">
+                {firstFreeStandardFeatures.map((feature) => (
+                  <div key={feature} className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-primary flex-shrink-0" />
+                    <span className="text-sm text-muted-foreground">{feature}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Standard 플랜 */}
           <div
             className={`border rounded-lg p-6 cursor-pointer transition-colors ${
