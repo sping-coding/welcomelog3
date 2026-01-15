@@ -18,7 +18,19 @@
  * 2. 웰컴록 생성 완료 시:
  *    - markFirstFreeStandardUsed() 호출
  *    - localStorage (추후 Firestore) 에 사용 완료 기록
- *    - 이후 첫 무료 스탠다드 옵션 비활성화
+ * 
+ * ========================================
+ * 📋 설문 조사 이벤트 정책 적용
+ * ========================================
+ * 
+ * 1. plan="survey-free-standard"인 경우:
+ *    - 결제 금액 0원 (isFree = true)
+ *    - 파란색 테마로 설문 혜택 강조 표시
+ *    - "📋 설문 조사 참여 무료 혜택이 적용되었습니다!" 메시지
+ * 
+ * 2. 웰컴록 생성 완료 시:
+ *    - markSurveyFreeStandardUsed() 호출
+ *    - localStorage (추후 Firestore) 에 사용 완료 기록
  * 
  * ========================================
  * 🔥 FIREBASE 연동 필요 항목
@@ -26,7 +38,6 @@
  * 
  * 1. 이전 단계에서 저장한 임시 데이터 조회
  *    - WelcomeLogCreationContext에서 가져옴
- *    - 또는 Firestore users/{uid}/draftWelcomeLogs/{draftId} 조회
  * 
  * 2. 결제 처리 (Cloud Functions + 결제 PG사 연동)
  *    - Cloud Functions 호출: /api/payments/create
@@ -39,7 +50,10 @@
  * 4. 첫 무료 스탠다드 사용 처리 (Firestore)
  *    - plan="first-free-standard"인 경우
  *    - users/{uid}.hasUsedFirstFreeStandard = true 업데이트
- *    - users/{uid}.firstFreeStandardUsedAt = Timestamp.now() 기록
+ * 
+ * 5. 설문 무료 스탠다드 사용 처리 (Firestore)
+ *    - plan="survey-free-standard"인 경우
+ *    - users/{uid}.hasUsedSurveyFreeStandard = true 업데이트
  * ========================================
  */
 
@@ -48,10 +62,11 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, CreditCard, Loader2, Gift } from "lucide-react";
+import { ArrowLeft, CreditCard, Loader2, Gift, ClipboardList } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useWelcomeLogCreation } from "@/contexts/WelcomeLogCreationContext";
 import { useFirstFreeStandard } from "@/hooks/useFirstFreeStandard";
+import { useSurveyFreeStandard } from "@/hooks/useSurveyFreeStandard";
 import { createWelcomeLog } from "@/services/welcomeLogService";
 
 const PaymentConfirmPage = () => {
@@ -62,11 +77,13 @@ const PaymentConfirmPage = () => {
   const { toast } = useToast();
   const { creationData, getFullWelcomeLogData, resetCreationData } = useWelcomeLogCreation();
   const { markFirstFreeStandardUsed } = useFirstFreeStandard();
+  const { markSurveyFreeStandardUsed } = useSurveyFreeStandard();
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // first-free-standard는 무료로 처리
+  // first-free-standard, survey-free-standard는 무료로 처리
   const isFirstFreeStandard = plan === "first-free-standard";
-  const isFree = plan === "free" || isFirstFreeStandard;
+  const isSurveyFreeStandard = plan === "survey-free-standard";
+  const isFree = plan === "free" || isFirstFreeStandard || isSurveyFreeStandard;
 
   // 템플릿 사용 시 단계 표시 변경
   const steps = template
@@ -208,6 +225,12 @@ const PaymentConfirmPage = () => {
         console.log("✅ 첫 무료 스탠다드 혜택 사용 완료");
       }
 
+      // 설문 무료 스탠다드 사용 처리
+      if (isSurveyFreeStandard) {
+        markSurveyFreeStandardUsed();
+        console.log("✅ 설문 무료 스탠다드 혜택 사용 완료");
+      }
+
       // 생성 데이터 초기화
       resetCreationData();
 
@@ -215,6 +238,8 @@ const PaymentConfirmPage = () => {
         title: "웰컴록 생성 완료!",
         description: isFirstFreeStandard 
           ? "첫 무료 혜택으로 웰컴록이 성공적으로 생성되었습니다." 
+          : isSurveyFreeStandard
+          ? "설문 참여 무료 혜택으로 웰컴록이 성공적으로 생성되었습니다."
           : "웰컴록이 성공적으로 생성되었습니다.",
       });
 
@@ -287,7 +312,8 @@ const PaymentConfirmPage = () => {
                 <span className="text-muted-foreground">선택하신 플랜</span>
                 <span className="font-medium flex items-center gap-2">
                   {isFirstFreeStandard && <Gift className="h-4 w-4 text-amber-500" />}
-                  {isFirstFreeStandard ? "스탠다드 (첫 1회 무료)" : plan === "standard" ? "스탠다드" : plan === "subscription" ? "구독" : "무료"} 플랜
+                  {isSurveyFreeStandard && <ClipboardList className="h-4 w-4 text-blue-500" />}
+                  {isFirstFreeStandard ? "스탠다드 (첫 1회 무료)" : isSurveyFreeStandard ? "스탠다드 (설문 참여 무료)" : plan === "standard" ? "스탠다드" : plan === "subscription" ? "구독" : "무료"} 플랜
                 </span>
               </div>
               <div className="flex justify-between items-center py-2">

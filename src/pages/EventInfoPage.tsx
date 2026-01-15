@@ -2,9 +2,9 @@
  * EventInfoPage.tsx
  * 
  * 행사 정보 입력 페이지 (웰컴록 생성 2단계)
- * - 플랜 표시 (Standard/Free/First-Free-Standard)
+ * - 플랜 표시 (Standard/Free/First-Free-Standard/Survey-Free-Standard)
  * - 행사 이름 입력
- * - 행사 기간 설정 (Standard: 1~30일, Free/First-Free-Standard: 1일 고정)
+ * - 행사 기간 설정 (Standard: 1~30일, Free/First-Free-Standard/Survey-Free-Standard: 1일 고정)
  * - 캘린더로 행사 일정 선택 (오늘~90일 이내)
  * - 총 결제 금액 계산 (기본료 + 추가일 비용)
  * 
@@ -22,30 +22,28 @@
  *    - 첫 무료 혜택 사용 여부는 PaymentConfirmPage에서 처리
  * 
  * ========================================
+ * 📋 설문 조사 이벤트 정책 적용
+ * ========================================
+ * 
+ * 1. plan="survey-free-standard"인 경우:
+ *    - 행사 일정 1일만 선택 가능 (canSelectMultipleDays = false)
+ *    - 결제 금액 0원
+ *    - 나머지 커스텀 기능은 스탠다드와 동일
+ * 
+ * 2. 내부 저장 시:
+ *    - planType은 "standard"로 저장 (기능 동일)
+ *    - 설문 무료 혜택 사용 여부는 PaymentConfirmPage에서 처리
+ * 
+ * ========================================
  * 🔥 FIREBASE 연동 필요 항목
  * ========================================
  * 
  * 1. 임시 저장 (선택사항 - Firestore)
  *    - users/{uid}/draftWelcomeLogs/{draftId} 서브컬렉션
  *    - 입력 중 데이터 임시 저장 (페이지 이탈 대비)
- *    {
- *      plan: string,
- *      eventName: string,
- *      eventDays: number,
- *      selectedDates: Timestamp[],
- *      updatedAt: Timestamp
- *    }
  * 
- * 2. 다음 단계로 데이터 전달
- *    - Context/State로 전달하거나
- *    - Firestore draftWelcomeLogs에 저장 후 draftId 전달
- * 
- * 3. 가격 정보 (선택사항 - Firestore)
+ * 2. 가격 정보 (선택사항 - Firestore)
  *    - settings/pricing 문서에서 동적으로 가격 로드 가능
- *    {
- *      basePrice: 5900,
- *      additionalDayPrice: 1900
- *    }
  * ========================================
  */
 
@@ -66,6 +64,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useWelcomeLogCreation } from "@/contexts/WelcomeLogCreationContext";
 import { useFirstFreeStandard } from "@/hooks/useFirstFreeStandard";
+import { useSurveyFreeStandard } from "@/hooks/useSurveyFreeStandard";
 import AuthHeader from "@/components/AuthHeader";
 import Footer from "@/components/Footer";
 
@@ -75,12 +74,14 @@ const EventInfoPage = () => {
   const { toast } = useToast();
   const { setEventInfo, setPlanType } = useWelcomeLogCreation();
   const { markFirstFreeStandardUsed } = useFirstFreeStandard();
+  const { markSurveyFreeStandardUsed } = useSurveyFreeStandard();
   
   const plan = searchParams.get("plan") || "standard";
-  // first-free-standard는 standard와 동일한 기능, 단 1일만 선택 가능
+  // first-free-standard, survey-free-standard는 standard와 동일한 기능, 단 1일만 선택 가능
   const isFirstFreeStandard = plan === "first-free-standard";
+  const isSurveyFreeStandard = plan === "survey-free-standard";
   const isStandard = plan === "standard";
-  // 다일 선택이 가능한지 (standard만 다일 가능, first-free-standard와 free는 1일만)
+  // 다일 선택이 가능한지 (standard만 다일 가능, 나머지는 1일만)
   const canSelectMultipleDays = isStandard;
 
   const [eventName, setEventName] = useState("");
@@ -96,7 +97,7 @@ const EventInfoPage = () => {
     { label: "플랜 선택", active: true },
     { label: "행사 정보 입력", active: true },
     { label: "웰컴록 커스텀", active: false },
-    { label: isFirstFreeStandard ? "최종 확인" : "결제", active: false },
+    { label: (isFirstFreeStandard || isSurveyFreeStandard) ? "최종 확인" : "결제", active: false },
     { label: "생성 완료", active: false },
   ];
 
