@@ -160,7 +160,11 @@ import {
   UserPlus,
   Send,
   Crown,
-  PlayCircle,
+  Share2,
+  Copy,
+  Upload,
+  CheckCircle,
+  Loader2,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -419,8 +423,15 @@ const WelcomeLogDetailPage = () => {
   // 무료 플랜 제한 Alert 상태
   const [isFreePlanAlertOpen, setIsFreePlanAlertOpen] = useState(false);
   const [freePlanAlertMessage, setFreePlanAlertMessage] = useState("");
-  const [isAdWatchAlertOpen, setIsAdWatchAlertOpen] = useState(false);
+  
+  // 공유하기 모달 상태 (기존 광고 시청 대체)
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [shareImageFile, setShareImageFile] = useState<File | null>(null);
+  const [shareImagePreview, setShareImagePreview] = useState<string | null>(null);
+  const [isSharePendingModalOpen, setIsSharePendingModalOpen] = useState(false);
+  const [isShareApprovedModalOpen, setIsShareApprovedModalOpen] = useState(false);
   const [hasDownloadedExcel, setHasDownloadedExcel] = useState(false);
+  const [isExcelDownloadEnabled, setIsExcelDownloadEnabled] = useState(false);
 
   // [권한 양도 기능 주석 처리] Mock 등록된 회원 이메일 목록 (실제로는 백엔드에서 확인)
   // const registeredMembers = ["user@example.com", "member@welcomelog.com", "test@test.com"];
@@ -688,6 +699,7 @@ const WelcomeLogDetailPage = () => {
             <Button 
               variant="outline" 
               size="sm"
+              disabled={isFreePlan && hasDownloadedExcel}
               onClick={() => {
                 if (isFreePlan) {
                   if (hasDownloadedExcel) {
@@ -696,8 +708,16 @@ const WelcomeLogDetailPage = () => {
                       description: "무료 플랜은 엑셀 다운로드가 1회만 가능합니다.",
                       variant: "destructive",
                     });
+                  } else if (isExcelDownloadEnabled) {
+                    // 승인 완료된 경우 다운로드 실행
+                    setHasDownloadedExcel(true);
+                    toast({
+                      title: "다운로드 시작",
+                      description: "엑셀 파일이 다운로드됩니다.",
+                    });
                   } else {
-                    setIsAdWatchAlertOpen(true);
+                    // 공유하기 모달 열기
+                    setIsShareModalOpen(true);
                   }
                 } else {
                   // 스탠다드/구독은 바로 다운로드
@@ -711,8 +731,8 @@ const WelcomeLogDetailPage = () => {
               <Download className="w-4 h-4 mr-2" />
               엑셀 다운로드
               {isFreePlan && (
-                <Badge variant="outline" className="ml-2 text-xs bg-yellow-50 text-yellow-700 border-yellow-300">
-                  {hasDownloadedExcel ? "완료" : "광고"}
+                <Badge variant="outline" className="ml-2 text-xs bg-blue-50 text-blue-700 border-blue-300">
+                  {hasDownloadedExcel ? "완료" : "공유"}
                 </Badge>
               )}
             </Button>
@@ -1913,33 +1933,174 @@ const WelcomeLogDetailPage = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* 광고 시청 후 다운로드 Alert */}
-      <AlertDialog open={isAdWatchAlertOpen} onOpenChange={setIsAdWatchAlertOpen}>
+      {/* 공유하기 모달 */}
+      <Dialog open={isShareModalOpen} onOpenChange={setIsShareModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Share2 className="w-5 h-5 text-primary" />
+              공유 후 엑셀 다운로드
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              무료 플랜은 공유하기 완료 후 엑셀 다운로드가 1회 가능합니다.
+            </p>
+            
+            {/* URL 복사 영역 */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">웰컴록 URL</Label>
+              <div className="flex gap-2">
+                <Input 
+                  value="https://welcomelog.kr/visit/abc123" 
+                  readOnly 
+                  className="flex-1 bg-muted"
+                />
+                <Button 
+                  variant="outline" 
+                  size="icon"
+                  onClick={() => {
+                    navigator.clipboard.writeText("https://welcomelog.kr/visit/abc123");
+                    toast({
+                      title: "URL 복사 완료",
+                      description: "클립보드에 복사되었습니다.",
+                    });
+                  }}
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+            
+            {/* 안내 문구 */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <p className="text-sm text-blue-800">
+                URL을 복사하여 원하는 곳에 공유한 후, 공유 화면을 캡쳐해서 아래에 첨부해주세요.
+              </p>
+            </div>
+            
+            {/* 이미지 첨부 영역 */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">공유 이미지 첨부하기</Label>
+              <div 
+                className={cn(
+                  "border-2 border-dashed rounded-lg p-4 text-center cursor-pointer hover:bg-muted/50 transition-colors",
+                  shareImagePreview ? "border-primary bg-primary/5" : "border-muted-foreground/30"
+                )}
+                onClick={() => document.getElementById("share-image-input")?.click()}
+              >
+                {shareImagePreview ? (
+                  <div className="space-y-2">
+                    <img 
+                      src={shareImagePreview} 
+                      alt="공유 캡쳐" 
+                      className="max-h-40 mx-auto rounded-lg"
+                    />
+                    <p className="text-sm text-muted-foreground">{shareImageFile?.name}</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2 py-4">
+                    <Upload className="w-8 h-8 mx-auto text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">
+                      클릭하여 이미지 첨부
+                    </p>
+                  </div>
+                )}
+                <input
+                  id="share-image-input"
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setShareImageFile(file);
+                      const reader = new FileReader();
+                      reader.onload = (event) => {
+                        setShareImagePreview(event.target?.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsShareModalOpen(false)}>
+              취소
+            </Button>
+            <Button 
+              disabled={!shareImageFile}
+              onClick={() => {
+                setIsShareModalOpen(false);
+                setIsSharePendingModalOpen(true);
+                
+                // 2~3분 후 승인 모달 표시 (데모용으로 랜덤 시간)
+                const randomDelay = Math.floor(Math.random() * 60000) + 120000; // 2~3분
+                setTimeout(() => {
+                  setIsSharePendingModalOpen(false);
+                  setIsShareApprovedModalOpen(true);
+                  setIsExcelDownloadEnabled(true);
+                }, randomDelay);
+              }}
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              첨부 완료
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* 관리자 확인 대기 모달 */}
+      <AlertDialog open={isSharePendingModalOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              <PlayCircle className="w-5 h-5 text-primary" />
-              광고 시청 후 다운로드
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
+              관리자 확인 중
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              무료 플랜은 광고를 시청한 후 엑셀 다운로드가 가능합니다. (1회만 가능)
+            <AlertDialogDescription className="space-y-2">
+              <p>공유 이미지가 접수되었습니다.</p>
+              <p>관리자가 확인 후 알려드릴 예정입니다.</p>
+              <p className="text-xs text-muted-foreground mt-2">
+                (약 2~3분 소요)
+              </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>취소</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                setIsAdWatchAlertOpen(false);
-                setHasDownloadedExcel(true);
-                toast({
-                  title: "광고 시청 완료",
-                  description: "엑셀 파일이 다운로드됩니다.",
-                });
-              }}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            <AlertDialogAction onClick={() => setIsSharePendingModalOpen(false)}>
+              확인
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 관리자 승인 완료 모달 */}
+      <AlertDialog open={isShareApprovedModalOpen} onOpenChange={setIsShareApprovedModalOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-green-600">
+              <CheckCircle className="w-5 h-5" />
+              관리자 승인 완료
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <p>공유해주셔서 감사합니다! 🎉</p>
+              <p>엑셀 다운로드가 1회 활성화되었습니다.</p>
+              <p className="text-sm font-medium text-foreground mt-2">
+                상단의 "엑셀 다운로드" 버튼을 클릭하여 다운로드하세요.
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction 
+              onClick={() => setIsShareApprovedModalOpen(false)}
+              className="bg-green-600 hover:bg-green-700"
             >
-              <PlayCircle className="w-4 h-4 mr-2" />
-              광고 보기
+              <Download className="w-4 h-4 mr-2" />
+              확인
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
