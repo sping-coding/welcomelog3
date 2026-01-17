@@ -432,6 +432,7 @@ const WelcomeLogDetailPage = () => {
   const [isShareApprovedModalOpen, setIsShareApprovedModalOpen] = useState(false);
   const [hasDownloadedExcel, setHasDownloadedExcel] = useState(false);
   const [isExcelDownloadEnabled, setIsExcelDownloadEnabled] = useState(false);
+  const [isSharePending, setIsSharePending] = useState(false); // 승인 대기 중 상태 추적
 
   // [권한 양도 기능 주석 처리] Mock 등록된 회원 이메일 목록 (실제로는 백엔드에서 확인)
   // const registeredMembers = ["user@example.com", "member@welcomelog.com", "test@test.com"];
@@ -715,6 +716,9 @@ const WelcomeLogDetailPage = () => {
                       title: "다운로드 시작",
                       description: "엑셀 파일이 다운로드됩니다.",
                     });
+                  } else if (isSharePending) {
+                    // 승인 대기 중이면 대기 모달 다시 열기
+                    setIsSharePendingModalOpen(true);
                   } else {
                     // 공유하기 모달 열기
                     setIsShareModalOpen(true);
@@ -2036,11 +2040,13 @@ const WelcomeLogDetailPage = () => {
               disabled={!shareImageFile}
               onClick={() => {
                 setIsShareModalOpen(false);
+                setIsSharePending(true); // 승인 대기 상태로 설정
                 setIsSharePendingModalOpen(true);
                 
                 // 2~3분 후 승인 모달 표시 (데모용으로 랜덤 시간)
                 const randomDelay = Math.floor(Math.random() * 60000) + 120000; // 2~3분
                 setTimeout(() => {
+                  setIsSharePending(false); // 승인 대기 해제
                   setIsSharePendingModalOpen(false);
                   setIsShareApprovedModalOpen(true);
                   setIsExcelDownloadEnabled(true);
