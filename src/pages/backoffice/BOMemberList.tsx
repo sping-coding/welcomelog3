@@ -60,7 +60,7 @@
  */
 
 import { useState, useMemo } from "react";
-import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn, UserX, CreditCard, CalendarIcon } from "lucide-react";
+import { Search, RefreshCw, Filter, Eye, RotateCcw, LogIn, UserX, CreditCard, CalendarIcon, Share2, Image } from "lucide-react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -173,6 +173,16 @@ interface Payment {
   transactionId: string;
 }
 
+interface ShareHistory {
+  id: number;
+  welcomeLogId: number;
+  welcomeLogName: string;
+  sharedAt: string;
+  shareImageUrl: string;
+  status: "승인대기" | "승인완료" | "승인거절";
+  approvedAt?: string;
+}
+
 const mockMembers: Member[] = [
   { id: 1, name: "이성우", email: "leesung@naver.com", memberType: "개인", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "01012345131", joinDate: "2025-12-11 13:07", welcomeLogCount: 3 },
   { id: 2, name: "(주)이벤트플래닝", email: "contact@eventplanning.co.kr", memberType: "기업", subscriptionStatus: "구독", subscriptionPlan: "프리미엄", status: "활성", phone: "0215552345", joinDate: "2025-12-02 14:22", welcomeLogCount: 12 },
@@ -229,6 +239,12 @@ const mockPayments: Payment[] = [
   { id: 5, type: "웰컴록", description: "이영희 생일파티 - 스탠다드", amount: 19000, status: "환불완료", paymentMethod: "네이버페이", paymentDate: "2025-09-20 11:15:00", transactionId: "TXN20250920111500005" },
 ];
 
+const mockShareHistory: ShareHistory[] = [
+  { id: 1, welcomeLogId: 1, welcomeLogName: "김우진 ♥ 이수아 결혼식", sharedAt: "2025-12-18 15:30:00", shareImageUrl: "/placeholder.svg", status: "승인완료", approvedAt: "2025-12-18 15:35:00" },
+  { id: 2, welcomeLogId: 3, welcomeLogName: "박서준 돌잔치", sharedAt: "2025-12-17 10:22:00", shareImageUrl: "/placeholder.svg", status: "승인대기" },
+  { id: 3, welcomeLogId: 2, welcomeLogName: "2025 신년 모임", sharedAt: "2025-12-15 09:15:00", shareImageUrl: "/placeholder.svg", status: "승인거절" },
+];
+
 const BOMemberList = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -256,6 +272,8 @@ const BOMemberList = () => {
   const [cancelTransferAlertOpen, setCancelTransferAlertOpen] = useState(false);
   const [targetTransfer, setTargetTransfer] = useState<TransferHistory | null>(null);
   const [immediateRefundAlertOpen, setImmediateRefundAlertOpen] = useState(false);
+  const [shareImageModalOpen, setShareImageModalOpen] = useState(false);
+  const [selectedShareImage, setSelectedShareImage] = useState<string | null>(null);
   
   // 활동 기록 검색 상태
   const [activityTypeFilter, setActivityTypeFilter] = useState("all");
@@ -644,6 +662,7 @@ const BOMemberList = () => {
                   {/* [구독 기능 주석 처리] 구독정보 탭 */}
                   {/* <TabsTrigger value="subscription">구독정보</TabsTrigger> */}
                   <TabsTrigger value="payments">결제내역</TabsTrigger>
+                  <TabsTrigger value="sharehistory">공유기록</TabsTrigger>
                   {/* [권한 양도 기능 주석 처리] 권한 양도 내역 탭 */}
                   {/* {selectedMember.memberType !== "비회원" && (
                     <TabsTrigger value="transfer">권한 양도 내역</TabsTrigger>
@@ -887,6 +906,71 @@ const BOMemberList = () => {
                   </TabsContent>
                 )}
                 */}
+
+                <TabsContent value="sharehistory" className="mt-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold">웰컴록 공유 기록 ({mockShareHistory.length}건)</h3>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm table-fixed">
+                        <thead className="bg-muted/50">
+                          <tr className="border-b border-border">
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[200px]">웰컴록명</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[160px]">공유일시</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[100px]">공유 이미지</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[100px]">승인상태</th>
+                            <th className="text-left py-3 px-4 font-medium text-muted-foreground w-[160px]">승인일시</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {mockShareHistory.length > 0 ? (
+                            mockShareHistory.map((share) => (
+                              <tr key={share.id} className="border-b border-border/50 hover:bg-muted/30">
+                                <td className="py-3 px-4 truncate" title={share.welcomeLogName}>
+                                  <span className="font-medium">{share.welcomeLogName}</span>
+                                </td>
+                                <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">{share.sharedAt}</td>
+                                <td className="py-3 px-4">
+                                  <button 
+                                    className="flex items-center gap-1 text-primary hover:underline text-xs"
+                                    onClick={() => {
+                                      setSelectedShareImage(share.shareImageUrl);
+                                      setShareImageModalOpen(true);
+                                    }}
+                                  >
+                                    <Image className="h-3 w-3" />
+                                    보기
+                                  </button>
+                                </td>
+                                <td className="py-3 px-4">
+                                  <span className={`px-2 py-0.5 rounded text-xs whitespace-nowrap ${
+                                    share.status === "승인완료"
+                                      ? "bg-green-100 text-green-700"
+                                      : share.status === "승인대기"
+                                      ? "bg-yellow-100 text-yellow-700"
+                                      : "bg-red-100 text-red-700"
+                                  }`}>
+                                    {share.status}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4 text-muted-foreground whitespace-nowrap">
+                                  {share.approvedAt || "-"}
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                                공유 기록이 없습니다.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </TabsContent>
 
                 <TabsContent value="activity" className="mt-6">
                   <div className="space-y-4">
@@ -1422,6 +1506,32 @@ const BOMemberList = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        {/* Share Image Modal */}
+        <Dialog open={shareImageModalOpen} onOpenChange={setShareImageModalOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Share2 className="h-5 w-5" />
+                공유 이미지
+              </DialogTitle>
+            </DialogHeader>
+            <div className="flex justify-center p-4">
+              {selectedShareImage && (
+                <img 
+                  src={selectedShareImage} 
+                  alt="공유 캡쳐 이미지" 
+                  className="max-w-full max-h-[400px] object-contain rounded-lg border border-border"
+                />
+              )}
+            </div>
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={() => setShareImageModalOpen(false)}>
+                닫기
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </BOLayout>
   );
