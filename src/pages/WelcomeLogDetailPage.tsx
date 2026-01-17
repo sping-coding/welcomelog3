@@ -2043,8 +2043,8 @@ const WelcomeLogDetailPage = () => {
                 setIsSharePending(true); // 승인 대기 상태로 설정
                 setIsSharePendingModalOpen(true);
                 
-                // 2~3분 후 승인 모달 표시 (데모용으로 랜덤 시간)
-                const randomDelay = Math.floor(Math.random() * 60000) + 120000; // 2~3분
+                // 2~4분 후 승인 모달 표시 (데모용으로 랜덤 시간)
+                const randomDelay = Math.floor(Math.random() * 120000) + 120000; // 2~4분
                 setTimeout(() => {
                   setIsSharePending(false); // 승인 대기 해제
                   setIsSharePendingModalOpen(false);
